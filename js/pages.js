@@ -3,9 +3,9 @@ import { shareApp } from './share.js';
 import { startTour, maybeTour } from './tour.js';
 import { CONFIG, TYPES, VERSION } from './config.js';
 import { store, want, saveWant, wantActive, DEFAULT_WISH, bus } from './state.js';
-import { openHike, openPlace, frDate } from './sheet.js';
+import { openHike, openPlace, frDate, closeSheet } from './sheet.js';
 import { renderObjectifs, SECTORS, sectorOf } from './objectifs.js';
-import { glyph } from './map.js';
+import { glyph, showTrace } from './map.js';
 import { needsOnboarding, openOnboarding } from './onboard.js';
 import { gradeOf, dodoSvg } from './grades.js';
 import { startGuide } from './guide.js';
@@ -162,7 +162,7 @@ export function wantLabel() {
 }
 
 // ---------- Saisie d'une rando faite ----------
-export function openLogForm({ place, hike, walked, walkedMinutes, onSaved, entry }) {
+export function openLogForm({ place, hike, walked, walkedMinutes, trace, onSaved, entry }) {
   const e = entry || {};
   const km = e.km ?? (walked && hike && walked > 300 ? walked / 1000 : hike ? hike.meters / 1000 : '');
   const up = e.up ?? (hike && hike.up != null ? hike.up : '');
@@ -199,6 +199,7 @@ export function openLogForm({ place, hike, walked, walkedMinutes, onSaved, entry
       minutes: e.minutes ?? (walkedMinutes && walkedMinutes > 20 ? walkedMinutes : hike ? hike.minutes : null),
       level: e.level ?? (hike ? hike.level : null), rating, with: $('#l-with', box).value.trim(), note: $('#l-note', box).value.trim(),
       shared: canShare ? $('#l-share', box).checked : false,
+      ...(e.trace || trace ? { trace: e.trace || trace } : {}),
     });
     closeModal();
     toast('Rando ajoutée à ton historique.');
@@ -503,7 +504,7 @@ function renderHistory() {
         <h3>${lvDot(e.level)}${esc(e.placeName)}</h3>
         <p class="meta">${frDate(e.date)}${e.title && e.title !== e.placeName ? ', ' + esc(e.title) : ''}${e.with ? ', avec ' + esc(e.with) : ''}${e.rating ? ', note ' + e.rating + '/5' : ''}</p>
         ${numsLine(e)}${e.note ? `<p style="margin-top:6px;font-size:.92rem">${esc(e.note)}</p>` : ''}
-        <div class="row">${e.lat != null ? '<button type="button" class="btn small" data-a="map">Voir sur la carte</button>' : ''}<button type="button" class="btn small" data-a="edit">Modifier</button>${communityUrl() && !e.shared ? '<button type="button" class="btn small" data-a="share">Partager au groupe</button>' : ''}<button type="button" class="btn small" data-a="del">Supprimer</button></div>
+        <div class="row">${e.lat != null || e.trace ? `<button type="button" class="btn small" data-a="map">${e.trace ? 'Voir mon parcours' : 'Voir sur la carte'}</button>` : ''}<button type="button" class="btn small" data-a="edit">Modifier</button>${communityUrl() && !e.shared ? '<button type="button" class="btn small" data-a="share">Partager au groupe</button>' : ''}<button type="button" class="btn small" data-a="del">Supprimer</button></div>
       </div>`).join('') || '<div class="empty"><b>Aucune rando notée</b>Après une sortie, touche « Je l\'ai faite » sur la fiche de la rando, ou « Déjà faite » sur un lieu. Les lieux faits sont cochés sur la carte.</div>')
       + '<button type="button" class="btn wide" id="h-add" style="width:100%">Ajouter une rando à la main</button>';
     $('#h-add', body).onclick = () => openLogForm({});
@@ -511,7 +512,12 @@ function renderHistory() {
       b.onclick = async () => {
         const e = store.log.find((x) => x.id === b.closest('.card').dataset.id);
         if (!e) return;
-        if (b.dataset.a === 'map') { goTab('carte'); openPlace({ id: e.placeId || 'h' + e.id, name: e.placeName, type: 'lieu', lat: e.lat, lon: e.lon, score: 0 }); }
+        if (b.dataset.a === 'map') {
+          goTab('carte');
+          // Rando suivie avec le guidage : on montre le parcours fait ; sinon le lieu.
+          if (e.trace && e.trace.length > 1) { closeSheet(); setTimeout(() => showTrace({ pts: e.trace }, { pad: { top: 120, bottom: 120 } }), 80); }
+          else openPlace({ id: e.placeId || 'h' + e.id, name: e.placeName, type: 'lieu', lat: e.lat, lon: e.lon, score: 0 });
+        }
         else if (b.dataset.a === 'edit') openLogForm({ entry: e });
         else if (b.dataset.a === 'share') { e.shared = true; await kv.set('log', store.log); await pushCommunity(e); renderHistory(); }
         else if (b.dataset.a === 'del') {

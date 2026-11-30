@@ -32,7 +32,7 @@ function saveRun(force) {
   g.tick = now;
   try {
     localStorage.setItem(RUN, JSON.stringify({ id: g.hike.id, savedAt: now, elapsed: g.elapsed, paused: g.paused, along: g.along, walked: g.walked,
-      track: g.track, last: g.last, lastT: g.lastT, started: g.started, arrived: g.arrived, t0: g.t0 }));
+      track: g.track, last: g.last, lastT: g.lastT, started: g.started, arrived: g.arrived, t0: g.t0, maxAlong: g.maxAlong || 0, wasOn: !!g.wasOn }));
   } catch { /* stockage plein : la rando continue sans sauvegarde */ }
 }
 function clearRun() { try { localStorage.removeItem(RUN); localStorage.removeItem(HIKE); } catch { /* rien */ } }
@@ -67,7 +67,9 @@ function locate(p) {
     }
     return best;
   };
-  const near = scan(g.along - 120, g.along + 700);
+  // Entre deux coups d'œil, on a pu marcher longtemps : la fenêtre s'allonge avec le temps écoulé (allure de 5 km/h).
+  const gap = g.lastT ? (Date.now() - g.lastT) / 1000 : 0;
+  const near = scan(g.along - 120, g.along + 700 + 1.4 * gap);
   if (near.d <= 60) return near;
   const all = scan(0, total);
   // On ne quitte la fenêtre que si le reste du tracé est nettement plus proche.
@@ -117,16 +119,21 @@ function onPos(lat, lon, acc) {
   showMe(lat, lon, acc);
   const total = g.cum[g.cum.length - 1];
   const loc = locate(p);
-  // Trace réellement parcourue. Un grand écart entre deux positions (appli mise en veille ou fermée)
-  // compte s'il reste à une allure de marche ; sinon c'est un saut du GPS.
+  // Distance marchée. Le téléphone reste surtout verrouillé : entre deux coups d'œil, si l'on était
+  // et si l'on est encore sur le tracé, on compte le chemin du tracé (il suit les virages) ;
+  // sinon la ligne droite, si l'écart reste à une allure de marche (au-delà, c'est un saut du GPS).
   const now = Date.now();
+  const onNow = loc.d <= CONFIG.offRoute;
   if (!g.last || dist(g.last, p) > 8) {
     if (g.last) {
       const d = dist(g.last, p), sec = (now - (g.lastT || now)) / 1000;
-      if (d < 400 || (sec > 0 && d / sec < 2.2)) g.walked += d;
+      const byTrace = g.wasOn && onNow && loc.along > g.along ? loc.along - g.along : 0;
+      if (byTrace && byTrace < d * 4 + 200) g.walked += byTrace;
+      else if (d < 400 || (sec > 0 && d / sec < 2.2)) g.walked += d;
     }
     g.last = p; g.lastT = now; g.track.push([+lat.toFixed(5), +lon.toFixed(5)]);
   }
+  g.wasOn = onNow;
   const precise = !acc || acc < 45;
   if (loc.d > 300 && g.along < 80 && !g.started) {
     const s = g.pts[0];
@@ -146,6 +153,7 @@ function onPos(lat, lon, acc) {
   } else if (loc.d <= CONFIG.offRoute) {
     g.started = true; g.along = loc.along; g.offCount = 0;
   }
+  g.maxAlong = Math.max(g.maxAlong || 0, g.along);
   const left = stats();
   live();
   if (left < 40 && g.walked > total * 0.5 && !g.arrived) {
@@ -153,7 +161,8 @@ function onPos(lat, lon, acc) {
     alertBox('Arrivée. Tu peux terminer et noter la rando.', 'info');
     beep();
   }
-  if (g.follow) map.panTo(p, { animate: true, duration: 0.5 });
+  if (g.zoomNext) { g.zoomNext = false; g.follow = true; map.setView(p, Math.max(map.getZoom(), 17), { animate: false }); }
+  else if (g.follow) map.panTo(p, { animate: true, duration: 0.5 });
   saveRun();
 }
 
@@ -233,7 +242,14 @@ async function wake() {
     if ('wakeLock' in navigator && document.visibilityState === 'visible') g.wake = await navigator.wakeLock.request('screen');
   } catch { /* le téléphone gérera sa mise en veille */ }
 }
-function onVisible() { if (g && document.visibilityState === 'visible') { tickClock(); wake(); } }
+// Retour sur l'appli (coup d'œil à un embranchement) : on redemande tout de suite la position,
+// et la carte se recentre, zoomée, sur l'endroit où l'on est.
+function glance() {
+  if (!g || g.sim || !('geolocation' in navigator)) return;
+  g.zoomNext = true;
+  navigator.geolocation.getCurrentPosition((pos) => { if (g) onPos(pos.coords.latitude, pos.coords.longitude, pos.coords.accuracy); }, () => {}, { enableHighAccuracy: true, maximumAge: 0, timeout: 15000 });
+}
+function onVisible() { if (g && document.visibilityState === 'visible') { tickClock(); wake(); glance(); } }
 
 export function startGuide(h, opts = {}) {
   if (g) stopGuide(false);
@@ -245,7 +261,7 @@ export function startGuide(h, opts = {}) {
   if (r) {
     // Reprise après fermeture : le chrono a continué de tourner pendant que l'appli était fermée.
     Object.assign(g, { along: r.along || 0, walked: r.walked || 0, track: r.track || [], last: r.last || null, lastT: r.lastT || null,
-      started: !!r.started, arrived: !!r.arrived, paused: !!r.paused, t0: r.t0 || Date.now(),
+      started: !!r.started, arrived: !!r.arrived, paused: !!r.paused, t0: r.t0 || Date.now(), maxAlong: r.maxAlong || 0, wasOn: !!r.wasOn, zoomNext: true,
       elapsed: (r.elapsed || 0) + (r.paused ? 0 : Math.max(0, Date.now() - r.savedAt)) });
   } else if (!g.sim) {
     try { localStorage.setItem(HIKE, JSON.stringify(h)); } catch { /* trop gros pour être gardé : pas de reprise possible */ }
@@ -358,9 +374,20 @@ export function stopGuide(restoreUi = true) {
   if (restoreUi) { clearTrace(); hideMe(); setMarkersVisible(true); map.invalidateSize(); }
 }
 
+// Trace gardée dans l'historique : le tracé prévu, jusqu'au point le plus loin atteint, allégé (300 points au plus).
+function doneTrace(upTo) {
+  const out = [];
+  for (let i = 0; i < g.pts.length; i++) { if (g.cum[i] > upTo + 1) break; out.push(g.pts[i]); }
+  if (out.length < 2) return null;
+  const step = Math.max(1, Math.ceil(out.length / 300));
+  const thin = out.filter((_, i) => i % step === 0 || i === out.length - 1);
+  return thin.map(([a, b]) => [+a.toFixed(5), +b.toFixed(5)]);
+}
+
 function finish() {
   tickClock();
-  const done = { hike: g.hike, walked: g.walked, minutes: Math.round(g.elapsed / 60000), ratio: g.along / g.cum[g.cum.length - 1] };
+  const total = g.cum[g.cum.length - 1];
+  const done = { hike: g.hike, walked: g.walked, minutes: Math.round(g.elapsed / 60000), ratio: g.along / total, trace: doneTrace(Math.max(g.maxAlong || 0, g.along) / total > 0.9 ? total : Math.max(g.maxAlong || 0, g.along)) };
   if (done.ratio < 0.15 && done.walked < 300) {
     stopGuide();
     toast('Guidage arrêté.');
@@ -368,5 +395,5 @@ function finish() {
   }
   stopGuide();
   // Parcours terminé : on retient la longueur de la trace, plus fiable que la somme des positions GPS.
-  openLogForm({ place: done.hike.place, hike: done.hike, walked: done.ratio > 0.9 ? null : done.walked, walkedMinutes: done.minutes });
+  openLogForm({ place: done.hike.place, hike: done.hike, walked: done.ratio > 0.9 ? null : done.walked, walkedMinutes: done.minutes, trace: done.trace });
 }
