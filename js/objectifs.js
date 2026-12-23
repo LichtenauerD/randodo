@@ -87,6 +87,7 @@ export function renderObjectifs(root) {
   const g = gradeOf(n);
   const sec = SECTORS.map((s) => { const l = placesOf(s.id); const d = doneCount(l); return { ...s, total: l.length, done: d, pct: l.length ? d / l.length : 0 }; });
   root.innerHTML = `<div class="obj">
+    <h2>Conquête</h2>
     <section class="grade-card">
       <figure class="gc-dodo">${dodoSvg(g.dodo, 76)}<figcaption>${MASCOT} le dodo</figcaption></figure>
       <div class="gc-text"><span class="gc-lab">Ton grade</span><h2>${esc(g.name)}</h2>

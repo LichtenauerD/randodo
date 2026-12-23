@@ -13,12 +13,18 @@ import { debounce, esc, toast } from './util.js';
 const $ = (s) => document.querySelector(s);
 
 let curTab = 'accueil';
+let lastTab = 'accueil';
 function go(tab, dir) {
   const prev = curTab; curTab = tab;
   const btns = [...document.querySelectorAll('#tabs button')];
   btns.forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
-  // Pastille de verre sous l'onglet actif : elle glisse d'un onglet à l'autre.
-  $('#tabs').style.setProperty('--i', btns.findIndex((b) => b.dataset.tab === tab));
+  // Pastille de verre sous l'onglet actif : elle glisse d'un onglet à l'autre (aucune sur les réglages).
+  const ix = btns.findIndex((b) => b.dataset.tab === tab);
+  $('#tabs').classList.toggle('no-pill', ix < 0);
+  if (ix >= 0) $('#tabs').style.setProperty('--i', ix);
+  document.body.dataset.tab = tab;
+  if (tab !== 'reglages') lastTab = tab;
+  $('#gear').classList.toggle('on', tab === 'reglages');
   const onMap = tab === 'carte';
   $('#top').hidden = !onMap;
   $('#fabs').hidden = !onMap;
@@ -98,6 +104,8 @@ async function boot() {
   initMap((p) => { $('#results').hidden = true; openPlace(p, { focus: true }); });
   setNavigator(go);
   document.querySelectorAll('#tabs button').forEach((b) => { b.onclick = () => go(b.dataset.tab); });
+  // La roue ouvre les réglages ; touchée à nouveau, elle ramène à l'onglet d'avant.
+  $('#gear').onclick = () => go(curTab === 'reglages' ? lastTab : 'reglages');
   $('#btn-filter').onclick = openWant;
   bus.on('want', updateWant);
   bus.on('openPlace', (p) => { if (!p) return; go('carte'); openPlace(p, { focus: true }); });

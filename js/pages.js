@@ -26,7 +26,7 @@ export function setNavigator(fn) { goTab = fn; setHomeNavigator(fn); initSwipe()
 
 // ---------- Glisser à gauche ou à droite : sous-onglet voisin, puis onglet voisin ----------
 // Même ordre que la barre d'onglets. Sur la carte, qui garde ses gestes, on part du bord de l'écran.
-export const TAB_ORDER = ['accueil', 'carte', 'objectifs', 'traces', 'historique', 'reglages'];
+export const TAB_ORDER = ['accueil', 'carte', 'objectifs', 'traces', 'historique'];
 const EDGE = 28;
 let swipeReady = false;
 function initSwipe() {
@@ -463,9 +463,9 @@ function renderTraces() {
       ${numsLine({ km: h.meters / 1000, up: h.up, minutes: h.minutes })}
       <div class="row"><button type="button" class="btn small go" data-a="go">Lancer</button><button type="button" class="btn small" data-a="see">Voir</button><button type="button" class="btn small" data-a="gpx">GPX</button><button type="button" class="btn small" data-a="del">Supprimer</button></div>
     </div>`).join('');
-  p.innerHTML = `<h2>Traces</h2><p class="lead">Les randonnées gardées sur ce téléphone. Elles se suivent sans réseau.</p>
+  p.innerHTML = `<h2>Hors ligne</h2><p class="lead">Les randonnées gardées sur ce téléphone, à suivre sans réseau.</p>
     <button type="button" class="btn main wide" id="t-import" style="width:100%;margin-bottom:14px">Importer un fichier GPX</button>
-    ${cards || '<div class="empty">' + emptyArt() + '<b>Aucune trace gardée</b>Ouvre un lieu sur la carte, choisis une proposition, puis « Garder hors ligne ». Tu peux aussi importer un GPX venu de Komoot ou d\'ailleurs.</div>'}`;
+    ${cards || '<div class="empty">' + emptyArt() + '<b>Aucune rando hors ligne</b>Ouvre un lieu sur la carte, choisis une proposition, puis « Garder hors ligne ». Tu peux aussi importer un GPX venu de Komoot ou d\'ailleurs.</div>'}`;
   $('#t-import', p).onclick = () => document.getElementById('gpx-file').click();
   p.querySelectorAll('.card [data-a]').forEach((b) => {
     b.onclick = async () => {

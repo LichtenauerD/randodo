@@ -115,7 +115,7 @@ const STEPS = [
   {
     id: 'traces', before: async () => { navigate('traces'); await wait(300); }, target: () => (T.hike && document.querySelector(`#page .card[data-id="${CSS.escape(T.hike.id)}"] [data-a=del]`)) || $('#page .card [data-a=del]'),
     interactive: true,
-    text: 'Tes traces gardées. Celle de tout à l\'heure est là : tu peux la supprimer.',
+    text: 'L\'onglet Hors ligne garde tes randos sur le téléphone. Celle de tout à l\'heure est là : tu peux la supprimer.',
     dodo: 'Le ménage, c\'est un peu de la rando. Enfin, presque.',
     done: () => T.hike && !store.isSaved(T.hike.id),
     after: async () => { if (T.hike && store.isSaved(T.hike.id) && !T.hadSaved) await store.removeHike(T.hike.id); },
@@ -136,7 +136,7 @@ const STEPS = [
   },
   {
     id: 'bye', center: true, before: () => navigate('accueil'),
-    text: 'C\'est tout ! La visite se rejoue dans Réglages.',
+    text: 'C\'est tout ! La visite se rejoue dans les réglages, la roue en haut à droite.',
     dodo: `Allez, on y va ? À pied, bien sûr. Signé ${MASCOT} le dodo.`,
     next: 'Terminer',
   },

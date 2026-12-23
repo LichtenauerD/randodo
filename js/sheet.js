@@ -361,7 +361,7 @@ export function openHike(h, ctx = {}) {
     const b = $('#a-save');
     await store.saveHike(h);
     b.innerHTML = IC.save + 'Gardée hors ligne';
-    toast('Trace gardée dans l\'onglet Traces, utilisable sans réseau.');
+    toast('Rando gardée dans l\'onglet Hors ligne, utilisable sans réseau.');
     corridorLater();
   };
   $('#a-go').onclick = async () => {
