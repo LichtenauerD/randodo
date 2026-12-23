@@ -1,0 +1,914 @@
+{
+ "lac-de-blanchemer": {
+  "name": "Lac de Blanchemer",
+  "cands": [
+   {
+    "n": 1,
+    "file": "File:Lac de Blanchemer sup.jpg",
+    "from": "wikidata Q2422459 (fr: Lac de Blanchemer)",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a8/Lac_de_Blanchemer_sup.jpg/960px-Lac_de_Blanchemer_sup.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Lac_de_Blanchemer_sup.jpg",
+    "w": 2560,
+    "h": 1920,
+    "author": "Florian Grossir",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+   },
+   {
+    "n": 2,
+    "file": "File:Blanchemer lake looking SE.jpg",
+    "from": "proche (110 m)",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2b/Blanchemer_lake_looking_SE.jpg/960px-Blanchemer_lake_looking_SE.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Blanchemer_lake_looking_SE.jpg",
+    "w": 4416,
+    "h": 3312,
+    "author": "Tangopaso",
+    "license": "Public domain",
+    "licenseUrl": ""
+   },
+   {
+    "n": 3,
+    "file": "File:Blanchemer lake looking West.jpg",
+    "from": "proche (123 m)",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0f/Blanchemer_lake_looking_West.jpg/960px-Blanchemer_lake_looking_West.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Blanchemer_lake_looking_West.jpg",
+    "w": 4416,
+    "h": 3312,
+    "author": "Tangopaso",
+    "license": "Public domain",
+    "licenseUrl": ""
+   }
+  ]
+ },
+ "grand-ventron": {
+  "name": "Grand Ventron",
+  "cands": [
+   {
+    "n": 1,
+    "file": "File:Grand Ventron sommet 04.jpg",
+    "from": "wikidata Q3114629 (fr: Grand Ventron)",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f5/Grand_Ventron_sommet_04.jpg/960px-Grand_Ventron_sommet_04.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Grand_Ventron_sommet_04.jpg",
+    "w": 4608,
+    "h": 3456,
+    "author": "Rémih",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+   },
+   {
+    "n": 2,
+    "file": "File:Grand Ventron sommet 03.jpg",
+    "from": "proche (25 m)",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c2/Grand_Ventron_sommet_03.jpg/960px-Grand_Ventron_sommet_03.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Grand_Ventron_sommet_03.jpg",
+    "w": 4608,
+    "h": 3456,
+    "author": "Rémih",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+   },
+   {
+    "n": 3,
+    "file": "File:Grand Ventron sommet 02.jpg",
+    "from": "proche (51 m)",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d1/Grand_Ventron_sommet_02.jpg/960px-Grand_Ventron_sommet_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Grand_Ventron_sommet_02.jpg",
+    "w": 4608,
+    "h": 3456,
+    "author": "Rémih",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+   }
+  ]
+ },
+ "chateau-du-guirbaden": {
+  "name": "Château du Guirbaden",
+  "cands": []
+ },
+ "chateau-du-haut-andlau": {
+  "name": "Château du Haut-Andlau",
+  "cands": [
+   {
+    "n": 1,
+    "file": "File:Des étages difficiles à atteindre - Château du Haut-Andlau.jpg",
+    "from": "proche (4 m)",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4a/Des_%C3%A9tages_difficiles_%C3%A0_atteindre_-_Ch%C3%A2teau_du_Haut-Andlau.jpg/960px-Des_%C3%A9tages_difficiles_%C3%A0_atteindre_-_Ch%C3%A2teau_du_Haut-Andlau.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Des_%C3%A9tages_difficiles_%C3%A0_atteindre_-_Ch%C3%A2teau_du_Haut-Andlau.jpg",
+    "w": 3264,
+    "h": 4570,
+    "author": "Zéphyrios",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+   },
+   {
+    "n": 2,
+    "file": "File:Andlau Castle Courtyard-pjt.jpg",
+    "from": "proche (5 m)",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f4/Andlau_Castle_Courtyard-pjt.jpg/960px-Andlau_Castle_Courtyard-pjt.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Andlau_Castle_Courtyard-pjt.jpg",
+    "w": 5274,
+    "h": 3516,
+    "author": "Pjt56",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+   },
+   {
+    "n": 3,
+    "file": "File:Château d'Andlau.jpg",
+    "from": "proche (12 m)",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/92/Ch%C3%A2teau_d%27Andlau.jpg/960px-Ch%C3%A2teau_d%27Andlau.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Ch%C3%A2teau_d%27Andlau.jpg",
+    "w": 4073,
+    "h": 6110,
+    "author": "Nicolas Torquet",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0"
+   }
+  ]
+ },
+ "chateau-du-hohnack": {
+  "name": "Château du Hohnack",
+  "cands": [
+   {
+    "n": 1,
+    "file": "File:Hohnack1.jpg",
+    "from": "wikidata Q5118781 (de: Burg Hohnack)",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f1/Hohnack1.jpg/960px-Hohnack1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Hohnack1.jpg",
+    "w": 1024,
+    "h": 768,
+    "author": "© Christian Amet",
+    "license": "CC BY 2.5",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.5"
+   },
+   {
+    "n": 2,
+    "file": "File:2014 10 04 12-54Rallye France, ES12.JPG",
+    "from": "proche (546 m)",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a8/2014_10_04_12-54Rallye_France%2C_ES12.JPG/960px-2014_10_04_12-54Rallye_France%2C_ES12.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:2014_10_04_12-54Rallye_France,_ES12.JPG",
+    "w": 4608,
+    "h": 3072,
+    "author": "Florival fr",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+   },
+   {
+    "n": 3,
+    "file": "File:2013 10 05 16-16Rallye France, ES13, Xavier Lemonnier.jpg",
+    "from": "proche (598 m)",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cc/2013_10_05_16-16Rallye_France%2C_ES13%2C_Xavier_Lemonnier.jpg/960px-2013_10_05_16-16Rallye_France%2C_ES13%2C_Xavier_Lemonnier.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:2013_10_05_16-16Rallye_France,_ES13,_Xavier_Lemonnier.jpg",
+    "w": 3116,
+    "h": 2078,
+    "author": "Florival fr",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+   }
+  ]
+ },
+ "mont-saint-michel-de-saverne": {
+  "name": "Mont Saint-Michel de Saverne",
+  "cands": []
+ },
+ "cascade-du-rudlin": {
+  "name": "Cascade du Rudlin",
+  "cands": [
+   {
+    "n": 1,
+    "file": "File:Dark Wood (83979085).jpeg",
+    "from": "proche (582 m)",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e9/Dark_Wood_%2883979085%29.jpeg/960px-Dark_Wood_%2883979085%29.jpeg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Dark_Wood_(83979085).jpeg",
+    "w": 2048,
+    "h": 1365,
+    "author": "Damien Guiot",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0"
+   }
+  ]
+ },
+ "chateau-du-wasenbourg": {
+  "name": "Château du Wasenbourg",
+  "cands": [
+   {
+    "n": 1,
+    "file": "File:Cht wasenbourg.jpg",
+    "from": "wikidata Q1455591 (fr: Château du Wasenbourg)",
+    "thumb": "https://upload.wikimedia.org/wikipedia/commons/2/2f/Cht_wasenbourg.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "page": "https://commons.wikimedia.org/wiki/File:Cht_wasenbourg.jpg",
+    "w": 640,
+    "h": 480,
+    "author": "",
+    "license": "Public domain",
+    "licenseUrl": ""
+   },
+   {
+    "n": 2,
+    "file": "File:Reisberg panneau.jpg",
+    "from": "proche (590 m)",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/53/Reisberg_panneau.jpg/960px-Reisberg_panneau.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Reisberg_panneau.jpg",
+    "w": 4608,
+    "h": 3456,
+    "author": "Rémih",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+   },
+   {
+    "n": 3,
+    "file": "File:Reisberg 01.jpg",
+    "from": "proche (591 m)",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5f/Reisberg_01.jpg/960px-Reisberg_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Reisberg_01.jpg",
+    "w": 4608,
+    "h": 3456,
+    "author": "Rémih",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+   }
+  ]
+ },
+ "teufelstisch": {
+  "name": "Teufelstisch",
+  "cands": [
+   {
+    "n": 1,
+    "file": "File:031 2015 12 29 Wiki Loves Earth 2016.jpg",
+    "from": "wikidata Q2407274 (de: Teufelstisch (Hinterweidenthal))",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3a/031_2015_12_29_Wiki_Loves_Earth_2016.jpg/960px-031_2015_12_29_Wiki_Loves_Earth_2016.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:031_2015_12_29_Wiki_Loves_Earth_2016.jpg",
+    "w": 1769,
+    "h": 2824,
+    "author": "Friedrich Haag",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+   },
+   {
+    "n": 2,
+    "file": "File:004 2012 05 18 Gliederfüßer.jpg",
+    "from": "proche (5 m)",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/98/004_2012_05_18_Gliederf%C3%BC%C3%9Fer.jpg/960px-004_2012_05_18_Gliederf%C3%BC%C3%9Fer.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:004_2012_05_18_Gliederf%C3%BC%C3%9Fer.jpg",
+    "w": 2481,
+    "h": 2014,
+    "author": "Friedrich Haag",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+   },
+   {
+    "n": 3,
+    "file": "File:Teufelstisch - Hinterweidenthal 03.jpg",
+    "from": "proche (6 m)",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/45/Teufelstisch_-_Hinterweidenthal_03.jpg/960px-Teufelstisch_-_Hinterweidenthal_03.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Teufelstisch_-_Hinterweidenthal_03.jpg",
+    "w": 4000,
+    "h": 5078,
+    "author": "Llez",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+   }
+  ]
+ },
+ "burg-trifels": {
+  "name": "Burg Trifels",
+  "cands": [
+   {
+    "n": 1,
+    "file": "File:TrifelsruheB.jpg",
+    "from": "wikidata Q111221789 (de: Trifelsruhe)",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/64/TrifelsruheB.jpg/960px-TrifelsruheB.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:TrifelsruheB.jpg",
+    "w": 4240,
+    "h": 2832,
+    "author": "FkMohr",
+    "license": "CC BY-SA 3.0 de",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/de/deed.en"
+   },
+   {
+    "n": 2,
+    "file": "File:Sender Trifels09092016 2.JPG",
+    "from": "proche (336 m)",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c8/Sender_Trifels09092016_2.JPG/960px-Sender_Trifels09092016_2.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Sender_Trifels09092016_2.JPG",
+    "w": 3372,
+    "h": 5058,
+    "author": "Zonk43",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+   },
+   {
+    "n": 3,
+    "file": "File:LVermGeoRP - DOP20RGB - 423000 5449000 - RP - 2022.png",
+    "from": "proche (412 m)",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a2/LVermGeoRP_-_DOP20RGB_-_423000_5449000_-_RP_-_2022.png/960px-LVermGeoRP_-_DOP20RGB_-_423000_5449000_-_RP_-_2022.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:LVermGeoRP_-_DOP20RGB_-_423000_5449000_-_RP_-_2022.png",
+    "w": 5000,
+    "h": 5000,
+    "author": "©GeoBasis-DE / LVermGeoRP 2026, dl-de/by-2-0, www.lvermgeo.rlp.de [Daten unbearbeitet]",
+    "license": "dl-de/by-2-0",
+    "licenseUrl": "https://www.govdata.de/dl-de/by-2-0"
+   }
+  ]
+ },
+ "chateau-du-morimont": {
+  "name": "Château du Morimont",
+  "cands": []
+ },
+ "menzenschwander-wasserfalle": {
+  "name": "Menzenschwander Wasserfälle",
+  "cands": [
+   {
+    "n": 1,
+    "file": "File:Menzenschwander Wasserfälle.jpg",
+    "from": "proche (6 m)",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6b/Menzenschwander_Wasserf%C3%A4lle.jpg/960px-Menzenschwander_Wasserf%C3%A4lle.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Menzenschwander_Wasserf%C3%A4lle.jpg",
+    "w": 7952,
+    "h": 5304,
+    "author": "PantaRhei",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+   },
+   {
+    "n": 2,
+    "file": "File:Menzenschwander Wasserfälle Infotafel.jpg",
+    "from": "proche (6 m)",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/62/Menzenschwander_Wasserf%C3%A4lle_Infotafel.jpg/960px-Menzenschwander_Wasserf%C3%A4lle_Infotafel.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Menzenschwander_Wasserf%C3%A4lle_Infotafel.jpg",
+    "w": 7952,
+    "h": 5304,
+    "author": "PantaRhei",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+   },
+   {
+    "n": 3,
+    "file": "File:Menzenschwander Wasserfälle 2019 - 2.jpg",
+    "from": "proche (16 m)",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/07/Menzenschwander_Wasserf%C3%A4lle_2019_-_2.jpg/960px-Menzenschwander_Wasserf%C3%A4lle_2019_-_2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Menzenschwander_Wasserf%C3%A4lle_2019_-_2.jpg",
+    "w": 7952,
+    "h": 5304,
+    "author": "PantaRhei",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+   }
+  ]
+ },
+ "herrenwieser-see": {
+  "name": "Herrenwieser See",
+  "cands": []
+ },
+ "huzenbacher-see": {
+  "name": "Huzenbacher See",
+  "cands": [
+   {
+    "n": 1,
+    "file": "File:Huzenbachersee.jpg",
+    "from": "wikidata Q1639486 (de: Huzenbacher See)",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c4/Huzenbachersee.jpg/960px-Huzenbachersee.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Huzenbachersee.jpg",
+    "w": 1600,
+    "h": 1200,
+    "author": "Hans-Joerg Groß (= Hajott59)",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/"
+   },
+   {
+    "n": 2,
+    "file": "File:Blackforest Light (233277647).jpeg",
+    "from": "proche (34 m)",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a4/Blackforest_Light_%28233277647%29.jpeg/960px-Blackforest_Light_%28233277647%29.jpeg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Blackforest_Light_(233277647).jpeg",
+    "w": 2048,
+    "h": 2731,
+    "author": "Pan",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0"
+   },
+   {
+    "n": 3,
+    "file": "File:Die Sonne spiegelt sich im dunklen Karsee, Reif liegt über dem Gras. - Flickr - MHikeBike.jpg",
+    "from": "proche (77 m)",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/02/Die_Sonne_spiegelt_sich_im_dunklen_Karsee%2C_Reif_liegt_%C3%BCber_dem_Gras._-_Flickr_-_MHikeBike.jpg/960px-Die_Sonne_spiegelt_sich_im_dunklen_Karsee%2C_Reif_liegt_%C3%BCber_dem_Gras._-_Flickr_-_MHikeBike.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Die_Sonne_spiegelt_sich_im_dunklen_Karsee,_Reif_liegt_%C3%BCber_dem_Gras._-_Flickr_-_MHikeBike.jpg",
+    "w": 3412,
+    "h": 3187,
+    "author": "MHikeBike",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
+   }
+  ]
+ },
+ "schwarzenbachtalsperre": {
+  "name": "Schwarzenbachtalsperre",
+  "cands": []
+ },
+ "burg-rotteln": {
+  "name": "Burg Rötteln",
+  "cands": []
+ },
+ "lotharpfad": {
+  "name": "Lotharpfad",
+  "cands": [
+   {
+    "n": 1,
+    "file": "File:SWV Wegweiser FDSBO085 Lotharpfad.jpg",
+    "from": "proche (12 m)",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/05/SWV_Wegweiser_FDSBO085_Lotharpfad.jpg/960px-SWV_Wegweiser_FDSBO085_Lotharpfad.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:SWV_Wegweiser_FDSBO085_Lotharpfad.jpg",
+    "w": 3000,
+    "h": 4000,
+    "author": "Karthoo",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+   },
+   {
+    "n": 2,
+    "file": "File:Lotharpfad W w 20190901 1926.jpg",
+    "from": "proche (66 m)",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/77/Lotharpfad_W_w_20190901_1926.jpg/960px-Lotharpfad_W_w_20190901_1926.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Lotharpfad_W_w_20190901_1926.jpg",
+    "w": 4160,
+    "h": 2773,
+    "author": "Karlunun",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+   },
+   {
+    "n": 3,
+    "file": "File:Lothar Path - Black Forest National Park 09.jpg",
+    "from": "proche (77 m)",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0a/Lothar_Path_-_Black_Forest_National_Park_09.jpg/960px-Lothar_Path_-_Black_Forest_National_Park_09.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Lothar_Path_-_Black_Forest_National_Park_09.jpg",
+    "w": 14324,
+    "h": 5106,
+    "author": "H. Zell",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+   }
+  ]
+ },
+ "mont-tendre": {
+  "name": "Mont Tendre",
+  "cands": [
+   {
+    "n": 1,
+    "file": "File:Mont-Tendre-aerial-8.jpg",
+    "from": "proche (4 m)",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/19/Mont-Tendre-aerial-8.jpg/960px-Mont-Tendre-aerial-8.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Mont-Tendre-aerial-8.jpg",
+    "w": 5472,
+    "h": 3078,
+    "author": "Alexey M.",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+   },
+   {
+    "n": 2,
+    "file": "File:Mont Blanc - panoramio (18).jpg",
+    "from": "proche (7 m)",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/51/Mont_Blanc_-_panoramio_%2818%29.jpg/960px-Mont_Blanc_-_panoramio_%2818%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Mont_Blanc_-_panoramio_(18).jpg",
+    "w": 5184,
+    "h": 3456,
+    "author": "Björn S.",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+   },
+   {
+    "n": 3,
+    "file": "File:Dents du Midi - panoramio (3).jpg",
+    "from": "proche (7 m)",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/69/Dents_du_Midi_-_panoramio_%283%29.jpg/960px-Dents_du_Midi_-_panoramio_%283%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Dents_du_Midi_-_panoramio_(3).jpg",
+    "w": 5184,
+    "h": 3456,
+    "author": "Björn S.",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+   }
+  ]
+ },
+ "lac-de-joux": {
+  "name": "Lac de Joux",
+  "cands": [
+   {
+    "n": 1,
+    "file": "File:Vallee de joux.jpg",
+    "from": "wikidata Q14472 (fr: Lac de Joux)",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/10/Vallee_de_joux.jpg/960px-Vallee_de_joux.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Vallee_de_joux.jpg",
+    "w": 1000,
+    "h": 750,
+    "author": "No machine-readable author provided. Crox assumed (based on copyright claims).",
+    "license": "CC BY 2.5",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.5"
+   }
+  ]
+ },
+ "lac-de-saint-point": {
+  "name": "Lac de Saint-Point",
+  "cands": [
+   {
+    "n": 1,
+    "file": "File:Lac de Saint-Point Printemps.JPG",
+    "from": "wikidata Q498738 (fr: Lac de Saint-Point)",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/Lac_de_Saint-Point_Printemps.JPG/960px-Lac_de_Saint-Point_Printemps.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Lac_de_Saint-Point_Printemps.JPG",
+    "w": 1600,
+    "h": 1200,
+    "author": "Suaudeau at fr.wikipedia",
+    "license": "CC BY-SA 2.5",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5"
+   }
+  ]
+ },
+ "echelles-de-la-mort": {
+  "name": "Échelles de la Mort",
+  "cands": [
+   {
+    "n": 1,
+    "file": "File:Echelles de la mort.jpg",
+    "from": "wikidata Q3577462 (de: Échelles de la Mort)",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ec/Echelles_de_la_mort.jpg/960px-Echelles_de_la_mort.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Echelles_de_la_mort.jpg",
+    "w": 1944,
+    "h": 2592,
+    "author": "Frederic Koessler",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+   },
+   {
+    "n": 2,
+    "file": "File:Charquemont, rapides sur le Doubs-2.jpg",
+    "from": "proche (133 m)",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/31/Charquemont%2C_rapides_sur_le_Doubs-2.jpg/960px-Charquemont%2C_rapides_sur_le_Doubs-2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Charquemont,_rapides_sur_le_Doubs-2.jpg",
+    "w": 5036,
+    "h": 2833,
+    "author": "JGS25",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+   },
+   {
+    "n": 3,
+    "file": "File:Charquemont, chapelle-abri des échelles de la Mort.jpg",
+    "from": "proche (179 m)",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8a/Charquemont%2C_chapelle-abri_des_%C3%A9chelles_de_la_Mort.jpg/960px-Charquemont%2C_chapelle-abri_des_%C3%A9chelles_de_la_Mort.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Charquemont,_chapelle-abri_des_%C3%A9chelles_de_la_Mort.jpg",
+    "w": 4102,
+    "h": 4102,
+    "author": "JGS25",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+   }
+  ]
+ },
+ "tine-de-conflens": {
+  "name": "Tine de Conflens",
+  "cands": []
+ },
+ "grottes-de-reclere": {
+  "name": "Grottes de Réclère",
+  "cands": [
+   {
+    "n": 1,
+    "file": "File:2011-08-30 16-08-41-grottes-Réclère.jpg",
+    "from": "proche (83 m)",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fd/2011-08-30_16-08-41-grottes-R%C3%A9cl%C3%A8re.jpg/960px-2011-08-30_16-08-41-grottes-R%C3%A9cl%C3%A8re.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:2011-08-30_16-08-41-grottes-R%C3%A9cl%C3%A8re.jpg",
+    "w": 3830,
+    "h": 2818,
+    "author": "Thomas Bresson",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0"
+   },
+   {
+    "n": 2,
+    "file": "File:2011-08-30 16-22-07-grottes-Réclère.jpg",
+    "from": "proche (83 m)",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fd/2011-08-30_16-22-07-grottes-R%C3%A9cl%C3%A8re.jpg/960px-2011-08-30_16-22-07-grottes-R%C3%A9cl%C3%A8re.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:2011-08-30_16-22-07-grottes-R%C3%A9cl%C3%A8re.jpg",
+    "w": 4076,
+    "h": 2770,
+    "author": "Thomas Bresson",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0"
+   },
+   {
+    "n": 3,
+    "file": "File:2011-08-30 16-13-46-grottes-Réclère.jpg",
+    "from": "proche (83 m)",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7a/2011-08-30_16-13-46-grottes-R%C3%A9cl%C3%A8re.jpg/960px-2011-08-30_16-13-46-grottes-R%C3%A9cl%C3%A8re.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:2011-08-30_16-13-46-grottes-R%C3%A9cl%C3%A8re.jpg",
+    "w": 4020,
+    "h": 2838,
+    "author": "Thomas Bresson",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0"
+   }
+  ]
+ },
+ "lac-genin": {
+  "name": "Lac Genin",
+  "cands": [
+   {
+    "n": 1,
+    "file": "File:Lac Genin1.JPG",
+    "from": "wikidata Q3214899 (fr: Lac Genin)",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/55/Lac_Genin1.JPG/960px-Lac_Genin1.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Lac_Genin1.JPG",
+    "w": 1600,
+    "h": 1200,
+    "author": "Rapallini Julien",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+   },
+   {
+    "n": 2,
+    "file": "File:Lac Genin 2015.jpg",
+    "from": "proche (53 m)",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6a/Lac_Genin_2015.jpg/960px-Lac_Genin_2015.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Lac_Genin_2015.jpg",
+    "w": 3264,
+    "h": 2448,
+    "author": "Sebleouf",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+   }
+  ]
+ },
+ "klontalersee": {
+  "name": "Klöntalersee",
+  "cands": [
+   {
+    "n": 1,
+    "file": "File:Karte Klöntalersee.png",
+    "from": "wikidata Q664441 (de: Klöntalersee)",
+    "thumb": "https://upload.wikimedia.org/wikipedia/commons/b/ba/Karte_Kl%C3%B6ntalersee.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "page": "https://commons.wikimedia.org/wiki/File:Karte_Kl%C3%B6ntalersee.png",
+    "w": 885,
+    "h": 635,
+    "author": "Tschubby",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/"
+   }
+  ]
+ },
+ "seerenbachfalle": {
+  "name": "Seerenbachfälle",
+  "cands": [
+   {
+    "n": 1,
+    "file": "File:Seerenbachfälle01.JPG",
+    "from": "wikidata Q2265504 (de: Seerenbachfälle)",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/Seerenbachf%C3%A4lle01.JPG/960px-Seerenbachf%C3%A4lle01.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Seerenbachf%C3%A4lle01.JPG",
+    "w": 1200,
+    "h": 1600,
+    "author": "Paebi",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+   },
+   {
+    "n": 2,
+    "file": "File:Amden, Switzerland - panoramio.jpg",
+    "from": "proche (67 m)",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ed/Amden%2C_Switzerland_-_panoramio.jpg/960px-Amden%2C_Switzerland_-_panoramio.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Amden,_Switzerland_-_panoramio.jpg",
+    "w": 2448,
+    "h": 2448,
+    "author": "TMbux",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+   },
+   {
+    "n": 3,
+    "file": "File:Rinquelle - panoramio (1).jpg",
+    "from": "proche (68 m)",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/53/Rinquelle_-_panoramio_%281%29.jpg/960px-Rinquelle_-_panoramio_%281%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Rinquelle_-_panoramio_(1).jpg",
+    "w": 3264,
+    "h": 4928,
+    "author": "TMbux",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+   }
+  ]
+ },
+ "felsenweg-du-burgenstock": {
+  "name": "Felsenweg du Bürgenstock",
+  "cands": [
+   {
+    "n": 1,
+    "file": "File:Buergenstockbahn 1990.jpg",
+    "from": "wikidata Q1020986 (de: Bürgenstock-Bahn)",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/96/Buergenstockbahn_1990.jpg/960px-Buergenstockbahn_1990.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Buergenstockbahn_1990.jpg",
+    "w": 1710,
+    "h": 1157,
+    "author": "Stefan K-50678",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+   },
+   {
+    "n": 2,
+    "file": "File:20110417 011.jpg",
+    "from": "proche (161 m)",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/20110417_011.jpg/960px-20110417_011.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:20110417_011.jpg",
+    "w": 3968,
+    "h": 2976,
+    "author": "2011pnm",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+   },
+   {
+    "n": 3,
+    "file": "File:Felsenweg - panoramio.jpg",
+    "from": "proche (264 m)",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/25/Felsenweg_-_panoramio.jpg/960px-Felsenweg_-_panoramio.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Felsenweg_-_panoramio.jpg",
+    "w": 3072,
+    "h": 2304,
+    "author": "qwesy qwesy",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0"
+   }
+  ]
+ },
+ "gorges-de-la-jogne": {
+  "name": "Gorges de la Jogne",
+  "cands": [
+   {
+    "n": 1,
+    "file": "File:Jaun20160710 2.jpg",
+    "from": "wikidata Q110077790 (fr: Gorges de la Jogne)",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8b/Jaun20160710_2.jpg/960px-Jaun20160710_2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Jaun20160710_2.jpg",
+    "w": 1936,
+    "h": 2592,
+    "author": "Xonqnopp",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+   },
+   {
+    "n": 2,
+    "file": "File:Unterer Fussgängersteg in der Jaunbachschlucht über den Jaunbach, Broc FR 20240830-jag9889.jpg",
+    "from": "proche (39 m)",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/Unterer_Fussg%C3%A4ngersteg_in_der_Jaunbachschlucht_%C3%BCber_den_Jaunbach%2C_Broc_FR_20240830-jag9889.jpg/960px-Unterer_Fussg%C3%A4ngersteg_in_der_Jaunbachschlucht_%C3%BCber_den_Jaunbach%2C_Broc_FR_20240830-jag9889.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Unterer_Fussg%C3%A4ngersteg_in_der_Jaunbachschlucht_%C3%BCber_den_Jaunbach,_Broc_FR_20240830-jag9889.jpg",
+    "w": 4608,
+    "h": 3456,
+    "author": "Jag9889",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+   },
+   {
+    "n": 3,
+    "file": "File:Gorges de la Jogne (49424329767).jpg",
+    "from": "proche (183 m)",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3d/Gorges_de_la_Jogne_%2849424329767%29.jpg/960px-Gorges_de_la_Jogne_%2849424329767%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Gorges_de_la_Jogne_(49424329767).jpg",
+    "w": 4119,
+    "h": 6178,
+    "author": "Jérémy Sauterel from Suisse",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
+   }
+  ]
+ },
+ "lauenensee": {
+  "name": "Lauenensee",
+  "cands": []
+ },
+ "seebergsee": {
+  "name": "Seebergsee",
+  "cands": []
+ },
+ "gelmersee": {
+  "name": "Gelmersee",
+  "cands": [
+   {
+    "n": 1,
+    "file": "File:Gelmersee1.jpg",
+    "from": "wikidata Q677862 (de: Gelmersee)",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b0/Gelmersee1.jpg/960px-Gelmersee1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Gelmersee1.jpg",
+    "w": 1600,
+    "h": 1200,
+    "author": "Silsbas",
+    "license": "Public domain",
+    "licenseUrl": ""
+   },
+   {
+    "n": 2,
+    "file": "File:Gelmersee 2019 (07).jpg",
+    "from": "proche (257 m)",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0a/Gelmersee_2019_%2807%29.jpg/960px-Gelmersee_2019_%2807%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Gelmersee_2019_(07).jpg",
+    "w": 5568,
+    "h": 3712,
+    "author": "Gzzz",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+   },
+   {
+    "n": 3,
+    "file": "File:Gelmersee 2019 (08).jpg",
+    "from": "proche (257 m)",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/ba/Gelmersee_2019_%2808%29.jpg/960px-Gelmersee_2019_%2808%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Gelmersee_2019_(08).jpg",
+    "w": 5568,
+    "h": 3712,
+    "author": "Gzzz",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+   }
+  ]
+ },
+ "falensee": {
+  "name": "Fälensee",
+  "cands": [
+   {
+    "n": 1,
+    "file": "File:AbzweigungBollenwees.jpg",
+    "from": "proche (262 m)",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/af/AbzweigungBollenwees.jpg/960px-AbzweigungBollenwees.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:AbzweigungBollenwees.jpg",
+    "w": 2475,
+    "h": 1491,
+    "author": "Thomasox58",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+   },
+   {
+    "n": 2,
+    "file": "File:2019-Bollenwees.jpg",
+    "from": "proche (462 m)",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/2019-Bollenwees.jpg/960px-2019-Bollenwees.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:2019-Bollenwees.jpg",
+    "w": 4208,
+    "h": 2368,
+    "author": "FkMohr",
+    "license": "CC BY-SA 3.0 de",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/de/deed.en"
+   },
+   {
+    "n": 3,
+    "file": "File:Am Fälensee.jpg",
+    "from": "proche (467 m)",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/10/Am_F%C3%A4lensee.jpg/960px-Am_F%C3%A4lensee.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Am_F%C3%A4lensee.jpg",
+    "w": 3456,
+    "h": 2304,
+    "author": "Uwelino",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+   }
+  ]
+ },
+ "ponte-dei-salti": {
+  "name": "Ponte dei Salti",
+  "cands": [
+   {
+    "n": 1,
+    "file": "File:Ponte dei Salti, Lavertezzo.jpg",
+    "from": "wikidata Q543214 (de: Ponte dei Salti)",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/Ponte_dei_Salti%2C_Lavertezzo.jpg/960px-Ponte_dei_Salti%2C_Lavertezzo.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Ponte_dei_Salti,_Lavertezzo.jpg",
+    "w": 1000,
+    "h": 736,
+    "author": "Peter Sieling",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
+   },
+   {
+    "n": 2,
+    "file": "File:2013-08-13 12-20-36 Switzerland Cantone Ticino Corippo Lavertezzo.JPG",
+    "from": "proche (3 m)",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/2013-08-13_12-20-36_Switzerland_Cantone_Ticino_Corippo_Lavertezzo.JPG/960px-2013-08-13_12-20-36_Switzerland_Cantone_Ticino_Corippo_Lavertezzo.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:2013-08-13_12-20-36_Switzerland_Cantone_Ticino_Corippo_Lavertezzo.JPG",
+    "w": 1603,
+    "h": 2404,
+    "author": "Hansueli Krapf This file was uploaded with Commonist.",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+   },
+   {
+    "n": 3,
+    "file": "File:2013-08-13 12-21-28 Switzerland Cantone Ticino Corippo Lavertezzo 3.JPG",
+    "from": "proche (3 m)",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/2013-08-13_12-21-28_Switzerland_Cantone_Ticino_Corippo_Lavertezzo_3.JPG/960px-2013-08-13_12-21-28_Switzerland_Cantone_Ticino_Corippo_Lavertezzo_3.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:2013-08-13_12-21-28_Switzerland_Cantone_Ticino_Corippo_Lavertezzo_3.JPG",
+    "w": 4288,
+    "h": 2848,
+    "author": "Hansueli Krapf This file was uploaded with Commonist.",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+   }
+  ]
+ }
+}
