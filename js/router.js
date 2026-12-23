@@ -18,7 +18,9 @@ export const LIMITS = { maxUnsure: 1000, unsure: 0.3 };
 export function wayExcluded(t, marked) {
   if (/^(bad|horrible|no)$/.test(t.trail_visibility || '') && !marked) return true;
   if (t.informal === 'yes' && !marked) return true;
-  if (/^(no|private)$/.test(t.foot || '') || /^(no|private)$/.test(t.access || '')) return true;
+  // Interdit aux piétons, ou fermé à tous sans autorisation piétonne explicite (« accès interdit, piétons autorisés » reste ouvert).
+  const footOk = /^(yes|designated|permissive)$/.test(t.foot || '');
+  if (/^(no|private)$/.test(t.foot || '') || (/^(no|private)$/.test(t.access || '') && !footOk)) return true;
   if (t.disused === 'yes' || t.abandoned === 'yes' || t['disused:highway'] || t['abandoned:highway']) return true;
   if (/^(demanding_alpine_hiking|difficult_alpine_hiking)$/.test(t.sac_scale || '')) return true;
   if (t.highway === 'via_ferrata' || t.via_ferrata_scale || t.climbing) return true;

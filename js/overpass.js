@@ -82,7 +82,10 @@ out center tags qt;`;
 export function qGraph(lat, lon, radius) {
   const a = `(around:${Math.round(radius)},${f(lat)},${f(lon)})`;
   return `[out:json][timeout:60];
-way["highway"~"^(path|footway|track|steps|bridleway|pedestrian|cycleway|living_street|residential|unclassified|service|tertiary|secondary|road)$"]["access"!~"^(private|no)$"]["foot"!~"^(private|no)$"]${a}->.w;
+(
+  way["highway"~"^(path|footway|track|steps|bridleway|pedestrian|cycleway|living_street|residential|unclassified|service|tertiary|secondary|road)$"]["access"!~"^(private|no)$"]["foot"!~"^(private|no)$"]${a};
+  way["highway"~"^(path|footway|track|steps|bridleway|pedestrian|cycleway|living_street|residential|unclassified|service|tertiary|secondary|road)$"]["foot"~"^(yes|designated|permissive)$"]${a};
+)->.w;
 .w out geom qt;
 rel["route"~"^(hiking|foot)$"](bw.w);
 out body qt;
