@@ -43,5 +43,10 @@ if (snap) {
     console.log('coupure la plus courte', Math.round(best.x), 'm vers', mid.map((x) => x.toFixed(5)).join(','));
     const near = ways.filter((w) => w.geometry && w.geometry.some((p) => Math.hypot((p.lat - mid[0]) * 111320, (p.lon - mid[1]) * 76000) < 250));
     for (const w of near.slice(0, 15)) console.log('   chemin', w.id, JSON.stringify(w.tags));
+    // Tous les chemins de la zone, sans filtre, pour voir ce que la requête écarte.
+    const all = await overpass(`[out:json][timeout:60];way["highway"](around:900,${mid[0].toFixed(5)},${mid[1].toFixed(5)});out tags qt;`);
+    const seen = {};
+    for (const w of all) { const t = w.tags; const k = `${t.highway} access=${t.access || ''} foot=${t.foot || ''} motor=${t.motor_vehicle || ''} sac=${t.sac_scale || ''} vis=${t.trail_visibility || ''} name=${t.name || ''}`; seen[k] = (seen[k] || 0) + 1; }
+    console.log('zone de coupure, chemins sans filtre :'); for (const k in seen) console.log('   ', seen[k], 'x', k);
   }
 }
