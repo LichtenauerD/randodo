@@ -29,3 +29,19 @@ if (snap) {
   console.log('départs repérés', st.length, 'reliés', st.filter((s) => fromP.cost[s.v] < Infinity).length);
   for (const s of st.slice(0, 15)) console.log('  ', s.kind, s.name || '', s.lat.toFixed(4), s.lon.toFixed(4), fromP.cost[s.v] < Infinity ? Math.round(fromP.meters[s.v]) + ' m' : 'non relié', 'comp', g.compSize[g.comp[s.v]]);
 }
+// Où le réseau du lieu se coupe-t-il du grand réseau ? Paire de sommets la plus proche entre les deux composantes.
+if (snap) {
+  const cl = g.comp[snap.v];
+  const bigC = g.compSize.indexOf(Math.max(...g.compSize));
+  if (cl !== bigC) {
+    let best = null;
+    const A = [], B = [];
+    for (let v = 0; v < g.n; v++) { if (g.comp[v] === cl) A.push(v); else if (g.comp[v] === bigC) B.push(v); }
+    const d = (a, b) => Math.hypot((g.lat[a] - g.lat[b]) * 111320, (g.lon[a] - g.lon[b]) * 76000);
+    for (let i = 0; i < A.length; i += 2) for (let j = 0; j < B.length; j += 2) { const x = d(A[i], B[j]); if (!best || x < best.x) best = { x, a: A[i], b: B[j] }; }
+    const mid = [(g.lat[best.a] + g.lat[best.b]) / 2, (g.lon[best.a] + g.lon[best.b]) / 2];
+    console.log('coupure la plus courte', Math.round(best.x), 'm vers', mid.map((x) => x.toFixed(5)).join(','));
+    const near = ways.filter((w) => w.geometry && w.geometry.some((p) => Math.hypot((p.lat - mid[0]) * 111320, (p.lon - mid[1]) * 76000) < 250));
+    for (const w of near.slice(0, 15)) console.log('   chemin', w.id, JSON.stringify(w.tags));
+  }
+}
