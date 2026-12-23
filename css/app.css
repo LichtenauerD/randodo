@@ -693,3 +693,23 @@ details.adv { margin-top: 10px; } details.adv summary { color: var(--gris); font
 .btn.ghost-v { width: 100%; background: transparent; color: var(--violet); border: 2px solid var(--violet); box-shadow: none; }
 .btn.ghost-v:active { background: rgba(138, 31, 209, .08); }
 .freset .btn.big { margin-top: 0; }
+
+/* Réglages : outils avancés repliés, pour garder l'écran simple */
+details.adv-tools > summary { list-style: none; cursor: pointer; display: flex; flex-direction: column; gap: 2px; position: relative; padding-right: 28px; }
+details.adv-tools > summary::-webkit-details-marker { display: none; }
+details.adv-tools > summary::after { content: ""; position: absolute; right: 4px; top: 6px; width: 9px; height: 9px; border: solid var(--gris); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .25s; }
+details.adv-tools[open] > summary::after { transform: rotate(-135deg); top: 10px; }
+details.adv-tools .sub { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--trait); }
+details.adv-tools .sub h4 { font: 600 1rem var(--sign); color: var(--encre); margin: 0 0 2px; }
+
+/* Arrivée des fiches et des fenêtres : glissement depuis le bas avec un léger rebond */
+@keyframes sheetin { from { transform: translateY(100%); } }
+@keyframes dimin { from { opacity: 0; } }
+.sheet.enter { animation: sheetin .38s cubic-bezier(.2, .9, .25, 1.02); }
+#modal:not([hidden]) { animation: dimin .2s ease-out; }
+#modal:not([hidden]) .box { animation: sheetin .36s cubic-bezier(.2, .9, .25, 1.02); }
+/* Écrans vides : Didou au-dessus du message */
+.empty-art { display: grid; place-items: center; margin-bottom: 10px; }
+.empty-art svg { filter: drop-shadow(0 6px 10px rgba(20, 33, 27, .12)); }
+@media (prefers-reduced-motion: reduce) { .sheet.enter, #modal:not([hidden]), #modal:not([hidden]) .box { animation: none; } }
+.page a:not(.btn) { color: var(--mousse); text-underline-offset: 2px; }

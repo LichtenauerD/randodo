@@ -33,6 +33,8 @@ function frame(inner) {
   const s = el();
   s.classList.remove('half');
   s.innerHTML = `<div class="grip" role="button" aria-label="Réduire ou agrandir la fiche"></div><button class="close" type="button" aria-label="Fermer">${X}</button><div class="body">${inner}</div>`;
+  // Arrivée par le bas, avec un léger rebond, seulement quand la fiche était fermée.
+  if (s.hidden) { s.classList.remove('enter'); void s.offsetWidth; s.classList.add('enter'); }
   s.hidden = false;
   $('.close', s).onclick = closeSheet;
   $('.grip', s).onclick = () => s.classList.toggle('peek');

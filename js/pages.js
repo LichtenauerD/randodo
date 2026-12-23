@@ -465,7 +465,7 @@ function renderTraces() {
     </div>`).join('');
   p.innerHTML = `<h2>Traces</h2><p class="lead">Les randonnées gardées sur ce téléphone. Elles se suivent sans réseau.</p>
     <button type="button" class="btn main wide" id="t-import" style="width:100%;margin-bottom:14px">Importer un fichier GPX</button>
-    ${cards || '<div class="empty"><b>Aucune trace gardée</b>Ouvre un lieu sur la carte, choisis une proposition, puis « Garder hors ligne ». Tu peux aussi importer un GPX venu de Komoot ou d\'ailleurs.</div>'}`;
+    ${cards || '<div class="empty">' + emptyArt() + '<b>Aucune trace gardée</b>Ouvre un lieu sur la carte, choisis une proposition, puis « Garder hors ligne ». Tu peux aussi importer un GPX venu de Komoot ou d\'ailleurs.</div>'}`;
   $('#t-import', p).onclick = () => document.getElementById('gpx-file').click();
   p.querySelectorAll('.card [data-a]').forEach((b) => {
     b.onclick = async () => {
@@ -491,6 +491,9 @@ export async function importGpxFile(file) {
   } catch (err) { toast(err.message, 5000); }
 }
 
+// Didou accompagne les écrans vides.
+const emptyArt = () => `<div class="empty-art">${dodoSvg(3, 76)}</div>`;
+
 function renderHistory() {
   const p = page();
   const seg = `<div class="seg">${[['mes', 'Mes randos'], ['groupe', 'Communauté'], ['envies', 'Envies']].map(([k, l]) => `<button type="button" data-k="${k}" class="${histTab === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
@@ -505,7 +508,7 @@ function renderHistory() {
         <p class="meta">${frDate(e.date)}${e.title && e.title !== e.placeName ? ', ' + esc(e.title) : ''}${e.with ? ', avec ' + esc(e.with) : ''}${e.rating ? ', note ' + e.rating + '/5' : ''}</p>
         ${numsLine(e)}${e.note ? `<p style="margin-top:6px;font-size:.92rem">${esc(e.note)}</p>` : ''}
         <div class="row">${e.lat != null || e.trace ? `<button type="button" class="btn small" data-a="map">${e.trace ? 'Voir mon parcours' : 'Voir sur la carte'}</button>` : ''}<button type="button" class="btn small" data-a="edit">Modifier</button>${communityUrl() && !e.shared ? '<button type="button" class="btn small" data-a="share">Partager au groupe</button>' : ''}<button type="button" class="btn small" data-a="del">Supprimer</button></div>
-      </div>`).join('') || '<div class="empty"><b>Aucune rando notée</b>Après une sortie, touche « Je l\'ai faite » sur la fiche de la rando, ou « Déjà faite » sur un lieu. Les lieux faits sont cochés sur la carte.</div>')
+      </div>`).join('') || '<div class="empty">' + emptyArt() + '<b>Aucune rando notée</b>Après une sortie, touche « Je l\'ai faite » sur la fiche de la rando, ou « Déjà faite » sur un lieu. Les lieux faits sont cochés sur la carte.</div>')
       + '<button type="button" class="btn wide" id="h-add" style="width:100%">Ajouter une rando à la main</button>';
     $('#h-add', body).onclick = () => openLogForm({});
     body.querySelectorAll('.card [data-a]').forEach((b) => {
@@ -530,7 +533,7 @@ function renderHistory() {
   } else if (histTab === 'envies') {
     body.innerHTML = store.wish.map((w) => `<div class="card" data-id="${esc(w.id)}"><h3>${esc(w.name)}</h3><p class="meta">${(TYPES[w.type] || TYPES.lieu).one}</p>
       <div class="row"><button type="button" class="btn small main" data-a="open">Voir les randos</button><button type="button" class="btn small" data-a="del">Retirer</button></div></div>`).join('')
-      || '<div class="empty"><b>Aucune envie pour l\'instant</b>Sur la fiche d\'un lieu, touche « Ajouter à mes envies » pour le retrouver ici. Les envies sont cerclées de rouge sur la carte.</div>';
+      || '<div class="empty">' + emptyArt() + '<b>Aucune envie pour l\'instant</b>Sur la fiche d\'un lieu, touche « Ajouter à mes envies » pour le retrouver ici. Les envies sont cerclées de rouge sur la carte.</div>';
     body.querySelectorAll('.card [data-a]').forEach((b) => {
       b.onclick = () => {
         const w = store.wish.find((x) => x.id === b.closest('.card').dataset.id);
@@ -547,7 +550,7 @@ let whoFilter = '';
 async function renderCommunity(body) {
   if (!communityUrl()) {
     if (!groupAddress()) { body.innerHTML = '<div class="empty"><b>Pas de communauté reliée</b>Cette version de l\'appli n\'est reliée à aucun groupe.</div>'; return; }
-    body.innerHTML = '<div class="empty"><b>Tu randonnes en solo</b>Rejoins la communauté pour voir les randos et la progression des autres. Tes randos et tes lieux cochés seront partagés avec eux.</div><button type="button" class="btn main" id="c-join" style="width:100%">Rejoindre la communauté</button>';
+    body.innerHTML = '<div class="empty">' + emptyArt() + '<b>Tu randonnes en solo</b>Rejoins la communauté pour voir les randos et la progression des autres. Tes randos et tes lieux cochés seront partagés avec eux.</div><button type="button" class="btn main" id="c-join" style="width:100%">Rejoindre la communauté</button>';
     $('#c-join', body).onclick = () => joinCommunity();
     return;
   }
@@ -651,33 +654,36 @@ async function wipeAll() {
 function renderSettings() {
   const p = page();
   p.innerHTML = `<h2>Réglages</h2>
-    <div class="card"><h3>Visite guidée</h3><p class="meta">Le petit tour de l'appli du premier lancement, avec Didou le dodo.</p>
-      <div class="row"><button type="button" class="btn small main" id="s-tuto">Rejouer le tutoriel</button></div></div>
-    <div class="card"><h3>Un souci, une idée ?</h3><p class="meta">Un bug, un lieu à ajouter, une remarque : ton message arrive directement à Dorian.</p>
-      <label class="field"><textarea id="s-fb" rows="3" maxlength="2000" placeholder="Ce qui ne marche pas, ou ce qui manque"></textarea></label>
-      <div class="row"><button type="button" class="btn small main" id="s-fb-send">Envoyer</button></div></div>
-    <div class="card"><h3>Faire découvrir Randodo</h3><p class="meta">Envoie le lien de l'appli à tes amis.</p>
-      <div class="row"><button type="button" class="btn small main" id="s-share">Partager Randodo</button></div></div>
     <div class="card"><h3>Communauté</h3><p class="meta">${communityChoice() === 'oui' ? 'Tu fais partie de la communauté : tes randos et tes lieux cochés sont visibles par les autres membres.' : 'Tu randonnes en solo : ni ton prénom ni tes sorties ne quittent ton téléphone. En rejoignant la communauté, tes randos et tes lieux cochés sont partagés, et tu vois ceux des autres.'}</p>
       <div class="row">${communityChoice() === 'oui' ? '<button type="button" class="btn small" id="s-leave">Quitter la communauté</button>' : '<button type="button" class="btn small main" id="s-join">Rejoindre la communauté</button>'}</div>
       <label class="field"><span>Mon prénom</span><input type="text" id="s-pseudo" value="${esc(settings.get('pseudo', ''))}" placeholder="Affiché à côté de tes randos" maxlength="24"></label>
       <details class="adv"><summary>Adresse du groupe (avancé)</summary>
       <label class="field"><input type="url" id="s-url" value="${esc(settings.get('communityUrl', '') || CONFIG.communityUrl)}" placeholder="https://script.google.com/macros/s/…/exec" autocapitalize="off" autocorrect="off"></label>
       <div class="row"><button type="button" class="btn small" id="s-test">Vérifier que le groupe répond</button></div></details></div>
-    <div class="card"><h3>Liens vers les plateformes</h3>
-      <label class="switch" style="margin-top:6px"><span>Liens directs Komoot et AllTrails</span><input type="checkbox" id="s-direct"${settings.get('directLinks', true) ? ' checked' : ''}></label>
-      <p class="meta" style="margin-top:6px">Si un lien direct n'ouvre pas la bonne page, décoche : les boutons lanceront une recherche web limitée au site.</p></div>
-    <div class="card"><h3>Carte IGN au 1:25 000</h3><p class="meta">La carte de randonnée de l'IGN est en accès restreint. Si tu disposes d'une clé d'accès Géoplateforme, colle-la ici : le fond « IGN 1:25 000 » s'ajoute au choix des cartes.</p>
-      <label class="field"><input type="text" id="s-ign" value="${esc(settings.get('ignScanKey', '') || CONFIG.ignScanKey)}" placeholder="Clé d'accès" autocapitalize="off" autocorrect="off" spellcheck="false"></label></div>
     <div class="card"><h3>Sauvegarde</h3><p class="meta">Historique, envies et traces dans un seul fichier, pour changer de téléphone ou garder une copie.</p>
       <div class="row"><button type="button" class="btn small" id="s-export">Exporter</button><button type="button" class="btn small" id="s-import">Importer</button></div><input type="file" id="s-file" accept=".json,application/json" hidden></div>
-    <div class="card"><h3>Diagnostic</h3><p class="meta">Vérifie en conditions réelles que chaque service répond.</p>
+    <div class="card"><h3>Un souci, une idée ?</h3><p class="meta">Un bug, un lieu à ajouter, une remarque : ton message arrive directement à Dorian.</p>
+      <label class="field"><textarea id="s-fb" rows="3" maxlength="2000" placeholder="Ce qui ne marche pas, ou ce qui manque"></textarea></label>
+      <div class="row"><button type="button" class="btn small main" id="s-fb-send">Envoyer</button></div></div>
+    <div class="card"><h3>Faire découvrir Randodo</h3><p class="meta">Envoie le lien de l'appli à tes amis.</p>
+      <div class="row"><button type="button" class="btn small main" id="s-share">Partager Randodo</button></div></div>
+    <div class="card"><h3>Visite guidée</h3><p class="meta">Le petit tour de l'appli du premier lancement, avec Didou le dodo.</p>
+      <div class="row"><button type="button" class="btn small main" id="s-tuto">Rejouer le tutoriel</button></div></div>
+    <details class="card adv-tools"><summary><h3>Outils avancés</h3><span class="meta">Liens vers les plateformes, carte IGN, diagnostic</span></summary>
+      <div class="sub"><h4>Liens vers les plateformes</h4>
+      <label class="switch" style="margin-top:6px"><span>Liens directs Komoot et AllTrails</span><input type="checkbox" id="s-direct"${settings.get('directLinks', true) ? ' checked' : ''}></label>
+      <p class="meta" style="margin-top:6px">Si un lien direct n'ouvre pas la bonne page, décoche : les boutons lanceront une recherche web limitée au site.</p></div>
+      <div class="sub"><h4>Carte IGN au 1:25 000</h4><p class="meta">La carte de randonnée de l'IGN est en accès restreint. Si tu disposes d'une clé d'accès Géoplateforme, colle-la ici : le fond « IGN 1:25 000 » s'ajoute au choix des cartes.</p>
+      <label class="field"><input type="text" id="s-ign" value="${esc(settings.get('ignScanKey', '') || CONFIG.ignScanKey)}" placeholder="Clé d'accès" autocapitalize="off" autocorrect="off" spellcheck="false"></label></div>
+      <div class="sub"><h4>Diagnostic</h4><p class="meta">Vérifie en conditions réelles que chaque service répond.</p>
       <div class="row"><button type="button" class="btn small main" id="s-diag">Lancer le diagnostic</button><button type="button" class="btn small" id="s-demo">Démonstration du guidage</button></div><ul class="diag" id="diag" style="margin-top:8px"></ul></div>
+    </details>
     <div class="card"><h3>Supprimer mes données</h3><p class="meta">Efface tout ce que l'appli garde sur ce téléphone (historique, lieux cochés, traces, envies, réglages) et te retire de la communauté. L'appli repart de zéro, avec le tutoriel.</p>
       <div class="row"><button type="button" class="btn small danger" id="s-wipe">Supprimer mes données</button></div></div>
     <div class="card"><h3>Sources</h3><p class="meta">Lieux, sentiers, balisage et tracés : © contributeurs OpenStreetMap (ODbL). Altitudes : Copernicus DEM GLO-30 (© DLR, © Airbus, fourni par l'Union européenne et l'ESA). Occupation du sol : © ESA WorldCover 2021 (CC BY 4.0). Météo : Open-Meteo.com (CC BY 4.0). Photos : Wikimedia Commons et Wikipédia. Recherche de lieux : Photon. Temps de route : OSRM. Les « Circuits balisés » sont des itinéraires officiels, tels qu'ils sont enregistrés dans OpenStreetMap. Les « Boucles » sont assemblées par l'appli sur de vrais sentiers cartographiés, en privilégiant les chemins balisés ou bien décrits ; un bout de sentier peu décrit apparaît en pointillés orange. Ni l'un ni l'autre ne remplace ton jugement sur le terrain.</p>
       <p class="meta" style="margin-top:8px"><a href="mentions.html">Mentions légales et confidentialité</a></p>
       <p class="meta" style="margin-top:8px">Randodo ${VERSION}</p></div>
+    
     <p class="signature">Le dodo ne vole pas. Il marche. Et toi ?<br>Par Dorian Lichtenauer</p>`;
   $('#s-share', p).onclick = () => shareApp();
   $('#s-fb-send', p).onclick = async () => {
