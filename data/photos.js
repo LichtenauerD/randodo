@@ -207,4 +207,12 @@ export const PHOTOS = {
   'Rochers de Naye': { file: 'photos/rochers-de-naye.jpg', credit: 'Christian David, CC BY-SA 4.0, Wikimedia Commons', url: 'https://commons.wikimedia.org/wiki/File:Rochers_de_Naye,_Le_Merdasson_et_train_MOB_depuis_Dent_de_Jaman,_Montreux,_Vaud.jpg' },
   'Monte Generoso': { file: 'photos/monte-generoso.jpg', credit: 'MarkusMark, CC BY-SA 3.0, Wikimedia Commons', url: 'https://commons.wikimedia.org/wiki/File:31MonteGeneroso.jpg' },
   'Stäubifall': { file: 'photos/staubifall.jpg', credit: 'PantaRhei, CC BY-SA 4.0, Wikimedia Commons', url: 'https://commons.wikimedia.org/wiki/File:St%C3%A4uber_(St%C3%A4ubifall)_bei_Untersch%C3%A4chen_im_Sch%C3%A4chental.jpg' },
+  'Cascades d\'Allerheiligen': { file: 'photos/cascades-d-allerheiligen.jpg', credit: 'User:Kerish, CC BY-SA 3.0, Wikimedia Commons', url: 'https://commons.wikimedia.org/wiki/File:Allerheiligen_Klosterruine.jpg' },
+  'Saut du Doubs': { file: 'photos/saut-du-doubs.jpg', credit: 'Thomas Woodtli from Zürich, Switzerland, CC BY-SA 2.0, Wikimedia Commons', url: 'https://commons.wikimedia.org/wiki/File:Le_Locle_(50055986592).jpg' },
+  'Fronalpstock': { file: 'photos/fronalpstock.jpg', credit: 'Hannes Röst, CC BY-SA 3.0, Wikimedia Commons', url: 'https://commons.wikimedia.org/wiki/File:Fronalpstock_big.jpg' },
+  'Petit Hohneck': { file: 'photos/petit-hohneck.jpg', credit: 'Neptuna, CC BY-SA 3.0, Wikimedia Commons', url: 'https://commons.wikimedia.org/wiki/File:Hohneck_140707.JPG' },
+  'Mont Rivel': { file: 'photos/mont-rivel.jpg', credit: 'PRA, CC BY-SA 3.0, Wikimedia Commons', url: 'https://commons.wikimedia.org/wiki/File:Cize_-_Champagnole_-_Mont_Rivel.JPG' },
+  'Pic de l\'Aigle': { file: 'photos/pic-de-l-aigle.jpg', credit: 'Jean de l\'Auxois, CC BY-SA 4.0, Wikimedia Commons', url: 'https://commons.wikimedia.org/wiki/File:Panorama_depuis_le_Pic_de_l%27Aigle_%C3%A0_La_Chaux-du-Dombief_(Jura)_20.jpg' },
+  'Grotte Saint-Vit et Rappenfels': { file: 'photos/grotte-saint-vit-et-rappenfels.jpg', credit: 'ThomSchu, CC BY-SA 4.0, Wikimedia Commons', url: 'https://commons.wikimedia.org/wiki/File:Vue_ext%C3%A9rieure_de_la_grotte_Saint-Vit_-_Saverne_(5).jpg' },
+  'Château du Grand-Geroldseck': { file: 'photos/chateau-du-grand-geroldseck.jpg', credit: 'Rémih, CC BY-SA 4.0, Wikimedia Commons', url: 'https://commons.wikimedia.org/wiki/File:Ch%C3%A2teau_du_Grand-Geroldseck_01.jpg' },
 };
