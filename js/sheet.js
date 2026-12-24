@@ -12,6 +12,7 @@ import { startGuide } from './guide.js';
 import { shareHike } from './share.js';
 import { openLogForm } from './pages.js';
 import { esc, fmtKm, fmtM, fmtDur, toast, settings, slugOf } from './util.js';
+import { barButton } from './motion.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const el = () => document.getElementById('sheet');
@@ -71,6 +72,9 @@ export function closeSheet() {
 function nums(h) {
   return `<span>${fmtKm(h.meters)}</span><span>${h.up === null ? '—' : h.up + ' m'}<small>montée</small></span><span>${fmtDur(h.minutes)}</span>`;
 }
+const HEART_D = 'M12 20s-7-4.5-7-10a4 4 0 017-2.5A4 4 0 0119 10c0 5.5-7 10-7 10z';
+const LHEART = `<svg viewBox="0 0 24 24" class="lheart"><clipPath id="hclip"><path d="${HEART_D}"/></clipPath><g clip-path="url(#hclip)"><path class="liq" d="M-12 13q3-2.4 6 0t6 0t6 0t6 0t6 0t6 0t6 0t6 0t6 0V32H-12z"/></g><path d="${HEART_D}"/></svg>`;
+
 function signHtml(h, extra = '') {
   const kind = h.source === 'balise' ? 'Circuit balisé' : h.source === 'import' ? 'Trace importée' : h.kind === 'boucle' ? 'Boucle' : 'Aller-retour';
   const off = wantActive() && !fits(h) ? ' off' : '';
@@ -90,7 +94,7 @@ function headHtml(p) {
     <div><h2>${esc(p.name)}</h2><p class="meta">${esc(meta)}</p>${p.desc ? `<p class="desc">${esc(p.desc)}</p>` : ''}${seasonNote(p) ? `<p class="caution"><span aria-hidden="true">⚠️</span> ${esc(seasonNote(p))}</p>` : ''}${p.local && p.local.credit ? `<p class="credit">Photo : ${p.local.url ? `<a href="${esc(p.local.url)}" target="_blank" rel="noopener">${esc(p.local.credit)}</a>` : esc(p.local.credit)}</p>` : ''}</div>
   </div>
   <div class="quick">
-    <button type="button" class="chip heart${store.isWished(p) ? ' on' : ''}" id="q-wish">${IC.heart}${store.isWished(p) ? 'Dans mes envies' : 'Ajouter à mes envies'}</button>
+    <button type="button" class="chip heart${store.isWished(p) ? ' on' : ''}" id="q-wish" aria-pressed="${store.isWished(p)}">${LHEART}<span>${store.isWished(p) ? 'Dans mes envies' : 'Ajouter à mes envies'}</span></button>
     <button type="button" class="chip${done ? ' on' : ''}" id="q-done">${IC.check}${done ? 'Faite le ' + frDate(done.date) : 'Déjà faite'}</button>
   </div>`;
 }
@@ -158,7 +162,7 @@ export async function openPlace(place, opts = {}) {
   const my = ++token;
   current = { place, data: null, hike: null, more: false, back: null };
   bus.emit('sheet', true);
-  frame(headHtml(place) + `<div class="section"><h3>Randonnées</h3><div id="hikes"><div class="loading"><span class="spin"></span><span id="step">Préparation</span></div><p class="note" id="slowhint" hidden>Les serveurs gratuits de sentiers sont chargés en ce moment : ça arrive. Les lieux de la sélection, cerclés de jaune sur la carte, s'ouvrent tout de suite.</p></div></div>
+  frame(headHtml(place) + `<div class="section"><h3>Randonnées</h3><div id="hikes"><div class="skel" aria-hidden="true">${'<span class="sk"><i></i><b></b><b class="s"></b></span>'.repeat(3)}</div><div class="loading small" role="status"><span class="spin"></span><span id="step">Préparation</span></div><p class="note" id="slowhint" hidden>Les serveurs gratuits de sentiers sont chargés en ce moment : ça arrive. Les lieux de la sélection, cerclés de jaune sur la carte, s'ouvrent tout de suite.</p></div></div>
     <div class="section"><h3>Sur les plateformes</h3>${linksHtml(place)}<p class="note" style="margin-top:8px">Pour lire les avis, les photos et les variantes de la communauté.</p></div>`);
   bindHead(place);
   if (opts.focus !== false) focus(place.lat, place.lon, Math.max(map.getZoom(), 13), 120);
@@ -185,7 +189,16 @@ export async function openPlace(place, opts = {}) {
 }
 
 function bindHead(place) {
-  $('#q-wish').onclick = async () => { await store.toggleWish(place); refreshHead(); };
+  $('#q-wish').onclick = async () => {
+    await store.toggleWish(place);
+    const b = $('#q-wish'), on = store.isWished(place);
+    if (!b) return;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', on);
+    b.querySelector('span').textContent = on ? 'Dans mes envies' : 'Ajouter à mes envies';
+    b.classList.remove('fill-now');
+    if (on) { void b.offsetWidth; b.classList.add('fill-now'); }
+  };
   $('#q-done').onclick = () => openLogForm({ place, onSaved: refreshHead });
 }
 function refreshHead() {
@@ -358,11 +371,12 @@ export function openHike(h, ctx = {}) {
   // Les sentiers voisins (carte de terrain hors ligne) se chargent en arrière-plan : on n'attend pas les serveurs.
   const corridorLater = () => ensureCorridor(h).then(() => store.saveHike(h)).catch(() => {});
   $('#a-save').onclick = async () => {
-    const b = $('#a-save');
-    await store.saveHike(h);
-    b.innerHTML = IC.save + 'Gardée hors ligne';
-    toast('Rando gardée dans l\'onglet Hors ligne, utilisable sans réseau.');
-    corridorLater();
+    let trails = true;
+    await barButton($('#a-save'), async () => {
+      await store.saveHike(h);
+      try { await ensureCorridor(h); await store.saveHike(h); } catch { trails = false; }
+    }, { done: IC.save + 'Gardée hors ligne', keep: true });
+    toast(trails ? 'Rando gardée dans l\'onglet Hors ligne, utilisable sans réseau.' : 'Rando gardée dans l\'onglet Hors ligne. Les sentiers autour n\'ont pas pu se charger : réessaie avec du réseau.', trails ? 3200 : 5000);
   };
   $('#a-go').onclick = async () => {
     await store.saveHike(h);

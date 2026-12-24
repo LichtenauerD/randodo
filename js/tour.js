@@ -93,7 +93,7 @@ const STEPS = [
   },
   {
     id: 'stop', target: '#hud-stop',
-    text: '« Terminer », et ta sortie rejoint l\'historique.',
+    text: 'Maintiens « Terminer » un instant, et ta sortie rejoint l\'historique. Un appui par erreur ne coupe rien.',
     dodo: 'Je recommande de terminer par une tarte aux myrtilles. C\'est scientifique.',
     after: () => { if (isGuiding()) stopGuide(); closeSheet(); },
   },

@@ -14,6 +14,7 @@ import { parseGpx, shareGpx } from './gpx.js';
 import { overpassState } from './overpass.js';
 import { renderHome, setHomeNavigator, GROUPS } from './home.js';
 import { kv, settings, esc, fmtKm, fmtDur, toast, uid, fetchJson, slugOf, modalChrome } from './util.js';
+import { holdToConfirm, barButton, slideSeg } from './motion.js';
 import { SITES } from './places.js';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -21,6 +22,8 @@ const page = () => document.getElementById('page');
 const LVC = { facile: 'var(--facile)', moyenne: 'var(--moyenne)', difficile: 'var(--difficile)' };
 let tab = 'carte';
 let histTab = 'mes';
+let histShown = null; // onglet de l'historique affiché au rendu précédent, pour faire glisser la pastille
+const HIST_TABS = ['mes', 'groupe', 'envies'];
 let goTab = () => {};
 export function setNavigator(fn) { goTab = fn; setHomeNavigator(fn); initSwipe(); }
 
@@ -133,7 +136,7 @@ export function openWant() {
     <label class="field"><span>Montée maximale <b class="val" id="v-up"></b></span><input type="range" id="w-up" min="100" max="1500" step="50" value="${want.maxUp}"></label>
     <label class="field"><span>Durée maximale <b class="val" id="v-h"></b></span><input type="range" id="w-h" min="1" max="9" step="0.5" value="${want.maxH}"></label>
     <div class="field"><span>Types de lieux</span><div class="checks" id="w-ty">${Object.entries(TYPES).filter(([k]) => k !== 'lieu').map(([k, t]) => `<button type="button" class="chip${want.types.includes(k) ? ' on' : ''}" data-v="${k}">${t.label}</button>`).join('')}</div></div>
-    <label class="switch"><span>Masquer les lieux déjà faits</span><input type="checkbox" id="w-done"${want.hideDone ? ' checked' : ''}></label>
+    <label class="switch"><span>Masquer les lieux déjà faits</span><input type="checkbox" id="w-done"${want.hideDone ? ' checked' : ''}><i class="sw" aria-hidden="true"></i></label>
     <div class="foot"><button type="button" class="btn" id="w-reset">Tout remettre à zéro</button><button type="button" class="btn main" id="w-ok">Voir la carte</button></div>`);
   const sync = () => {
     $('#v-km', box).textContent = lim(+$('#w-km', box).value, 25, 'km');
@@ -179,7 +182,7 @@ export function openLogForm({ place, hike, walked, walkedMinutes, trace, onSaved
     <div class="field"><span>Ma note</span><div class="stars" id="l-stars">${[1, 2, 3, 4, 5].map((n) => `<button type="button" data-n="${n}" class="${n <= rating ? 'on' : ''}">${n}</button>`).join('')}</div></div>
     <label class="field"><span>Avec qui</span><input type="text" id="l-with" value="${esc(e.with || '')}" placeholder="Facultatif"></label>
     <label class="field"><span>Commentaire</span><textarea id="l-note" placeholder="Ce qu'il faut retenir pour la prochaine fois">${esc(e.note || '')}</textarea></label>
-    ${canShare ? `<label class="switch"><span>Partager avec le groupe</span><input type="checkbox" id="l-share"${e.shared === false ? '' : ' checked'}></label>` : ''}
+    ${canShare ? `<label class="switch"><span>Partager avec le groupe</span><input type="checkbox" id="l-share"${e.shared === false ? '' : ' checked'}><i class="sw" aria-hidden="true"></i></label>` : ''}
     <div class="foot"><button type="button" class="btn" id="l-cancel">Annuler</button><button type="button" class="btn main" id="l-ok">Enregistrer</button></div>`);
   box.querySelectorAll('#l-stars button').forEach((b) => {
     b.onclick = () => { rating = +b.dataset.n; box.querySelectorAll('#l-stars button').forEach((x) => x.classList.toggle('on', +x.dataset.n <= rating)); };
@@ -461,20 +464,23 @@ function renderTraces() {
       <h3>${lvDot(h.level)}${esc(h.title)}</h3>
       <p class="meta">${h.place ? esc(h.place.name) + ', ' : ''}${h.source === 'import' ? 'trace importée' : h.source === 'balise' ? 'circuit balisé' : 'tracé calculé'}${h.corridor && h.corridor.length ? ', carte de terrain incluse' : ''}</p>
       ${numsLine({ km: h.meters / 1000, up: h.up, minutes: h.minutes })}
-      <div class="row"><button type="button" class="btn small go" data-a="go">Lancer</button><button type="button" class="btn small" data-a="see">Voir</button><button type="button" class="btn small" data-a="gpx">GPX</button><button type="button" class="btn small" data-a="del">Supprimer</button></div>
+      <div class="row"><button type="button" class="btn small go" data-a="go">Lancer</button><button type="button" class="btn small" data-a="see">Voir</button><button type="button" class="btn small" data-a="gpx">GPX</button><button type="button" class="btn small warnfill" data-a="del">Supprimer</button></div>
     </div>`).join('');
   p.innerHTML = `<h2>Hors ligne</h2><p class="lead">Les randonnées gardées sur ce téléphone, à suivre sans réseau.</p>
     <button type="button" class="btn main wide" id="t-import" style="width:100%;margin-bottom:14px">Importer un fichier GPX</button>
     ${cards || '<div class="empty">' + emptyArt() + '<b>Aucune rando hors ligne</b>Ouvre un lieu sur la carte, choisis une proposition, puis « Garder hors ligne ». Tu peux aussi importer un GPX venu de Komoot ou d\'ailleurs.</div>'}`;
   $('#t-import', p).onclick = () => document.getElementById('gpx-file').click();
   p.querySelectorAll('.card [data-a]').forEach((b) => {
+    if (b.dataset.a === 'del') {
+      holdToConfirm(b, () => { const id = b.closest('.card').dataset.id; if (store.hikes.some((x) => x.id === id)) store.removeHike(id); });
+      return;
+    }
     b.onclick = async () => {
       const h = store.hikes.find((x) => x.id === b.closest('.card').dataset.id);
       if (!h) return;
       if (b.dataset.a === 'go') { goTab('carte'); startGuide(h); }
       else if (b.dataset.a === 'see') { goTab('carte'); openHike(h, {}); }
       else if (b.dataset.a === 'gpx') { const r = await shareGpx(h); if (r === 'telechargement') toast('Trace téléchargée.'); }
-      else if (b.dataset.a === 'del') { if (confirm('Supprimer cette trace du téléphone ?')) store.removeHike(h.id); }
     };
   });
 }
@@ -498,6 +504,8 @@ function renderHistory() {
   const p = page();
   const seg = `<div class="seg">${[['mes', 'Mes randos'], ['groupe', 'Communauté'], ['envies', 'Envies']].map(([k, l]) => `<button type="button" data-k="${k}" class="${histTab === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
   p.innerHTML = `<h2>Historique</h2>${seg}<div id="h-body"></div>`;
+  slideSeg($('.seg', p), histShown === null ? null : HIST_TABS.indexOf(histShown));
+  histShown = histTab;
   p.querySelectorAll('.seg button').forEach((b) => { b.onclick = () => { histTab = b.dataset.k; renderHistory(); }; });
   const body = $('#h-body', p);
   if (histTab === 'mes') {
@@ -507,11 +515,20 @@ function renderHistory() {
         <h3>${lvDot(e.level)}${esc(e.placeName)}</h3>
         <p class="meta">${frDate(e.date)}${e.title && e.title !== e.placeName ? ', ' + esc(e.title) : ''}${e.with ? ', avec ' + esc(e.with) : ''}${e.rating ? ', note ' + e.rating + '/5' : ''}</p>
         ${numsLine(e)}${e.note ? `<p style="margin-top:6px;font-size:.92rem">${esc(e.note)}</p>` : ''}
-        <div class="row">${e.lat != null || e.trace ? `<button type="button" class="btn small" data-a="map">${e.trace ? 'Voir mon parcours' : 'Voir sur la carte'}</button>` : ''}<button type="button" class="btn small" data-a="edit">Modifier</button>${communityUrl() && !e.shared ? '<button type="button" class="btn small" data-a="share">Partager au groupe</button>' : ''}<button type="button" class="btn small" data-a="del">Supprimer</button></div>
+        <div class="row">${e.lat != null || e.trace ? `<button type="button" class="btn small" data-a="map">${e.trace ? 'Voir mon parcours' : 'Voir sur la carte'}</button>` : ''}<button type="button" class="btn small" data-a="edit">Modifier</button>${communityUrl() && !e.shared ? '<button type="button" class="btn small" data-a="share">Partager au groupe</button>' : ''}<button type="button" class="btn small warnfill" data-a="del">Supprimer</button></div>
       </div>`).join('') || '<div class="empty">' + emptyArt() + '<b>Aucune rando notée</b>Après une sortie, touche « Je l\'ai faite » sur la fiche de la rando, ou « Déjà faite » sur un lieu. Les lieux faits sont cochés sur la carte.</div>')
       + '<button type="button" class="btn wide" id="h-add" style="width:100%">Ajouter une rando à la main</button>';
     $('#h-add', body).onclick = () => openLogForm({});
     body.querySelectorAll('.card [data-a]').forEach((b) => {
+      if (b.dataset.a === 'del') {
+        holdToConfirm(b, async () => {
+          const e = store.log.find((x) => x.id === b.closest('.card').dataset.id);
+          if (!e) return;
+          await store.removeLog(e.id);
+          if (communityUrl()) unshare(e.id);
+        });
+        return;
+      }
       b.onclick = async () => {
         const e = store.log.find((x) => x.id === b.closest('.card').dataset.id);
         if (!e) return;
@@ -523,11 +540,7 @@ function renderHistory() {
         }
         else if (b.dataset.a === 'edit') openLogForm({ entry: e });
         else if (b.dataset.a === 'share') { e.shared = true; await kv.set('log', store.log); await pushCommunity(e); renderHistory(); }
-        else if (b.dataset.a === 'del') {
-          if (!confirm('Supprimer cette rando de ton historique ?')) return;
-          await store.removeLog(e.id);
-          if (communityUrl()) unshare(e.id);
-        }
+
       };
     });
   } else if (histTab === 'envies') {
@@ -641,7 +654,6 @@ function openProfile(m, entries, me) {
 
 // Remise à zéro complète : départ de la communauté, puis effacement du stockage du téléphone.
 async function wipeAll() {
-  if (!confirm('Supprimer toutes tes données ? Ton historique, tes lieux cochés et tes traces seront effacés de ce téléphone, et tu seras retiré de la communauté. C\'est définitif. Pense à exporter une sauvegarde avant si tu veux les garder.')) return;
   if (communityChoice() === 'oui' && groupAddress()) {
     try { await post({ action: 'leave', owner: deviceKey() }); }
     catch (err) { if (!confirm('Le groupe ne répond pas (' + err.message + '). Effacer quand même ce téléphone ? Tes données resteraient alors dans la communauté.')) return; }
@@ -654,8 +666,8 @@ async function wipeAll() {
 function renderSettings() {
   const p = page();
   p.innerHTML = `<h2>Réglages</h2>
-    <div class="card"><h3>Communauté</h3><p class="meta">${communityChoice() === 'oui' ? 'Tu fais partie de la communauté : tes randos et tes lieux cochés sont visibles par les autres membres.' : 'Tu randonnes en solo : ni ton prénom ni tes sorties ne quittent ton téléphone. En rejoignant la communauté, tes randos et tes lieux cochés sont partagés, et tu vois ceux des autres.'}</p>
-      <div class="row">${communityChoice() === 'oui' ? '<button type="button" class="btn small" id="s-leave">Quitter la communauté</button>' : '<button type="button" class="btn small main" id="s-join">Rejoindre la communauté</button>'}</div>
+    <div class="card"><h3>Communauté</h3><p class="meta">${communityChoice() === 'oui' ? 'Tu fais partie de la communauté : tes randos et tes lieux cochés sont visibles par les autres membres. Si tu la quittes, ils sont retirés du groupe, mais rien n\'est effacé sur ton téléphone.' : 'Tu randonnes en solo : ni ton prénom ni tes sorties ne quittent ton téléphone. En rejoignant la communauté, tes randos et tes lieux cochés sont partagés, et tu vois ceux des autres.'}</p>
+      <div class="row">${communityChoice() === 'oui' ? '<button type="button" class="btn small warnfill" id="s-leave">Quitter la communauté</button>' : '<button type="button" class="btn small main" id="s-join">Rejoindre la communauté</button>'}</div>
       <label class="field"><span>Mon prénom</span><input type="text" id="s-pseudo" value="${esc(settings.get('pseudo', ''))}" placeholder="Affiché à côté de tes randos" maxlength="24"></label>
       <details class="adv"><summary>Adresse du groupe (avancé)</summary>
       <label class="field"><input type="url" id="s-url" value="${esc(settings.get('communityUrl', '') || CONFIG.communityUrl)}" placeholder="https://script.google.com/macros/s/…/exec" autocapitalize="off" autocorrect="off"></label>
@@ -671,15 +683,15 @@ function renderSettings() {
       <div class="row"><button type="button" class="btn small main" id="s-tuto">Rejouer le tutoriel</button></div></div>
     <details class="card adv-tools"><summary><h3>Outils avancés</h3><span class="meta">Liens vers les plateformes, carte IGN, diagnostic</span></summary>
       <div class="sub"><h4>Liens vers les plateformes</h4>
-      <label class="switch" style="margin-top:6px"><span>Liens directs Komoot et AllTrails</span><input type="checkbox" id="s-direct"${settings.get('directLinks', true) ? ' checked' : ''}></label>
+      <label class="switch" style="margin-top:6px"><span>Liens directs Komoot et AllTrails</span><input type="checkbox" id="s-direct"${settings.get('directLinks', true) ? ' checked' : ''}><i class="sw" aria-hidden="true"></i></label>
       <p class="meta" style="margin-top:6px">Si un lien direct n'ouvre pas la bonne page, décoche : les boutons lanceront une recherche web limitée au site.</p></div>
       <div class="sub"><h4>Carte IGN au 1:25 000</h4><p class="meta">La carte de randonnée de l'IGN est en accès restreint. Si tu disposes d'une clé d'accès Géoplateforme, colle-la ici : le fond « IGN 1:25 000 » s'ajoute au choix des cartes.</p>
       <label class="field"><input type="text" id="s-ign" value="${esc(settings.get('ignScanKey', '') || CONFIG.ignScanKey)}" placeholder="Clé d'accès" autocapitalize="off" autocorrect="off" spellcheck="false"></label></div>
       <div class="sub"><h4>Diagnostic</h4><p class="meta">Vérifie en conditions réelles que chaque service répond.</p>
       <div class="row"><button type="button" class="btn small main" id="s-diag">Lancer le diagnostic</button><button type="button" class="btn small" id="s-demo">Démonstration du guidage</button></div><ul class="diag" id="diag" style="margin-top:8px"></ul></div>
     </details>
-    <div class="card"><h3>Supprimer mes données</h3><p class="meta">Efface tout ce que l'appli garde sur ce téléphone (historique, lieux cochés, traces, envies, réglages) et te retire de la communauté. L'appli repart de zéro, avec le tutoriel.</p>
-      <div class="row"><button type="button" class="btn small danger" id="s-wipe">Supprimer mes données</button></div></div>
+    <div class="card"><h3>Supprimer mes données</h3><p class="meta">Efface tout ce que l'appli garde sur ce téléphone (historique, lieux cochés, traces, envies, réglages) et te retire de la communauté. L'appli repart de zéro, avec le tutoriel. C'est définitif : exporte une sauvegarde avant si tu veux les garder.</p>
+      <div class="row"><button type="button" class="btn small danger warnfill" id="s-wipe">Supprimer mes données</button></div></div>
     <div class="card"><h3>Sources</h3><p class="meta">Lieux, sentiers, balisage et tracés : © contributeurs OpenStreetMap (ODbL). Altitudes : Copernicus DEM GLO-30 (© DLR, © Airbus, fourni par l'Union européenne et l'ESA). Occupation du sol : © ESA WorldCover 2021 (CC BY 4.0). Météo : Open-Meteo.com (CC BY 4.0). Photos : Wikimedia Commons et Wikipédia. Recherche de lieux : Photon. Temps de route : OSRM. Les « Circuits balisés » sont des itinéraires officiels, tels qu'ils sont enregistrés dans OpenStreetMap. Les « Boucles » sont assemblées par l'appli sur de vrais sentiers cartographiés, en privilégiant les chemins balisés ou bien décrits ; un bout de sentier peu décrit apparaît en pointillés orange. Ni l'un ni l'autre ne remplace ton jugement sur le terrain.</p>
       <p class="meta" style="margin-top:8px"><a href="mentions.html">Mentions légales et confidentialité</a></p>
       <p class="meta" style="margin-top:8px">Randodo ${VERSION}</p></div>
@@ -691,17 +703,15 @@ function renderSettings() {
     if (t.length < 3) { toast('Écris quelques mots d\'abord.'); return; }
     const info = { message: t, who: settings.get('pseudo', ''), version: VERSION, screen: 'réglages', device: navigator.userAgent.slice(0, 200) };
     if (!groupAddress()) { location.href = 'mailto:?subject=' + encodeURIComponent('Randodo ' + VERSION) + '&body=' + encodeURIComponent(t); return; }
-    const btn = $('#s-fb-send', p);
-    if (btn.disabled) return;
-    btn.disabled = true; btn.textContent = 'Envoi…';
-    try { await post({ action: 'feedback', owner: deviceKey(), ...info, version: 'v' + VERSION }); $('#s-fb', p).value = ''; toast('Merci ! Message bien envoyé.'); }
-    catch (err) { toast('Envoi impossible : ' + err.message, 5000); }
-    btn.disabled = false; btn.textContent = 'Envoyer';
+    try {
+      await barButton($('#s-fb-send', p), () => post({ action: 'feedback', owner: deviceKey(), ...info, version: 'v' + VERSION }), { done: 'Envoyé', fail: 'Pas envoyé' });
+      $('#s-fb', p).value = '';
+    } catch (err) { toast('Envoi impossible : ' + err.message, 5000); }
   };
   $('#s-tuto', p).onclick = () => startTour();
-  $('#s-wipe', p).onclick = () => wipeAll();
+  holdToConfirm($('#s-wipe', p), () => wipeAll(), { ms: 1500 });
   if ($('#s-join', p)) $('#s-join', p).onclick = () => joinCommunity();
-  if ($('#s-leave', p)) $('#s-leave', p).onclick = () => { if (confirm('Quitter la communauté ? Tes randos partagées et ta progression seront retirées du groupe. Rien n\'est effacé sur ton téléphone.')) leaveCommunity(); };
+  if ($('#s-leave', p)) holdToConfirm($('#s-leave', p), () => leaveCommunity(), { ms: 1000 });
   $('#s-pseudo', p).oninput = (e) => markField(e.target, '');
   $('#s-pseudo', p).onchange = async (e) => {
     const n = e.target.value.trim();

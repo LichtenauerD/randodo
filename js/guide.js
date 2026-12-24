@@ -1,5 +1,6 @@
 // Guidage le long d'une trace : position, progression, alerte de sortie de tracé. Fonctionne sans réseau.
 import { CONFIG } from './config.js';
+import { holdToConfirm } from './motion.js';
 import { map, showTrace, clearTrace, showMe, hideMe, setMarkersVisible } from './map.js';
 import { closeSheet } from './sheet.js';
 import { openLogForm } from './pages.js';
@@ -303,7 +304,7 @@ export function startGuide(h, opts = {}) {
     document.getElementById('hud-pause').textContent = g.paused ? 'Reprendre' : 'Pause';
     alertBox(g.paused ? 'Guidage en pause.' : '', 'info');
   };
-  document.getElementById('hud-stop').onclick = () => finish();
+  holdToConfirm(document.getElementById('hud-stop'), () => finish(), { ms: 800, hint: 'Maintiens « Terminer » pour arrêter la rando. Un appui bref ne coupe rien.' });
   document.getElementById('hud-ptog').onclick = () => {
     const panel = document.querySelector('.hud-panel');
     const open = !panel.classList.contains('open');

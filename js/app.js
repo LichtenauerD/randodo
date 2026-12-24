@@ -7,6 +7,7 @@ import { incoming, inviteBanner } from './share.js';
 import { showTab, setNavigator, openWant, wantLabel, importGpxFile, openModal, closeModal, askName, TAB_ORDER, slideIn } from './pages.js';
 import { isGuiding, recenter, savedGuide, startGuide } from './guide.js';
 import { searchLocal, searchRemote } from './places.js';
+import { foldIntoGear } from './motion.js';
 import { TYPES } from './config.js';
 import { debounce, esc, toast } from './util.js';
 
@@ -16,6 +17,9 @@ let curTab = 'accueil';
 let lastTab = 'accueil';
 function go(tab, dir) {
   const prev = curTab; curTab = tab;
+  const pg = document.getElementById('page');
+  if (prev === 'reglages' && tab !== 'reglages') foldIntoGear(pg);
+  pg.classList.remove('from-gear');
   const btns = [...document.querySelectorAll('#tabs button')];
   btns.forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
   // Pastille de verre sous l'onglet actif : elle glisse d'un onglet à l'autre (aucune sur les réglages).
@@ -34,7 +38,10 @@ function go(tab, dir) {
   // Transition : la nouvelle page arrive du côté de l'onglet choisi.
   if (prev !== tab) {
     const d = dir || Math.sign(TAB_ORDER.indexOf(tab) - TAB_ORDER.indexOf(prev));
-    if (onMap) { const m = $('#map'); m.classList.remove('fade-in'); void m.offsetWidth; m.classList.add('fade-in'); }
+    // Les réglages naissent de la roue ; en sortant, ils s'y replient (foldIntoGear plus haut).
+    if (tab === 'reglages') { pg.classList.remove('slide-l', 'slide-r'); void pg.offsetWidth; pg.classList.add('from-gear'); }
+    else if (prev === 'reglages') { /* la copie qui se replie suffit */ }
+    else if (onMap) { const m = $('#map'); m.classList.remove('fade-in'); void m.offsetWidth; m.classList.add('fade-in'); }
     else if (d) slideIn(d);
   }
 }
@@ -88,7 +95,7 @@ function openLayers() {
   const list = layers();
   const box = openModal(`<h2>Fond de carte</h2>
     <div class="layerlist">${list.map((t) => `<button type="button" class="layer${t.id === currentLayer() ? ' on' : ''}" data-id="${t.id}"><b>${esc(t.label)}</b><span>${esc(t.note || '')}</span></button>`).join('')}</div>
-    ${CONFIG.trailsOverlay ? `<label class="switch"><span>Afficher les itinéraires balisés</span><input type="checkbox" id="ly-trails"${trailsOn() ? ' checked' : ''}></label>` : ''}
+    ${CONFIG.trailsOverlay ? `<label class="switch"><span>Afficher les itinéraires balisés</span><input type="checkbox" id="ly-trails"${trailsOn() ? ' checked' : ''}><i class="sw" aria-hidden="true"></i></label>` : ''}
     <p class="note" style="margin-top:12px">La carte IGN au 1:25 000 demande une clé d'accès, à saisir dans Réglages.</p>
     <div class="foot" style="grid-template-columns:1fr"><button type="button" class="btn main" id="ly-ok">Fermer</button></div>`);
   box.querySelectorAll('.layer').forEach((b) => {

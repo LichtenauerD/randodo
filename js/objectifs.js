@@ -5,6 +5,7 @@ import { store, bus } from './state.js';
 import { glyph } from './map.js';
 import { esc, kv, settings, slugOf, toast, modalChrome } from './util.js';
 import { prefetchPlace } from './hikes.js';
+import { barButton, slideSeg } from './motion.js';
 import { GRADES, DODO_STAGES, gradeOf, dodoSvg, climbSvg, placeClimbers, animateClimber, MASCOT } from './grades.js';
 
 export const SECTORS = [
@@ -106,7 +107,8 @@ export function renderObjectifs(root) {
   </div>`;
   placeClimbers(root);
   root.querySelectorAll('.sec').forEach((b) => { b.onclick = () => { sector = b.dataset.s; settings.set('objSector', sector); renderObjectifs(root); }; });
-  root.querySelectorAll('.seg button').forEach((b) => { b.onclick = () => { filter = b.dataset.f; root.querySelectorAll('.seg button').forEach((x) => x.classList.toggle('on', x === b)); paintList(root); }; });
+  slideSeg(root.querySelector('.geo-list .seg'));
+  root.querySelectorAll('.seg button').forEach((b) => { b.onclick = () => { filter = b.dataset.f; root.querySelectorAll('.seg button').forEach((x) => x.classList.toggle('on', x === b)); slideSeg(root.querySelector('.geo-list .seg')); paintList(root); }; });
   root.querySelector('#obj-help').onclick = openHelp;
   root.querySelector('#obj-dl').onclick = () => downloadSector(root.querySelector('#obj-dl'));
   paintList(root);
@@ -213,18 +215,18 @@ function dlLabel() {
 }
 async function downloadSector(btn) {
   const list = placesOf(sector);
-  btn.disabled = true;
-  let ok = 0, k = 0;
-  const g = await loadGeo(sector);
-  if (g && g.image) await fetch(g.image).catch(() => {});
-  for (const p of list) {
-    k++;
-    btn.textContent = `Téléchargement… ${k} / ${list.length}`;
-    try { if (await prefetchPlace(p)) ok++; } catch { /* lieu suivant */ }
-  }
-  settings.set(dlKey(), new Date().toISOString().slice(0, 10));
-  btn.disabled = false;
-  btn.textContent = dlLabel();
+  let ok = 0;
+  // Le bouton se remplit comme une jauge, lieu après lieu.
+  await barButton(btn, async (progress) => {
+    progress(0, `Téléchargement… 0 / ${list.length}`);
+    const g = await loadGeo(sector);
+    if (g && g.image) await fetch(g.image).catch(() => {});
+    for (let k = 0; k < list.length; k++) {
+      progress(k / list.length, `Téléchargement… ${k + 1} / ${list.length}`);
+      try { if (await prefetchPlace(list[k])) ok++; } catch { /* lieu suivant */ }
+    }
+    settings.set(dlKey(), new Date().toISOString().slice(0, 10));
+  }, { thick: true, keep: true, done: () => dlLabel() }).catch(() => {});
   toast(`${ok} lieux sur ${list.length} gardés hors ligne. Les fonds de carte se gardent rando par rando (« Garder hors ligne »).`, 5000);
 }
 

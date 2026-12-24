@@ -204,7 +204,6 @@ body.guiding .sheet { display: none; }
 .field .val { float: right; font: 700 1rem var(--sign); }
 .checks { display: flex; flex-wrap: wrap; gap: 8px; }
 .switch { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; font-weight: 600; font-size: 0.93rem; }
-.switch input { width: 22px; height: 22px; accent-color: var(--mousse); }
 .stars { display: flex; gap: 6px; }
 .stars button { width: 40px; height: 40px; border-radius: 10px; border: 1.5px solid var(--trait); font: 700 1rem var(--sign); background: var(--papier); }
 .stars button.on { background: var(--balise); border-color: var(--balise); }
@@ -727,3 +726,72 @@ body[data-tab=carte] #top { right: 64px; }
 body[data-tab=carte] #gear { top: calc(var(--top) + 13px); }
 /* Les titres de page ne passent pas sous la roue */
 .page > h2:first-child, .page > h2:first-child + .lead, .page .obj > h2:first-child { padding-right: 52px; }
+
+/* ---------- Gestes et animations (v1.13) ---------- */
+/* Interrupteur écrasé : le bord qui avance part en premier, l'autre suit, la pastille s'étire puis se ramasse. */
+.switch { position: relative; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.switch input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+.switch .sw { flex: none; position: relative; width: 50px; height: 30px; border-radius: 15px; background: #c5cfc8; transition: background-color .25s; }
+.switch .sw::before { content: ""; position: absolute; top: 3px; bottom: 3px; left: 3px; right: 23px; border-radius: 12px; background: #fff; box-shadow: 0 1px 3px rgba(20, 33, 27, .3); transition: left .3s cubic-bezier(.3, .7, .25, 1), right .3s .08s cubic-bezier(.3, .7, .25, 1); }
+.switch input:checked + .sw { background: var(--mousse); }
+.switch input:checked + .sw::before { left: 23px; right: 3px; transition: right .3s cubic-bezier(.3, .7, .25, 1), left .3s .08s cubic-bezier(.3, .7, .25, 1); }
+.switch:active .sw::before { right: 16px; }
+.switch:active input:checked + .sw::before { left: 16px; right: 3px; }
+.switch input:focus-visible + .sw { outline: 3px solid var(--balise); outline-offset: 2px; }
+
+/* Maintenir pour confirmer : le bouton se remplit tant qu'on appuie, se vide si on lâche avant. */
+.btn.hold { position: relative; isolation: isolate; overflow: hidden; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
+.btn.hold::before { content: ""; position: absolute; z-index: -1; inset: 0; background: rgba(20, 33, 27, .14); transform: scaleX(0); transform-origin: left; transition: transform .28s cubic-bezier(.4, 0, .2, 1); }
+.btn.hold.holding::before { transform: scaleX(1); transition: transform var(--hold, 900ms) linear; }
+.btn.hold.main::before, .btn.hold.go::before { background: rgba(0, 0, 0, .26); }
+.btn.hold.warnfill::before { background: rgba(179, 38, 30, .2); }
+.btn.hold.warnfill.holding { color: #b3261e; border-color: #e4b2ad; }
+.btn.hold.held { animation: pop .3s; }
+
+/* Bouton qui devient une barre : il se resserre en jauge pendant l'attente, puis s'ouvre sur le résultat. */
+.btn.morph { position: relative; isolation: isolate; clip-path: inset(0 round 12px); transition: clip-path .4s cubic-bezier(.5, 0, .2, 1), background-color .25s, border-color .25s, color .2s; }
+.btn.morph::after { content: ""; position: absolute; z-index: -1; top: 0; bottom: 0; left: 10%; right: 10%; background: var(--mousse); transform: scaleX(var(--p, 0)); transform-origin: left; opacity: 0; transition: transform .35s ease-out, opacity .2s; }
+.btn.morph.busy { clip-path: inset(calc(50% - 3px) 10% round 3px); background: var(--trait); border-color: var(--trait); color: transparent; pointer-events: none; }
+.btn.morph.busy::after { opacity: 1; }
+.btn.morph.thick.busy { clip-path: inset(0 round 12px); background: var(--papier); border-color: var(--trait); color: var(--encre); }
+.btn.morph.thick::after { left: 0; right: 0; background: rgba(47, 107, 79, .24); }
+.btn.morph.ok { background: var(--mousse); border-color: var(--mousse); color: #fff; }
+.btn.morph.ko { background: #b3261e; border-color: #b3261e; color: #fff; }
+
+/* Onglets segmentés : la pastille glisse d'un choix à l'autre. */
+.seg.sl { position: relative; overflow: hidden; }
+.seg.sl .thumb { position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc((100% - 6px) / var(--n)); border-radius: 10px; background: var(--papier); box-shadow: 0 1px 3px rgba(20, 33, 27, .15); transform: translateX(calc(var(--i, 0) * 100%)); transition: transform .34s cubic-bezier(.3, 1.12, .5, 1); }
+.geo-list .seg.sl .thumb { background: #fff; border-radius: 9px; }
+.seg.sl button { position: relative; z-index: 1; transition: color .2s; }
+.seg.sl button.on { background: none; box-shadow: none; color: var(--encre); }
+
+/* Chargement qui passe le relais : des panneaux fantômes, puis les vraies propositions glissent à leur place. */
+.skel { display: flex; flex-direction: column; gap: 10px; margin-bottom: 10px; }
+.skel .sk { position: relative; display: block; height: 76px; overflow: hidden; background: rgba(20, 33, 27, .07); clip-path: polygon(0 0, calc(100% - 26px) 0, 100% 50%, calc(100% - 26px) 100%, 0 100%); border-radius: 6px 0 0 6px; }
+.skel .sk i { position: absolute; left: 0; top: 0; bottom: 0; width: 64px; background: rgba(20, 33, 27, .07); }
+.skel .sk b { position: absolute; left: 80px; top: 18px; width: 52%; height: 11px; border-radius: 6px; background: rgba(20, 33, 27, .1); }
+.skel .sk b.s { top: 44px; width: 34%; height: 9px; }
+.skel .sk::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 25%, rgba(255, 255, 255, .6) 50%, transparent 75%); transform: translateX(-100%); animation: shimmer 1.5s ease-in-out infinite; }
+.skel .sk:nth-child(2)::after { animation-delay: .12s; } .skel .sk:nth-child(3)::after { animation-delay: .24s; }
+@keyframes shimmer { to { transform: translateX(100%); } }
+.loading.small { font-size: .85rem; padding: 2px 0; }
+.loading.small .spin { width: 14px; height: 14px; border-width: 2px; }
+
+/* Cœur liquide : le cœur se remplit quand le lieu rejoint les envies. */
+.chip .lheart { width: 16px; height: 16px; overflow: visible; }
+.lheart .liq { fill: currentColor; stroke: none; transform: translate(0, 10px); transition: transform .45s ease-in; }
+.chip.on .lheart .liq { transform: translate(-12px, -10px); }
+.chip.fill-now .lheart .liq { animation: liquid 1s cubic-bezier(.35, .55, .3, 1) both; }
+.chip.fill-now { animation: pop .35s .55s; }
+@keyframes liquid { 0% { transform: translate(0, 10px); } 55% { transform: translate(-7px, -3px); } 100% { transform: translate(-12px, -10px); } }
+
+/* Les réglages naissent de la roue et s'y replient. */
+.page.from-gear { animation: fromgear .5s cubic-bezier(.45, 0, .2, 1); }
+.page.to-gear { pointer-events: none; animation: togear .36s cubic-bezier(.55, 0, .3, 1) forwards; }
+@keyframes fromgear { from { clip-path: circle(22px at calc(100% - 34px) calc(var(--top) + 34px)); } to { clip-path: circle(150% at calc(100% - 34px) calc(var(--top) + 34px)); } }
+@keyframes togear { from { clip-path: circle(150% at calc(100% - 34px) calc(var(--top) + 34px)); } to { clip-path: circle(22px at calc(100% - 34px) calc(var(--top) + 34px)); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .switch .sw::before, .btn.morph, .btn.morph::after, .seg.sl .thumb { transition-duration: .01s; }
+  .skel .sk::after, .chip.fill-now, .chip.fill-now .lheart .liq, .page.from-gear, .page.to-gear, .btn.hold.held { animation: none; }
+}
