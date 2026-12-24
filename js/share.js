@@ -5,7 +5,7 @@ import { slugOf, esc, toast, fmtKm, settings } from './util.js';
 import { walkerSvg } from './grades.js';
 
 // Adresse publique du site : c'est elle qu'on partage, quel que soit l'écran d'où l'on partage.
-export const SITE_URL = 'https://lichtenauerd.github.io/randodo/';
+export const SITE_URL = 'https://randodo.dlichtenauer.fr/';
 const base = () => (/^https?:\/\/(127\.0\.0\.1|localhost)/.test(location.href) ? new URL('./', location.href).href : SITE_URL);
 export const isStandalone = () => (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
 

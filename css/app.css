@@ -893,3 +893,15 @@ body[data-tab=carte] #ctitle { display: none; }
   .okc { animation: none; stroke-dashoffset: 0; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
+
+/* ---------- Déménagement vers randodo.dlichtenauer.fr (v1.16) ---------- */
+.move { text-align: center; padding: 6px 2px 2px; }
+.move img { border-radius: 16px; margin-bottom: 10px; }
+.move p { color: var(--gris); margin: 8px 0 12px; }
+.move .note { margin-top: 12px; }
+.move-steps { text-align: left; margin: 0 0 14px 22px; padding: 0; color: var(--encre); font-size: .95rem; line-height: 1.45; }
+.move-steps li + li { margin-top: 4px; }
+.move-code { display: grid; gap: 6px; justify-items: center; margin: 4px 0 14px; padding: 14px; border-radius: 16px; background: var(--brume); }
+.move-code span { font: 700 2rem var(--sign); letter-spacing: .14em; color: var(--sapin); }
+.move-code small { color: var(--gris); }
+.linkish { display: block; margin: 14px auto 0; background: none; border: 0; color: var(--mousse); font: 600 .92rem var(--text); text-decoration: underline; text-underline-offset: 3px; padding: 8px; }

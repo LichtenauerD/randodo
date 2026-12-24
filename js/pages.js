@@ -15,6 +15,7 @@ import { overpassState } from './overpass.js';
 import { renderHome, setHomeNavigator, GROUPS } from './home.js';
 import { kv, settings, esc, fmtKm, fmtDur, toast, uid, fetchJson, slugOf, modalChrome } from './util.js';
 import { holdToConfirm, barButton, slideSeg } from './motion.js';
+import { NEW_HOME, isOldHome, createTransferCode, useTransferCode } from './move.js';
 import { SITES } from './places.js';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -250,7 +251,8 @@ export function askName() {
   const box = openModal(`<div class="welcome"><img src="icons/icon-192.png" alt="" width="84" height="84"><h2>Bienvenue sur Randodo</h2><p class="motto">Le dodo ne vole pas. Il marche. Et toi ?</p>
     <p>Moi, c'est Didou le dodo : je t'accompagne sur les sentiers. Et toi, c'est quoi ton prénom ? Il sert à signer tes randos quand tu les partages.</p>
     <label class="field"><input type="text" id="wn-name" placeholder="Ton prénom" maxlength="24" autocomplete="given-name" autocapitalize="words"></label>
-    <button type="button" class="btn main" id="wn-ok" style="width:100%;margin-top:14px">C'est parti</button></div>`, { close: false });
+    <button type="button" class="btn main" id="wn-ok" style="width:100%;margin-top:14px">C'est parti</button>
+    ${isOldHome() ? '' : '<button type="button" class="linkish" id="wn-move">J\'ai déjà Randodo : récupérer mes données avec un code</button>'}</div>`, { close: false });
   document.getElementById('modal').onclick = null; // on ne ferme pas cette fenêtre en touchant à côté
   $('#wn-name', box).oninput = (e) => markField(e.target, '');
   const ok = async () => {
@@ -265,9 +267,66 @@ export function askName() {
     else maybeTour();
   };
   $('#wn-ok', box).onclick = ok;
+  if ($('#wn-move', box)) $('#wn-move', box).onclick = () => openReceive(() => askName(), true);
   $('#wn-name', box).onkeydown = (e) => { if (e.key === 'Enter') ok(); };
   setTimeout(() => $('#wn-name', box).focus(), 100);
 }
+// ---------- Déménagement vers randodo.dlichtenauer.fr ----------
+// Ancienne adresse : explique le déménagement et crée le code de transfert.
+export function openMoveNotice() {
+  const box = openModal(`<div class="move"><img src="icons/icon-192.png" alt="" width="64" height="64"><h2>Randodo déménage</h2>
+    <p>L'appli a maintenant sa propre adresse : <b>randodo.dlichtenauer.fr</b>. Cette version-ci continue de marcher, mais les nouveautés arriveront là-bas.</p>
+    <ol class="move-steps"><li>Crée ton code de transfert ci-dessous.</li><li>Ouvre la nouvelle adresse dans Safari, puis « Partager » et « Sur l'écran d'accueil ».</li><li>Dans la nouvelle appli, touche « J'ai déjà Randodo » et tape le code.</li></ol>
+    <div id="mv-out"></div>
+    <button type="button" class="btn main" id="mv-code" style="width:100%">Créer mon code de transfert</button>
+    <a class="btn" href="${NEW_HOME}" target="_blank" rel="noopener" style="width:100%;margin-top:8px">Ouvrir la nouvelle adresse</a>
+    <p class="note">Le code copie ton historique, tes traces, tes lieux faits, tes envies et ton prénom. Il marche 72 heures, puis la copie est effacée. Rien n'est supprimé ici.</p></div>`);
+  const btn = $('#mv-code', box);
+  btn.onclick = async () => {
+    try {
+      const r = await barButton(btn, () => createTransferCode(), { done: 'Code créé', fail: 'Pas de réseau' });
+      const until = new Date(r.until).toLocaleString('fr-FR', { weekday: 'long', hour: '2-digit', minute: '2-digit' });
+      $('#mv-out', box).innerHTML = `<div class="move-code" aria-live="polite"><span>${r.code.slice(0, 3)} ${r.code.slice(3)}</span><small>valable jusqu'à ${esc(until)}</small><button type="button" class="btn small" id="mv-copy">Copier le code</button></div>`;
+      $('#mv-copy', box).onclick = async () => { try { await navigator.clipboard.writeText(r.code); toast('Code copié.'); } catch { toast('Note le code : ' + r.code, 6000); } };
+      settings.set('moveCode', { code: r.code, until: r.until });
+    } catch (err) { toast('Code impossible pour l\'instant (' + err.message + '). Réessaie avec du réseau.', 5000); }
+  };
+  const prev = settings.get('moveCode', null);
+  if (prev && prev.until > Date.now()) $('#mv-out', box).innerHTML = `<div class="move-code"><span>${prev.code.slice(0, 3)} ${prev.code.slice(3)}</span><small>ton dernier code, encore valable</small></div>`;
+}
+
+// Nouvelle adresse : récupère les données de l'ancienne appli avec le code.
+export function openReceive(onDone = () => {}, fromWelcome = false) {
+  const box = openModal(`<div class="move"><h2>Récupérer mes données</h2>
+    <p>Dans l'ancienne appli, ouvre « Randodo déménage » (ou Réglages, Sauvegarde) et crée ton code. Tape-le ici :</p>
+    <label class="field"><input type="text" id="rc-code" placeholder="ABC 123" maxlength="7" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text" style="text-align:center;font-size:1.4rem;letter-spacing:.18em"></label>
+    <button type="button" class="btn main" id="rc-ok" style="width:100%;margin-top:12px">Récupérer</button>
+    ${fromWelcome ? '<button type="button" class="linkish" id="rc-back">Retour</button>' : ''}</div>`, { close: !fromWelcome });
+  if (fromWelcome) document.getElementById('modal').onclick = null;
+  const input = $('#rc-code', box), btn = $('#rc-ok', box);
+  input.oninput = () => markField(input, '');
+  const go = async () => {
+    const before = deviceKey();
+    try {
+      const r = await barButton(btn, () => useTransferCode(input.value), { done: 'Données récupérées', fail: 'Échec' });
+      const d = r.data || {};
+      // L'identité provisoire de ce téléphone quitte le groupe : on reprend celle de l'ancienne appli.
+      if (d.deviceKey && d.deviceKey !== before && communityChoice() === 'oui' && groupAddress()) { try { await post({ action: 'leave', owner: before }); } catch { /* tant pis */ } }
+      settings.set('onboarded', true);
+      settings.set('tourDone', true);
+      if (d.deviceKey) { await register(); pushProgress(true); }
+      closeModal();
+      toast(`Bienvenue sur la nouvelle adresse : ${r.log} rando${r.log > 1 ? 's' : ''} et ${r.hikes} trace${r.hikes > 1 ? 's' : ''} récupérée${r.log + r.hikes > 1 ? 's' : ''}.`, 5000);
+      if (tab === 'accueil') render();
+      onDone();
+    } catch (err) { markField(input, err.message); }
+  };
+  btn.onclick = go;
+  input.onkeydown = (e) => { if (e.key === 'Enter') go(); };
+  if ($('#rc-back', box)) $('#rc-back', box).onclick = () => { closeModal(); askName(); };
+  setTimeout(() => input.focus(), 100);
+}
+
 // ---------- Prénoms uniques dans la communauté ----------
 const normName = (n) => String(n || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ');
 // Vrai si un autre membre porte déjà ce prénom. En cas de réseau absent, on laisse passer (le script vérifie aussi).
@@ -724,7 +783,8 @@ function renderSettings() {
       <label class="field"><input type="url" id="s-url" value="${esc(settings.get('communityUrl', '') || CONFIG.communityUrl)}" placeholder="https://script.google.com/macros/s/…/exec" autocapitalize="off" autocorrect="off"></label>
       <div class="row"><button type="button" class="btn small" id="s-test">Vérifier que le groupe répond</button></div></details></div>
     <div class="card"><h3>Sauvegarde</h3><p class="meta">Historique, envies et traces dans un seul fichier, pour changer de téléphone ou garder une copie.</p>
-      <div class="row"><button type="button" class="btn small" id="s-export">Exporter</button><button type="button" class="btn small" id="s-import">Importer</button></div><input type="file" id="s-file" accept=".json,application/json" hidden></div>
+      <div class="row"><button type="button" class="btn small" id="s-export">Exporter</button><button type="button" class="btn small" id="s-import">Importer</button></div><input type="file" id="s-file" accept=".json,application/json" hidden>
+      <div class="row">${isOldHome() ? '<button type="button" class="btn small main" id="s-move">Déménager vers la nouvelle adresse</button>' : '<button type="button" class="btn small" id="s-receive">Récupérer avec un code</button>'}</div></div>
     <div class="card"><h3>Un souci, une idée ?</h3><p class="meta">Un bug, un lieu à ajouter, une remarque : ton message arrive directement à Dorian.</p>
       <label class="field"><textarea id="s-fb" rows="3" maxlength="2000" placeholder="Ce qui ne marche pas, ou ce qui manque"></textarea></label>
       <div class="row"><button type="button" class="btn small main" id="s-fb-send">Envoyer</button></div></div>
@@ -786,6 +846,8 @@ function renderSettings() {
     document.body.appendChild(a); a.click(); a.remove();
   };
   $('#s-import', p).onclick = () => $('#s-file', p).click();
+  if ($('#s-move', p)) $('#s-move', p).onclick = () => openMoveNotice();
+  if ($('#s-receive', p)) $('#s-receive', p).onclick = () => openReceive(() => renderSettings());
   $('#s-file', p).onchange = async (e) => {
     try {
       const text = await e.target.files[0].text();

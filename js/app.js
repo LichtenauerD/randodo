@@ -4,12 +4,13 @@ import { store, bus, wantActive } from './state.js';
 import { initMap, map, layers, currentLayer, setLayer, trailsOn, setTrails, showMe, mapState, focus } from './map.js';
 import { openPlace, closeSheet, sheetOpen, openShared } from './sheet.js';
 import { incoming, inviteBanner } from './share.js';
-import { showTab, setNavigator, openWant, wantLabel, importGpxFile, openModal, closeModal, askName, TAB_ORDER, slideIn } from './pages.js';
+import { showTab, setNavigator, openWant, wantLabel, importGpxFile, openModal, closeModal, askName, TAB_ORDER, slideIn, openMoveNotice } from './pages.js';
 import { isGuiding, recenter, savedGuide, startGuide } from './guide.js';
 import { searchLocal, searchRemote } from './places.js';
 import { foldIntoGear, initPhotoReveal } from './motion.js';
+import { isOldHome } from './move.js';
 import { TYPES } from './config.js';
-import { debounce, esc, toast } from './util.js';
+import { debounce, esc, toast, settings } from './util.js';
 
 const $ = (s) => document.querySelector(s);
 
@@ -181,6 +182,12 @@ async function boot() {
   }
   go(new URLSearchParams(location.search).get('tab') || 'accueil');
   askName();
+  // Ancienne adresse : on annonce le déménagement une fois par jour, aux téléphones qui ont déjà l'appli.
+  const today = new Date().toISOString().slice(0, 10);
+  if (isOldHome() && settings.get('pseudo', '').trim() && settings.get('moveNotice', '') !== today) {
+    settings.set('moveNotice', today);
+    setTimeout(() => { if (document.getElementById('modal').hidden) openMoveNotice(); }, 900);
+  }
 }
 
 boot().catch((err) => {
