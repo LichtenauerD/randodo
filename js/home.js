@@ -233,10 +233,12 @@ function finderHtml() {
       <div class="fdrive" style="--n:${DURATIONS.length};--i:${Math.max(0, DURATIONS.findIndex((d) => d[0] === q.minutes))}"><span class="thumb"></span>${DURATIONS.map(([v, l]) => `<button type="button" data-v="${v}" class="${q.minutes === v ? 'on' : ''}">${l}</button>`).join('')}</div></div>
     <div class="fq"><span class="fl">J'ai envie de voir <small>${q.groups.length ? '' : 'rien de choisi : tout est proposé'}</small></span>
       <div class="fgrid">${GROUPS.map((g) => `<button type="button" data-v="${g.id}" class="${q.groups.includes(g.id) ? 'on' : ''}" style="--c:${(TYPES[g.types[0]] || TYPES.lieu).color}"><span class="ic">${glyph(g.icon)}</span>${g.short}</button>`).join('')}</div></div>
+    <details class="fmore"${q.levels.length + q.ideal.length ? ' open' : ''}><summary><span>Plus de critères</span><small>niveau, pour qui</small><em id="f-more-n"${q.levels.length + q.ideal.length ? '' : ' hidden'}>${q.levels.length + q.ideal.length}</em></summary>
     <div class="fq"><span class="fl">Niveau <small>${q.levels.length ? '' : 'tous les niveaux'}</small></span>
       <div class="flv">${CONFIG.levels.map((l) => `<button type="button" data-v="${l.id}" class="${q.levels.includes(l.id) ? 'on' : ''}" style="--c:${LVC[l.id]}"><b>${l.label}</b><span>${LVSUB[l.id]}</span></button>`).join('')}</div></div>
     <div class="fq"><span class="fl">Idéal… <small>${q.ideal.length ? '' : 'pour tout le monde'}</small></span>
       <div class="fideal">${AUDIENCES.map((a) => `<button type="button" data-v="${a.id}" class="${q.ideal.includes(a.id) ? 'on' : ''}"><b>${a.label}</b><span>${a.sub}</span></button>`).join('')}</div></div>
+    </details>
     <button type="button" class="btn main big find" id="hm-search"><span id="f-count">Afficher les lieux</span></button>
     <div class="freset" id="f-reset"${filterCount(q) ? '' : ' hidden'}><p id="f-n">${filterLabel(q)}</p><button type="button" class="btn big ghost-v" id="f-clear">Réinitialiser les filtres</button></div>`;
 }
@@ -250,6 +252,8 @@ function bindFinder() {
   const save = (q) => {
     settings.set('search', q); countPreview();
     const r = $('#f-reset', box); r.hidden = !filterCount(q); $('#f-n', box).textContent = filterLabel(q);
+    const n = q.levels.length + q.ideal.length, badge = $('#f-more-n', box);
+    if (badge) { badge.hidden = !n; badge.textContent = n; }
   };
   box.querySelectorAll('.fo .fbtn').forEach((b) => {
     b.onclick = async () => {

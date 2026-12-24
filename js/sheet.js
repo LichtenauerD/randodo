@@ -12,7 +12,7 @@ import { startGuide } from './guide.js';
 import { shareHike } from './share.js';
 import { openLogForm } from './pages.js';
 import { esc, fmtKm, fmtM, fmtDur, toast, settings, slugOf } from './util.js';
-import { barButton } from './motion.js';
+import { barButton, morph, swapContent } from './motion.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const el = () => document.getElementById('sheet');
@@ -89,7 +89,7 @@ function initBackSwipe() {
     b.style.opacity = '0';
     setTimeout(() => {
       const bk = $('#back', s);
-      if (bk) bk.click();
+      if (bk) bk.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: -1 }));
       const nb = body();
       if (nb) { nb.style.cssText = ''; nb.classList.remove('back-in'); void nb.offsetWidth; nb.classList.add('back-in'); }
     }, 170);
@@ -250,7 +250,7 @@ function bindHead(place) {
     if (!b) return;
     b.classList.toggle('on', on);
     b.setAttribute('aria-pressed', on);
-    b.querySelector('span').textContent = on ? 'Dans mes envies' : 'Ajouter à mes envies';
+    swapContent(b.querySelector(':scope > span'), on ? 'Dans mes envies' : 'Ajouter à mes envies');
     b.classList.remove('fill-now');
     if (on) { void b.offsetWidth; b.classList.add('fill-now'); }
   };
@@ -299,7 +299,7 @@ function renderHikes() {
   const old = document.getElementById('waysec'); if (old) old.remove();
   const oldFoot = document.getElementById('foot'); if (oldFoot) oldFoot.remove();
   $('.body', el()).insertAdjacentHTML('beforeend', way.join('') + `<div id="foot">${foot}</div>`);
-  box.querySelectorAll('[data-hike]').forEach((b) => { b.onclick = () => openHike(data.hikes.find((h) => h.id === b.dataset.hike), { place }); });
+  box.querySelectorAll('[data-hike]').forEach((b) => { b.onclick = () => morph(b, () => openHike(data.hikes.find((h) => h.id === b.dataset.hike), { place }), () => $('.sign.sel', el())); });
   if ($('#more')) $('#more').onclick = () => { current.more = true; renderHikes(); };
   $('#recalc').onclick = () => openPlace(place, { focus: false, force: true });
   document.querySelectorAll('#waysec [data-rel]').forEach((b) => {
@@ -412,7 +412,11 @@ export function openHike(h, ctx = {}) {
   el().classList.remove('peek');
   el().classList.add('half');
   showTrace(h, { corridor: true, pad: { top: 84, bottom: Math.round((window.innerHeight - 58) * 0.54) + 10 } });
-  if ($('#back')) $('#back').onclick = () => { clearTrace(); reopenPlace(); };
+  if ($('#back')) $('#back').onclick = (e) => {
+    const back = () => { clearTrace(); reopenPlace(); };
+    if (e && e.detail === -1) return back(); // retour glissé : la fiche est déjà partie sur le côté
+    morph($('.sign.sel', el()), back, () => el().querySelector(`#hikes [data-hike="${h.id}"]`));
+  };
   // Jour de rando choisi : gardé en date réelle, ramené à aujourd'hui une fois passé.
   const today = () => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); };
   bindWeather(h, el(), {
@@ -452,6 +456,8 @@ function reopenPlace() {
     <div class="section"><h3>Sur les plateformes</h3>${linksHtml(p)}<p class="note" style="margin-top:8px">Pour lire les avis, les photos et les variantes de la communauté.</p></div>`);
   bindHead(p);
   renderHikes();
+  // Au retour, les panneaux déjà vus ne rejouent pas leur entrée.
+  const sg = el().querySelector('#hikes .signs'); if (sg) sg.classList.add('no-in');
 }
 
 bus.on('want', () => { if (current.place && current.data && !current.hike && !el().hidden) renderHikes(); });

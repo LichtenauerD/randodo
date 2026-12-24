@@ -849,3 +849,47 @@ body[data-tab=carte] #ctitle { display: none; }
   #tabs, #tabs button span, #ctitle { transition-duration: .01s; }
   #tabs button.bump svg, #tabs button.bump svg path, .sheet .body.back-in, #lymenu, #lymenu .lycard, #lymenu .lycard > * { animation: none !important; }
 }
+
+/* ---------- Conseils UI/UX (v1.15) ---------- */
+/* Contenu échangé en fondu avec un léger flou (libellés, icônes). */
+.sc { display: inline-flex; align-items: center; justify-content: center; gap: inherit; }
+.sc.out { animation: sc-out .11s ease-in forwards; }
+.sc.in { animation: sc-in .24s cubic-bezier(.3, 1.3, .5, 1); }
+@keyframes sc-out { to { opacity: 0; filter: blur(4px); transform: scale(.86); } }
+@keyframes sc-in { from { opacity: 0; filter: blur(4px); transform: scale(.86); } }
+/* Réussite : la coche se dessine, le bouton fait un petit rebond. */
+.btn.morph.ok { animation: ok-pop .45s cubic-bezier(.3, 1.5, .5, 1); }
+.okc { width: 18px; height: 18px; flex: none; stroke-width: 2.6; stroke-dasharray: 22; stroke-dashoffset: 22; animation: ok-draw .38s .08s ease-out forwards; }
+@keyframes ok-draw { to { stroke-dashoffset: 0; } }
+@keyframes ok-pop { 40% { transform: scale(1.04); } }
+/* Le panneau touché devient la fiche de la rando. */
+::view-transition-group(vt-morph) { animation-duration: .4s; animation-timing-function: cubic-bezier(.3, .8, .25, 1); }
+::view-transition-old(root) { animation-duration: .16s; } ::view-transition-new(root) { animation-duration: .26s; }
+.signs.no-in > * { animation: none; }
+/* Photos : un voile se retire de bas en haut à la première apparition. */
+.veil-host { position: relative; overflow: hidden; }
+.veil { position: absolute; inset: 0; z-index: 0; border-radius: inherit; background: #dfe6de; pointer-events: none;
+  -webkit-mask-image: linear-gradient(to top, transparent 0%, transparent 40%, #000 60%, #000 100%); mask-image: linear-gradient(to top, transparent 0%, transparent 40%, #000 60%, #000 100%);
+  -webkit-mask-size: 100% 250%; mask-size: 100% 250%; -webkit-mask-position: 0 0; mask-position: 0 0; }
+.veil.off { animation: unveil .7s cubic-bezier(.4, 0, .2, 1) forwards; }
+@keyframes unveil { to { -webkit-mask-position: 0 100%; mask-position: 0 100%; } }
+/* Une chose à la fois : derrière une fenêtre, le reste se floute. */
+#modal { -webkit-backdrop-filter: blur(5px) saturate(120%); backdrop-filter: blur(5px) saturate(120%); }
+#lymenu { background: rgba(20, 33, 27, .18); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+/* Cibles plus grandes : la zone de touche des petits boutons de fermeture fait au moins 46 px. */
+.sheet .close::after, #modal .mx::after, #lymenu .lyx::after { content: ""; position: absolute; inset: -6px; }
+/* Accueil : niveau et « pour qui » repliés dans « Plus de critères ». */
+.fmore { margin-top: 16px; border-radius: 14px; background: var(--brume); }
+.fmore > summary { list-style: none; display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 14px; cursor: pointer; font: 600 1rem var(--sign); color: var(--encre); }
+.fmore > summary::-webkit-details-marker { display: none; }
+.fmore > summary small { font: 400 .82rem var(--text); color: var(--gris); }
+.fmore > summary em { font: 700 .78rem var(--text); font-style: normal; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: var(--violet); color: #fff; display: grid; place-items: center; }
+.fmore > summary::after { content: ""; margin-left: auto; width: 9px; height: 9px; border: solid var(--gris); border-width: 0 2px 2px 0; transform: rotate(45deg) translate(-2px, -2px); transition: transform .25s; }
+.fmore[open] > summary::after { transform: rotate(-135deg) translate(-2px, -2px); }
+.fmore > .fq { margin: 0; padding: 4px 12px 14px; }
+.fmore[open] > .fq { animation: risein .28s cubic-bezier(.3, .8, .25, 1); }
+@media (prefers-reduced-motion: reduce) {
+  .sc.out, .sc.in, .btn.morph.ok, .veil.off, .fmore[open] > .fq { animation: none !important; }
+  .okc { animation: none; stroke-dashoffset: 0; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}

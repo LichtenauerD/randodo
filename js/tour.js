@@ -46,7 +46,7 @@ const STEPS = [
   },
   {
     id: 'finder', before: () => navigate('accueil'), target: () => union('#hm-finder .fq', 2),
-    text: 'D\'où tu pars, combien de route, ton niveau : tout se règle ici.',
+    text: 'D\'où tu pars, combien de route, ce que tu veux voir. Le niveau se règle dans « Plus de critères ».',
     dodo: 'Trois heures de route pour une cascade ? Je l\'ai déjà fait.',
   },
   {

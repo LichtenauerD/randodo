@@ -4,6 +4,59 @@ import { toast } from './util.js';
 
 const calm = () => !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const CHECK = '<svg class="okc" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+
+// Échange de contenu (texte, icône) en fondu avec un léger flou et un changement d'échelle, plutôt qu'un saut sec.
+export function swapContent(el, html) {
+  if (!el) return;
+  if (calm()) { el.innerHTML = html; return; }
+  let sc = el.querySelector(':scope > .sc');
+  if (!sc) { el.innerHTML = `<span class="sc">${el.innerHTML}</span>`; sc = el.firstChild; }
+  sc.classList.remove('in');
+  sc.classList.add('out');
+  setTimeout(() => { el.innerHTML = `<span class="sc in">${html}</span>`; }, 110);
+}
+
+// Le même objet s'agrandit : l'élément touché se transforme en celui qui le remplace (transition de vue du navigateur).
+export function morph(fromEl, update, findTo) {
+  if (!fromEl || !document.startViewTransition || calm()) { update(); return; }
+  fromEl.style.viewTransitionName = 'vt-morph';
+  const t = document.startViewTransition(() => {
+    fromEl.style.viewTransitionName = '';
+    update();
+    const to = findTo && findTo();
+    if (to) to.style.viewTransitionName = 'vt-morph';
+  });
+  t.finished.catch(() => {}).finally(() => { document.querySelectorAll('.sign, .sheet *').forEach((e) => { if (e.style.viewTransitionName) e.style.viewTransitionName = ''; }); });
+}
+
+// Photos : la première fois qu'une photo apparaît dans la session, un voile se retire de bas en haut une fois l'image chargée.
+const seenPhotos = new Set();
+const PHOTO_SEL = '.hero, .pcard .th, .tile .ph, .place-head .photo';
+function veil(el) {
+  const m = /url\(["']?([^"')]+)/.exec(el.style.backgroundImage || '');
+  if (!m || seenPhotos.has(m[1]) || el.querySelector(':scope > .veil')) return;
+  seenPhotos.add(m[1]);
+  const v = document.createElement('i');
+  v.className = 'veil';
+  v.setAttribute('aria-hidden', 'true');
+  el.classList.add('veil-host');
+  el.appendChild(v);
+  let done = false;
+  const go = () => { if (done) return; done = true; v.classList.add('off'); setTimeout(() => v.remove(), 900); };
+  const img = new Image();
+  img.onload = go;
+  img.onerror = () => v.remove();
+  img.src = m[1];
+  if (img.complete) go();
+  setTimeout(go, 4000);
+}
+export function initPhotoReveal() {
+  if (calm() || !window.MutationObserver) return;
+  const scan = (n) => { if (n.nodeType !== 1) return; if (n.matches(PHOTO_SEL)) veil(n); n.querySelectorAll(PHOTO_SEL).forEach(veil); };
+  const obs = new MutationObserver((list) => { for (const r of list) r.addedNodes.forEach(scan); });
+  ['page', 'sheet'].forEach((id) => { const el = document.getElementById(id); if (el) { obs.observe(el, { childList: true, subtree: true }); scan(el); } });
+}
 
 // Maintenir pour confirmer : pour les actions qu'on ne peut pas défaire. Un appui bref ne fait rien
 // (utile téléphone en poche ou avec des gants) et rappelle le geste.
@@ -72,10 +125,13 @@ export async function barButton(btn, work, { done, fail = 'Échec', keep = false
   btn.removeAttribute('aria-busy');
   btn.classList.add(err ? 'ko' : 'ok');
   const out = err ? fail : done;
-  btn.innerHTML = typeof out === 'function' ? out(err || res) : (out == null ? html : out);
+  const final = typeof out === 'function' ? out(err || res) : (out == null ? html : out);
+  // Réussite : une coche se dessine à la place de l'icône, le temps que le vert s'affiche.
+  const label = final.replace(/<svg[\s\S]*?<\/svg>/g, '').trim();
+  btn.innerHTML = `<span class="sc in">${err ? '' : CHECK}${label}</span>`;
   setTimeout(() => {
     btn.classList.remove('ok', 'ko');
-    if (!keep || err) btn.innerHTML = html;
+    swapContent(btn, keep && !err ? final : html);
   }, 2200);
   if (err) throw err;
   return res;

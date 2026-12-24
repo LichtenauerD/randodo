@@ -582,7 +582,15 @@ function renderHistory() {
           else openPlace({ id: e.placeId || 'h' + e.id, name: e.placeName, type: 'lieu', lat: e.lat, lon: e.lon, score: 0 });
         }
         else if (b.dataset.a === 'edit') openLogForm({ entry: e });
-        else if (b.dataset.a === 'share') { e.shared = true; await kv.set('log', store.log); await pushCommunity(e); renderHistory(); }
+        else if (b.dataset.a === 'share') {
+          if (!settings.get('pseudo', '').trim()) { toast('Indique ton prénom dans Réglages pour partager avec le groupe.', 4500); return; }
+          e.shared = true; await kv.set('log', store.log); renderHistory(); toast('Partagée avec le groupe.');
+          pushCommunity(e, true).catch((err) => {
+            e.shared = false; kv.set('log', store.log);
+            if (tab === 'historique') renderHistory();
+            toast('Partage impossible pour l\'instant (' + err.message + '). Réessaie depuis l\'historique.', 5000);
+          });
+        }
 
       };
     });

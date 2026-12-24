@@ -7,7 +7,7 @@ import { incoming, inviteBanner } from './share.js';
 import { showTab, setNavigator, openWant, wantLabel, importGpxFile, openModal, closeModal, askName, TAB_ORDER, slideIn } from './pages.js';
 import { isGuiding, recenter, savedGuide, startGuide } from './guide.js';
 import { searchLocal, searchRemote } from './places.js';
-import { foldIntoGear } from './motion.js';
+import { foldIntoGear, initPhotoReveal } from './motion.js';
 import { TYPES } from './config.js';
 import { debounce, esc, toast } from './util.js';
 
@@ -15,6 +15,7 @@ const $ = (s) => document.querySelector(s);
 
 let curTab = 'accueil';
 let lastTab = 'accueil';
+const bumped = new Set(['accueil']); // onglets dont l'icône s'est déjà animée dans la session
 function go(tab, dir) {
   const prev = curTab; curTab = tab;
   const pg = document.getElementById('page');
@@ -27,7 +28,7 @@ function go(tab, dir) {
   $('#tabs').classList.toggle('no-pill', ix < 0);
   if (ix >= 0) $('#tabs').style.setProperty('--i', ix);
   $('#tabs').classList.remove('compact');
-  if (ix >= 0 && prev !== tab) { const b = btns[ix]; b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); }
+  if (ix >= 0 && prev !== tab && !bumped.has(tab)) { bumped.add(tab); const b = btns[ix]; b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); }
   document.body.dataset.tab = tab;
   if (tab !== 'reglages') lastTab = tab;
   $('#gear').classList.toggle('on', tab === 'reglages');
@@ -128,6 +129,7 @@ function openLayers() {
 
 async function boot() {
   await store.load();
+  initPhotoReveal();
   initMap((p) => { $('#results').hidden = true; openPlace(p, { focus: true }); });
   setNavigator(go);
   document.querySelectorAll('#tabs button').forEach((b) => { b.onclick = () => go(b.dataset.tab); });
