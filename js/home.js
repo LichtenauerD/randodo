@@ -351,7 +351,7 @@ function heroHtml(p) {
   return `<button type="button" class="hero pcard-like${done ? ' done' : ''}" data-id="${esc(p.id)}" style="${img ? `background-image:url('${img.replace(/'/g, '%27')}')` : `background:${t.color}`}">
       ${done ? `<span class="done-say">${walkerSvg(34)}<span>${doneSay(p)}</span></span><span class="done-tick">${tick}</span>` : ''}
       ${img ? '' : `<span class="hero-glyph">${glyph(p.type)}</span>`}<span class="hero-tx"><b>${esc(p.name)}</b><span>${t.one}${p.massif ? ', ' + esc(p.massif) : ''}${drive}</span></span></button>
-    ${p.desc ? `<p class="hero-desc">${esc(p.desc)}</p>` : ''}`;
+    ${p.local && p.local.credit ? `<p class="hero-credit">Photo : ${esc(p.local.credit)}</p>` : ''}${p.desc ? `<p class="hero-desc">${esc(p.desc)}</p>` : ''}`;
 }
 function tileHtml(p) {
   const img = imageOf(p);
@@ -452,8 +452,10 @@ async function driveMap(o) {
   const min = {};
   try {
     for (let i = 0; i < list.length; i += 90) {
+      if (i) await new Promise((r) => setTimeout(r, 1100)); // serveur public : une requête par seconde au plus
       const part = list.slice(i, i + 90);
-      const coords = [o, ...part].map((p) => p.lon.toFixed(5) + ',' + p.lat.toFixed(5)).join(';');
+      // Le point de départ part arrondi à une centaine de mètres : assez pour un temps de route, sans livrer ta position exacte.
+      const coords = [o.lon.toFixed(3) + ',' + o.lat.toFixed(3), ...part.map((p) => p.lon.toFixed(5) + ',' + p.lat.toFixed(5))].join(';');
       const j = await fetchJson(CONFIG.osrm + coords + '?sources=0&annotations=duration', {}, 15000);
       if (!j || j.code !== 'Ok' || !j.durations || !j.durations[0]) throw new Error('réponse inattendue');
       part.forEach((p, k) => { const v = j.durations[0][k + 1]; if (v != null) min[slugOf(p.name)] = v / 60; });

@@ -1,5 +1,5 @@
 // Pages : traces, historique (mes randos, communauté, envies), réglages, diagnostic, envie du jour, saisie d'une rando.
-import { shareApp } from './share.js';
+import { shareApp, LEGAL } from './share.js';
 import { startTour, maybeTour } from './tour.js';
 import { CONFIG, TYPES, VERSION } from './config.js';
 import { store, want, saveWant, wantActive, DEFAULT_WISH, bus } from './state.js';
@@ -252,6 +252,7 @@ export function askName() {
     <p>Moi, c'est Didou le dodo : je t'accompagne sur les sentiers. Et toi, c'est quoi ton prénom ? Il sert à signer tes randos quand tu les partages.</p>
     <label class="field"><input type="text" id="wn-name" placeholder="Ton prénom" maxlength="24" autocomplete="given-name" autocapitalize="words"></label>
     <button type="button" class="btn main" id="wn-ok" style="width:100%;margin-top:14px">C'est parti</button>
+    <p class="legal-line">En continuant, tu acceptes les <a href="${LEGAL.terms}" target="_blank" rel="noopener">conditions d'utilisation</a>. Ce que l'appli fait de tes données : <a href="${LEGAL.privacy}" target="_blank" rel="noopener">confidentialité</a>.</p>
     ${isOldHome() ? '' : '<button type="button" class="linkish" id="wn-move">J\'ai déjà Randodo : récupérer mes données avec un code</button>'}</div>`, { close: false });
   document.getElementById('modal').onclick = null; // on ne ferme pas cette fenêtre en touchant à côté
   $('#wn-name', box).oninput = (e) => markField(e.target, '');
@@ -448,7 +449,7 @@ export function soloCommunity() { settings.set('community', 'non'); pingUsage(tr
 // Compteur anonyme d'utilisateurs : un identifiant au hasard, renouvelé chaque année, sans prénom ni lien
 // avec l'identifiant du groupe. Il sert seulement à afficher combien de personnes utilisent l'appli.
 export async function pingUsage(force) {
-  if (!groupAddress() || !communityChoice()) return;
+  if (!groupAddress() || !communityChoice() || settings.get('countOff', false)) return;
   let a = settings.get('anon', null);
   if (!a || Date.now() - a.t > 365 * 864e5) { a = { id: uid() + uid(), t: Date.now() }; settings.set('anon', a); }
   const last = settings.get('pinged', 0), solo = communityChoice() !== 'oui';
@@ -462,6 +463,7 @@ export function askCommunity(after) {
   const box = openModal(`<div class="welcome">${dodoSvg(3, 84)}<h2>Rejoindre la communauté ?</h2>
     <p>Tes randos et tes lieux cochés seront visibles par les autres membres, et tu verras les leurs, avec le profil de chacun.</p>
     <p class="note">Ou alors, tu randonnes en solo : ni ton prénom ni tes sorties ne quittent ton téléphone. Tu pourras changer d'avis dans Réglages.</p>
+    <p class="legal-line">La communauté est ouverte dès 15 ans, ou avant avec l'accord d'un parent. Détails : <a href="${LEGAL.privacy}#communaute" target="_blank" rel="noopener">confidentialité</a>.</p>
     <button type="button" class="btn main" id="cm-yes" style="width:100%;margin-top:14px">Je rejoins la communauté</button>
     <button type="button" class="btn" id="cm-no" style="width:100%;margin-top:8px">Je reste en solo</button></div>`, { close: false });
   document.getElementById('modal').onclick = null;
@@ -785,7 +787,7 @@ function renderSettings() {
     <div class="card"><h3>Sauvegarde</h3><p class="meta">Historique, envies et traces dans un seul fichier, pour changer de téléphone ou garder une copie.</p>
       <div class="row"><button type="button" class="btn small" id="s-export">Exporter</button><button type="button" class="btn small" id="s-import">Importer</button></div><input type="file" id="s-file" accept=".json,application/json" hidden>
       <div class="row">${isOldHome() ? '<button type="button" class="btn small main" id="s-move">Déménager vers la nouvelle adresse</button>' : '<button type="button" class="btn small" id="s-receive">Récupérer avec un code</button>'}</div></div>
-    <div class="card"><h3>Un souci, une idée ?</h3><p class="meta">Un bug, un lieu à ajouter, une remarque : ton message arrive directement à Dorian.</p>
+    <div class="card"><h3>Un souci, une idée ?</h3><p class="meta">Un bug, un lieu à ajouter, une remarque : ton message arrive directement à Dorian, avec ton prénom, la version de l'appli et le modèle de ton téléphone. N'y mets pas d'informations sensibles.</p>
       <label class="field"><textarea id="s-fb" rows="3" maxlength="2000" placeholder="Ce qui ne marche pas, ou ce qui manque"></textarea></label>
       <div class="row"><button type="button" class="btn small main" id="s-fb-send">Envoyer</button></div></div>
     <div class="card"><h3>Faire découvrir Randodo</h3><p class="meta">Envoie le lien de l'appli à tes amis.</p>
@@ -796,15 +798,19 @@ function renderSettings() {
       <div class="sub"><h4>Liens vers les plateformes</h4>
       <label class="switch" style="margin-top:6px"><span>Liens directs Komoot et AllTrails</span><input type="checkbox" id="s-direct"${settings.get('directLinks', true) ? ' checked' : ''}><i class="sw" aria-hidden="true"></i></label>
       <p class="meta" style="margin-top:6px">Si un lien direct n'ouvre pas la bonne page, décoche : les boutons lanceront une recherche web limitée au site.</p></div>
-      <div class="sub"><h4>Carte IGN au 1:25 000</h4><p class="meta">La carte de randonnée de l'IGN est en accès restreint. Si tu disposes d'une clé d'accès Géoplateforme, colle-la ici : le fond « IGN 1:25 000 » s'ajoute au choix des cartes.</p>
+      <div class="sub"><h4>Carte IGN au 1:25 000</h4><p class="meta">La carte de randonnée de l'IGN est en accès restreint. Si tu disposes d'une clé d'accès Géoplateforme, colle-la ici : le fond « IGN 1:25 000 » s'ajoute au choix des cartes. Son usage relève de la licence liée à ta clé.</p>
       <label class="field"><input type="text" id="s-ign" value="${esc(settings.get('ignScanKey', '') || CONFIG.ignScanKey)}" placeholder="Clé d'accès" autocapitalize="off" autocorrect="off" spellcheck="false"></label></div>
       <div class="sub"><h4>Diagnostic</h4><p class="meta">Vérifie en conditions réelles que chaque service répond.</p>
       <div class="row"><button type="button" class="btn small main" id="s-diag">Lancer le diagnostic</button><button type="button" class="btn small" id="s-demo">Démonstration du guidage</button></div><ul class="diag" id="diag" style="margin-top:8px"></ul></div>
     </details>
+    <div class="card"><h3>Vie privée</h3><p class="meta">Pas de compte, pas de publicité, pas de traceur. Tes randos, traces et réglages restent sur ce téléphone, sauf ce que tu partages avec la communauté.</p>
+      <label class="switch" style="margin-top:6px"><span>Être compté parmi les utilisateurs (anonyme)</span><input type="checkbox" id="s-count"${settings.get('countOff', false) ? '' : ' checked'}><i class="sw" aria-hidden="true"></i></label>
+      <p class="meta" style="margin-top:6px">Un identifiant tiré au hasard, sans lien avec toi, sert seulement à afficher combien de personnes utilisent l'appli. Décoche pour ne plus être compté.</p>
+      <p class="meta legal-links" style="margin-top:8px"><a href="${LEGAL.privacy}" target="_blank" rel="noopener">Confidentialité</a> · <a href="${LEGAL.terms}" target="_blank" rel="noopener">Conditions d'utilisation</a> · <a href="${LEGAL.mentions}" target="_blank" rel="noopener">Mentions légales</a></p></div>
     <div class="card"><h3>Supprimer mes données</h3><p class="meta">Efface tout ce que l'appli garde sur ce téléphone (historique, lieux cochés, traces, envies, réglages) et te retire de la communauté. L'appli repart de zéro, avec le tutoriel. C'est définitif : exporte une sauvegarde avant si tu veux les garder.</p>
       <div class="row"><button type="button" class="btn small danger warnfill" id="s-wipe">Supprimer mes données</button></div></div>
-    <div class="card"><h3>Sources</h3><p class="meta">Lieux, sentiers, balisage et tracés : © contributeurs OpenStreetMap (ODbL). Altitudes : Copernicus DEM GLO-30 (© DLR, © Airbus, fourni par l'Union européenne et l'ESA). Occupation du sol : © ESA WorldCover 2021 (CC BY 4.0). Météo : Open-Meteo.com (CC BY 4.0). Photos : Wikimedia Commons et Wikipédia. Recherche de lieux : Photon. Temps de route : OSRM. Les « Circuits balisés » sont des itinéraires officiels, tels qu'ils sont enregistrés dans OpenStreetMap. Les « Boucles » sont assemblées par l'appli sur de vrais sentiers cartographiés, en privilégiant les chemins balisés ou bien décrits ; un bout de sentier peu décrit apparaît en pointillés orange. Ni l'un ni l'autre ne remplace ton jugement sur le terrain.</p>
-      <p class="meta" style="margin-top:8px"><a href="mentions.html">Mentions légales et confidentialité</a></p>
+    <div class="card"><h3>Sources</h3><p class="meta">Lieux, sentiers, balisage et tracés : © contributeurs OpenStreetMap (ODbL). Altitudes : Copernicus DEM GLO-30 (© DLR, © Airbus, fourni par l'Union européenne et l'ESA). Occupation du sol : © ESA WorldCover 2021 (CC BY 4.0). Météo : Open-Meteo.com (CC BY 4.0). Fonds de carte : OpenTopoMap (CC BY-SA), OpenStreetMap, IGN, swisstopo. Photos : Wikimedia Commons et Wikipédia, auteur et licence sous chaque photo. Recherche de lieux : Photon (Komoot). Temps de route : OSRM (FOSSGIS). Les « Circuits balisés » sont des itinéraires officiels, tels qu'ils sont enregistrés dans OpenStreetMap. Les « Boucles » sont assemblées par l'appli sur de vrais sentiers cartographiés, en privilégiant les chemins balisés ou bien décrits ; un bout de sentier peu décrit apparaît en pointillés orange. Ni l'un ni l'autre ne remplace ton jugement sur le terrain.</p>
+      <p class="meta" style="margin-top:8px">Une erreur sur la carte ? <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener">Signale-la à OpenStreetMap</a>.</p>
       <p class="meta" style="margin-top:8px">Randodo ${VERSION}</p></div>
     
     <p class="signature">Le dodo ne vole pas. Il marche. Et toi ?<br>Par Dorian Lichtenauer</p>`;
@@ -833,6 +839,7 @@ function renderSettings() {
   $('#s-url', p).onchange = (e) => { settings.set('communityUrl', e.target.value.trim()); register(); };
   $('#s-ign', p).onchange = (e) => { settings.set('ignScanKey', e.target.value.trim()); toast(e.target.value.trim() ? 'Clé enregistrée : le fond « IGN 1:25 000 » est disponible sur la carte.' : 'Clé retirée.'); };
   $('#s-direct', p).onchange = (e) => settings.set('directLinks', e.target.checked);
+  $('#s-count', p).onchange = (e) => { settings.set('countOff', !e.target.checked); toast(e.target.checked ? 'Tu es de nouveau compté, de façon anonyme.' : 'Tu n\'es plus compté. Ton identifiant anonyme s\'efface du compteur d\'ici six mois.', 4500); };
   $('#s-test', p).onclick = async () => {
     settings.set('communityUrl', $('#s-url', p).value.trim());
     if (!groupAddress()) { toast('Colle d\'abord l\'adresse du groupe.'); return; }

@@ -15,7 +15,7 @@ export function buildGpx(hike) {
   if (hike.via) wpts.push(`<wpt lat="${hike.via.lat.toFixed(6)}" lon="${hike.via.lon.toFixed(6)}"><name>${esc(hike.via.name)}</name></wpt>`);
   return `<?xml version="1.0" encoding="UTF-8"?>
 <gpx version="1.1" creator="Randodo" xmlns="http://www.topografix.com/GPX/1/1">
-  <metadata><name>${name}</name><desc>Tracé établi à partir des données OpenStreetMap (ODbL).</desc></metadata>
+  <metadata><name>${name}</name><desc>Tracé établi à partir des données OpenStreetMap (ODbL).</desc><copyright author="Contributeurs OpenStreetMap"><license>https://opendatacommons.org/licenses/odbl/1-0/</license></copyright></metadata>
   ${wpts.join('\n  ')}
   <trk>
     <name>${name}</name>

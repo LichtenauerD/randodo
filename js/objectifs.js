@@ -157,7 +157,9 @@ async function drawMap(root) {
     const ratio = (bx[3] - bx[1]) / ((bx[2] - bx[0]) * k);
     el.style.height = Math.round(Math.max(260, Math.min(560, el.clientWidth * ratio))) + 'px';
   }
-  gmap = L.map(el, { zoomControl: false, attributionControl: false, zoomSnap: 0.25, preferCanvas: false });
+  gmap = L.map(el, { zoomControl: false, attributionControl: true, zoomSnap: 0.25, preferCanvas: false });
+  gmap.attributionControl.setPrefix(false);
+  gmap.attributionControl.addAttribution('© contributeurs OpenStreetMap, ESA WorldCover, Copernicus');
   const svg = L.svg({ padding: 0.3 }).addTo(gmap);
   const b = data ? data.bbox : null;
   const bounds = b ? L.latLngBounds([b[1], b[0]], [b[3], b[2]]) : L.latLngBounds(places.map((p) => [p.lat, p.lon]));
@@ -227,7 +229,7 @@ async function downloadSector(btn) {
     }
     settings.set(dlKey(), new Date().toISOString().slice(0, 10));
   }, { thick: true, keep: true, done: () => dlLabel() }).catch(() => {});
-  toast(`${ok} lieux sur ${list.length} gardés hors ligne. Les fonds de carte se gardent rando par rando (« Garder hors ligne »).`, 5000);
+  toast(`${ok} lieux sur ${list.length} gardés hors ligne. Les fonds de carte déjà affichés restent aussi en mémoire.`, 5000);
 }
 
 function openHelp() {

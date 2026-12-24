@@ -1,0 +1,40 @@
+/* Pages légales de Randodo : lecture simple, mêmes couleurs que l'appli. */
+@font-face { font-family: "Barlow SC"; font-weight: 700; font-display: swap; src: url("/app/vendor/fonts/bsc-700.woff2") format("woff2"); }
+:root { --sapin: #173b2f; --mousse: #2f6b4f; --brume: #edf1ec; --papier: #fbfcfa; --encre: #14211b; --gris: #55625c; --trait: #d9e1db; --balise: #f5b700; }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--brume); color: var(--encre); font: 16.5px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+a { color: var(--mousse); text-underline-offset: 2px; }
+a:hover { color: var(--sapin); }
+:focus-visible { outline: 3px solid var(--balise); outline-offset: 2px; }
+.top { background: var(--sapin); color: var(--papier); padding: calc(env(safe-area-inset-top) + 18px) 20px 22px; }
+.top-in, main, .bottom-in { max-width: 700px; margin: 0 auto; }
+.top a.home { display: inline-flex; align-items: center; gap: 10px; color: var(--papier); text-decoration: none; font: 700 22px var(--sign, "Barlow SC", "Arial Narrow", sans-serif); }
+.top a.home img { width: 34px; height: 34px; border-radius: 9px; }
+.top nav { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 14px; font-size: 14.5px; }
+.top nav a { color: rgba(251,252,250,.78); padding: 4px 0; }
+.top nav a[aria-current="page"] { color: var(--papier); text-decoration-color: var(--balise); text-decoration-thickness: 2px; }
+main { padding: 28px 20px 56px; }
+h1 { font: 700 2.1rem/1.1 "Barlow SC", "Arial Narrow", sans-serif; color: var(--sapin); margin: 0 0 6px; }
+.lead { color: var(--gris); margin: 0 0 22px; }
+h2 { font: 700 1.3rem/1.2 "Barlow SC", "Arial Narrow", sans-serif; color: var(--sapin); margin: 34px 0 8px; padding-top: 14px; border-top: 1px solid var(--trait); }
+h3 { font-size: 1rem; margin: 20px 0 6px; }
+p, li { margin: 0 0 10px; }
+ul { padding-left: 22px; margin: 0 0 12px; }
+.box { background: var(--papier); border: 1px solid var(--trait); border-radius: 14px; padding: 14px 16px; margin: 14px 0; }
+.box p:last-child, .box ul:last-child { margin-bottom: 0; }
+.warn { border-left: 4px solid var(--balise); }
+.table { overflow-x: auto; margin: 10px 0 16px; }
+table { width: 100%; border-collapse: collapse; font-size: .93rem; background: var(--papier); border-radius: 12px; overflow: hidden; }
+th, td { text-align: left; vertical-align: top; padding: 9px 10px; border-bottom: 1px solid var(--trait); }
+th { font-weight: 600; background: #e3ebe5; }
+tr:last-child td { border-bottom: 0; }
+address { font-style: normal; }
+.bottom { border-top: 1px solid var(--trait); padding: 20px 20px calc(env(safe-area-inset-bottom) + 28px); color: var(--gris); font-size: 14px; }
+.bottom a { color: var(--gris); }
+.proc h3 { margin: 0 0 8px; font-size: 1.02rem; }
+.proc h3 b { font-weight: 700; }
+.proc dl { margin: 0; display: grid; grid-template-columns: 1fr; gap: 2px; }
+.proc dt { font-size: .78rem; font-weight: 600; color: var(--gris); margin-top: 8px; letter-spacing: .01em; }
+.proc dd { margin: 0; }
+@media (min-width: 640px) { .proc dl { grid-template-columns: 9.5em 1fr; column-gap: 14px; } .proc dt { margin-top: 6px; } .proc dd { margin-top: 6px; } }

@@ -4,7 +4,7 @@
 import { store } from './state.js';
 import { fetchJson } from './util.js';
 
-export const NEW_HOME = 'https://randodo.dlichtenauer.fr/';
+export const NEW_HOME = 'https://randodo.dlichtenauer.fr/app/';
 const API = 'https://randodo.dlichtenauer.fr/api/transfert';
 
 export const isOldHome = () => /github\.io$/.test(location.hostname);

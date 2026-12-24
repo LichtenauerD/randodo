@@ -4,7 +4,7 @@ const params = new URLSearchParams(location.search);
 // Mode test : ?mock=http://localhost:8765 remplace tous les services par un serveur local.
 const MOCK = params.get('mock') || '';
 
-export const VERSION = '1.16.1';
+export const VERSION = '1.17.0';
 
 export const CONFIG = {
   mock: MOCK,
@@ -26,7 +26,6 @@ export const CONFIG = {
     'https://overpass-api.de/api/interpreter',
     'https://overpass.kumi.systems/api/interpreter',
     'https://overpass.private.coffee/api/interpreter',
-    'https://maps.mail.ru/osm/tools/overpass/api/interpreter',
   ],
   // Temps de route (serveur de démonstration OSRM). En cas d'échec, l'appli estime la durée à partir de la distance.
   osrm: MOCK ? MOCK + '/osrm/' : 'https://router.project-osrm.org/table/v1/driving/',
@@ -54,8 +53,10 @@ export const CONFIG = {
     { id: 'osm', label: 'Plan', note: 'Carte générale OpenStreetMap', url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', maxZoom: 19,
       attribution: '© contributeurs OpenStreetMap', probe: [10, 532, 355] },
   ],
-  // Surcouche des itinéraires balisés (Waymarked Trails), affichable sur n'importe quel fond.
-  trailsOverlay: MOCK ? '' : 'https://tile.waymarkedtrails.org/hiking/{z}/{x}/{y}.png',
+  // Surcouche des itinéraires balisés : désactivée. Depuis octobre 2026, les tuiles de Waymarked Trails
+  // sont réservées aux applications non commerciales dont le code est ouvert, ce qui n'est pas le cas de Randodo.
+  // Les liens vers le site waymarkedtrails.org restent permis.
+  trailsOverlay: '',
   // Clé d'accès aux cartes IGN au 1:25 000 (accès restreint). Peut aussi se saisir dans Réglages.
   ignScanKey: '',
 

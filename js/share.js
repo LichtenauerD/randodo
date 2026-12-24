@@ -4,9 +4,13 @@ import { SITES } from '../data/sites.js';
 import { slugOf, esc, toast, fmtKm, settings } from './util.js';
 import { walkerSvg } from './grades.js';
 
-// Adresse publique du site : c'est elle qu'on partage, quel que soit l'écran d'où l'on partage.
+// Adresses publiques : la page de présentation (partage de l'appli) et l'appli elle-même (partage d'une rando),
+// quel que soit l'écran d'où l'on partage.
 export const SITE_URL = 'https://randodo.dlichtenauer.fr/';
-const base = () => (/^https?:\/\/(127\.0\.0\.1|localhost)/.test(location.href) ? new URL('./', location.href).href : SITE_URL);
+export const APP_URL = SITE_URL + 'app/';
+export const LEGAL = { mentions: SITE_URL + 'mentions-legales', privacy: SITE_URL + 'confidentialite', terms: SITE_URL + 'conditions' };
+const local = () => /^https?:\/\/(127\.0\.0\.1|localhost)/.test(location.href);
+const base = () => (local() ? new URL('./', location.href).href : APP_URL);
 export const isStandalone = () => (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
 
 // Numéro de la rando dans la liste du lieu : stable pour les randos précalculées (« slug-3 »).
@@ -44,7 +48,7 @@ export function shareHike(place, hike, list) {
 }
 
 export function shareApp() {
-  return send(base(), 'Randodo', 'Le dodo ne vole pas. Il marche. Et toi ? Des randos près de chez toi, même sans réseau :');
+  return send(local() ? base() : SITE_URL, 'Randodo', 'Le dodo ne vole pas. Il marche. Et toi ? Des randos près de chez toi, même sans réseau :');
 }
 
 // Lien reçu : ?lieu=slug&rando=n. Renvoie le lieu et le numéro, ou null.
@@ -63,7 +67,7 @@ export function inviteBanner() {
   const b = document.createElement('div');
   b.className = 'invite';
   b.innerHTML = `${walkerSvg(42)}<div><b>Un pote t'a envoyé cette rando</b><span>Randodo s'installe en une minute sur ton écran d'accueil, sans passer par l'App Store.</span>
-    <p><a class="btn main small" href="${esc(base())}bienvenue.html#installer">Voir comment</a><button type="button" class="btn small">Plus tard</button></p></div>`;
+    <p><a class="btn main small" href="${esc(SITE_URL)}#installer">Voir comment</a><button type="button" class="btn small">Plus tard</button></p></div>`;
   document.body.appendChild(b);
   b.querySelector('button').onclick = () => { settings.set('inviteSeen', true); b.remove(); };
 }

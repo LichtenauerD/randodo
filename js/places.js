@@ -161,6 +161,43 @@ export async function searchRemote(q) {
 }
 
 // ---------- Photos ----------
+// Crédit (auteur, licence) d'une photo chargée depuis Wikimedia : demandé une fois, puis gardé.
+const creditMem = new Map();
+const plain = (h) => { const d = new DOMParser().parseFromString(String(h || ''), 'text/html'); return (d.body.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 90); };
+export async function remoteCredit(u) {
+  if (!u || CONFIG.mock) return null;
+  if (creditMem.has(u)) return creditMem.get(u);
+  const saved = await kv.get('cr:' + u);
+  if (saved) { creditMem.set(u, saved); return saved; }
+  let file = null, api = 'https://commons.wikimedia.org/w/api.php', m;
+  if ((m = /Special:FilePath\/([^?#]+)/.exec(u))) file = decodeURIComponent(m[1]).replace(/_/g, ' ');
+  else if ((m = /upload\.wikimedia\.org\/wikipedia\/([a-z-]+)\/(?:thumb\/)?[0-9a-f]\/[0-9a-f]{2}\/([^/?#]+)/.exec(u))) {
+    file = decodeURIComponent(m[2]).replace(/_/g, ' ');
+    if (m[1] !== 'commons') api = `https://${m[1]}.wikipedia.org/w/api.php`;
+  }
+  if (!file) return null;
+  const page = api.replace('/w/api.php', '/wiki/File:') + encodeURIComponent(file.replace(/ /g, '_'));
+  try {
+    const j = await fetchJson(`${api}?action=query&titles=${encodeURIComponent('File:' + file)}&prop=imageinfo&iiprop=extmetadata&iiextmetadatafilter=Artist%7CLicenseShortName&format=json&origin=*`, {}, 10000);
+    const pg = Object.values((j.query && j.query.pages) || {})[0] || {};
+    const md = (pg.imageinfo && pg.imageinfo[0] && pg.imageinfo[0].extmetadata) || {};
+    const r = { who: plain(md.Artist && md.Artist.value), lic: plain(md.LicenseShortName && md.LicenseShortName.value), url: page };
+    creditMem.set(u, r); kv.set('cr:' + u, r);
+    return r;
+  } catch { return { who: '', lic: '', url: page }; }
+}
+// Remplit les mentions « Photo : … » posées dans la page pour les photos venues de Wikimedia.
+export function fillCredits(root = document) {
+  for (const el of root.querySelectorAll('[data-wcredit]:not([data-done])')) {
+    el.dataset.done = '1';
+    remoteCredit(el.dataset.wcredit).then((r) => {
+      if (!r || !el.isConnected) return;
+      const txt = [r.who, r.lic].filter(Boolean).join(', ') || 'Wikimedia';
+      el.innerHTML = `Photo : <a href="${r.url.replace(/"/g, '%22')}" target="_blank" rel="noopener"></a>`;
+      el.querySelector('a').textContent = txt + ', Wikimedia';
+    });
+  }
+}
 const fileUrl = (name, w = 360) => CONFIG.commonsFile + encodeURIComponent(name.replace(/ /g, '_')) + '?width=' + w;
 
 export function imageOf(p) {

@@ -95,7 +95,7 @@ export function dayLabels() {
 
 // Bloc météo de la fiche ; le jour choisi est gardé d'une fiche à l'autre (remis à aujourd'hui chaque jour).
 export function weatherHtml() {
-  return `<section class="wx" id="wx"><div class="wx-head"><h3>Météo</h3><span class="wx-src">3 modèles</span></div>
+  return `<section class="wx" id="wx"><div class="wx-head"><h3>Météo</h3><span class="wx-src">3 modèles, <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a></span></div>
     <div class="wx-days" role="tablist">${dayLabels().map((d) => `<button type="button" role="tab" data-d="${d.i}"><span>${d.top}</span><b>${d.num}</b></button>`).join('')}</div>
     <div class="wx-body" id="wx-body"><div class="loading"><span class="spin"></span>Prévisions…</div></div></section>`;
 }

@@ -4,7 +4,7 @@ import { idealHike, idealLabel, isHidden } from './ideal.js';
 import { weatherHtml, bindWeather } from './weather.js';
 import { CONFIG, TYPES, seasonNote } from './config.js';
 import { hikesFor, loadCircuit, ensureCorridor } from './hikes.js';
-import { imageOf } from './places.js';
+import { imageOf, fillCredits } from './places.js';
 import { store, want, fits, wantActive, bus } from './state.js';
 import { showTrace, clearTrace, glyph, focus, map } from './map.js';
 import { shareGpx } from './gpx.js';
@@ -139,6 +139,14 @@ function signHtml(h, extra = '') {
   </button>`;
 }
 
+// Mention de l'auteur et de la licence sous la photo du lieu (exigée par les licences Creative Commons).
+function photoCredit(p, img) {
+  if (p.local && p.local.credit) return `<p class="credit">Photo : ${p.local.url ? `<a href="${esc(p.local.url)}" target="_blank" rel="noopener">${esc(p.local.credit)}</a>` : esc(p.local.credit)}</p>`;
+  if (!img) return '';
+  setTimeout(() => fillCredits(), 0);
+  return `<p class="credit" data-wcredit="${esc(img)}">Photo : Wikimedia</p>`;
+}
+
 function headHtml(p) {
   const img = imageOf(p);
   const t = TYPES[p.type] || TYPES.lieu;
@@ -146,7 +154,7 @@ function headHtml(p) {
   const done = store.doneEntry(p);
   return `<div class="place-head">
     <div class="photo" style="${img ? `background-image:url('${img.replace(/'/g, '%27')}')` : `color:${t.color}`}">${img ? '' : glyph(p.type)}</div>
-    <div><h2>${esc(p.name)}</h2><p class="meta">${esc(meta)}</p>${p.desc ? `<p class="desc">${esc(p.desc)}</p>` : ''}${seasonNote(p) ? `<p class="caution"><span aria-hidden="true">⚠️</span> ${esc(seasonNote(p))}</p>` : ''}${p.local && p.local.credit ? `<p class="credit">Photo : ${p.local.url ? `<a href="${esc(p.local.url)}" target="_blank" rel="noopener">${esc(p.local.credit)}</a>` : esc(p.local.credit)}</p>` : ''}</div>
+    <div><h2>${esc(p.name)}</h2><p class="meta">${esc(meta)}</p>${p.desc ? `<p class="desc">${esc(p.desc)}</p>` : ''}${seasonNote(p) ? `<p class="caution"><span aria-hidden="true">⚠️</span> ${esc(seasonNote(p))}</p>` : ''}${photoCredit(p, img)}</div>
   </div>
   <div class="quick">
     <button type="button" class="chip heart${store.isWished(p) ? ' on' : ''}" id="q-wish" aria-pressed="${store.isWished(p)}">${LHEART}<span>${store.isWished(p) ? 'Dans mes envies' : 'Ajouter à mes envies'}</span></button>

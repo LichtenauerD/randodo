@@ -28,6 +28,21 @@ function feuille_() {
 
 function classeur_() { return SpreadsheetApp.getActiveSpreadsheet(); }
 
+// Durées de conservation annoncées dans la politique de confidentialité :
+// messages de retour gardés deux ans au plus, fiches de membres sans visite depuis deux ans supprimées.
+function purge_() {
+  const c = classeur_(), limite = new Date(Date.now() - 730 * 864e5).toISOString();
+  const r = c.getSheetByName('Retours');
+  if (r) { const l = r.getDataRange().getValues(); for (let i = l.length - 1; i >= 1; i--) if (String(l[i][0]) && String(l[i][0]) < limite) r.deleteRow(i + 1); }
+  const m = c.getSheetByName('Membres');
+  const partis = {};
+  if (m) { const l = m.getDataRange().getValues(); for (let i = l.length - 1; i >= 1; i--) { const vu = String(l[i][3] || l[i][2] || ''); if (vu && vu < limite) { partis[String(l[i][1])] = true; m.deleteRow(i + 1); } } }
+  if (Object.keys(partis).length) {
+    const f = feuille_(), l = f.getDataRange().getValues(), col = COLONNES.indexOf('owner');
+    for (let i = l.length - 1; i >= 1; i--) if (partis[String(l[i][col])]) f.deleteRow(i + 1);
+  }
+}
+
 // Idées repérées sur le web : onglet « Suggestions », une ligne par idée, rempli par la veille hebdomadaire ou à la main.
 const SUGG = ['week', 'title', 'place', 'lat', 'lon', 'type', 'level', 'km', 'why', 'source', 'url'];
 function suggestions_(classeur) {
@@ -156,6 +171,7 @@ function doPost(e) {
     const lignes = f.getDataRange().getValues();
     const colId = COLONNES.indexOf('id'), colOwner = COLONNES.indexOf('owner');
     if (d.action === 'ping') {
+      purge_();
       const anon = texte_(d.anon, 40);
       if (!anon) return reponse_({ ok: false, error: 'compteur vide' });
       const u = utilisateurs_(classeur_()), lu = u.getDataRange().getValues();
