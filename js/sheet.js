@@ -42,6 +42,61 @@ function frame(inner) {
   document.getElementById('fabs').style.transform = 'translateY(-9999px)';
 }
 
+// Retour en glissant : sur la fiche d'une rando, glisser vers la droite n'importe où ramène au lieu.
+let backSwipeReady = false;
+function initBackSwipe() {
+  if (backSwipeReady) return;
+  backSwipeReady = true;
+  const s = el();
+  let x0 = 0, y0 = 0, t0 = 0, on = false, drag = false, dx = 0;
+  const blocked = (t) => {
+    for (let n = t; n && n !== s; n = n.parentElement) {
+      if (/^(INPUT|TEXTAREA|SELECT|CANVAS)$/.test(n.tagName) || n.hasAttribute('data-noswipe')) return true;
+      if (n.scrollWidth > n.clientWidth + 4 && /(auto|scroll)/.test(getComputedStyle(n).overflowX)) return true;
+    }
+    return false;
+  };
+  const body = () => $('.body', s);
+  const snap = () => { const b = body(); if (!b) return; b.style.transition = 'transform .25s cubic-bezier(.2,.9,.3,1.2), opacity .25s'; b.style.transform = ''; b.style.opacity = ''; setTimeout(() => { b.style.transition = ''; }, 260); };
+  s.addEventListener('touchstart', (e) => {
+    on = false; drag = false; dx = 0;
+    if (e.touches.length !== 1 || !current.hike || !$('#back', s) || blocked(e.target)) return;
+    on = true; x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; t0 = Date.now();
+  }, { passive: true });
+  s.addEventListener('touchmove', (e) => {
+    if (!on) return;
+    dx = e.touches[0].clientX - x0;
+    const dy = e.touches[0].clientY - y0;
+    if (!drag) {
+      if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { on = false; return; }
+      if (dx < 12) return;
+      drag = true;
+    }
+    const b = body();
+    b.style.transition = '';
+    b.style.transform = `translateX(${Math.max(0, dx)}px)`;
+    b.style.opacity = String(1 - Math.min(0.5, dx / innerWidth));
+  }, { passive: true });
+  s.addEventListener('touchend', () => {
+    if (!on) return;
+    on = false;
+    if (!drag) return;
+    const dt = Math.max(1, Date.now() - t0);
+    if (!(dx > 90 || (dx > 40 && dx / dt > 0.5))) { snap(); return; }
+    const b = body();
+    b.style.transition = 'transform .17s ease-in, opacity .17s';
+    b.style.transform = `translateX(${innerWidth}px)`;
+    b.style.opacity = '0';
+    setTimeout(() => {
+      const bk = $('#back', s);
+      if (bk) bk.click();
+      const nb = body();
+      if (nb) { nb.style.cssText = ''; nb.classList.remove('back-in'); void nb.offsetWidth; nb.classList.add('back-in'); }
+    }, 170);
+  }, { passive: true });
+  s.addEventListener('touchcancel', () => { if (drag) snap(); on = false; }, { passive: true });
+}
+
 // Départ de la boucle, dit franchement : parking repéré ou pas, pour qu'il n'y ait pas de surprise en arrivant.
 const START = {
   parking: ['Départ d\'un parking', 'Itinéraire jusqu\'au parking', ''],
@@ -319,6 +374,7 @@ export function warnsOf(h) {
 
 export function openHike(h, ctx = {}) {
   if (!h) return;
+  initBackSwipe();
   token++;
   current.hike = h;
   if (ctx.place) current.place = ctx.place;

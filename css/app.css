@@ -19,7 +19,10 @@
   --difficile: #c23a2b;
   --sign: "Barlow SC", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
   --text: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --tabs: calc(58px + env(safe-area-inset-bottom));
+  /* Barre d'onglets flottante : hauteur, écart au bord bas, et place totale réservée sous le contenu. */
+  --tabh: 62px;
+  --tabgap: max(10px, calc(env(safe-area-inset-bottom) - 8px));
+  --tabs: calc(var(--tabh) + var(--tabgap) + 8px);
   --top: env(safe-area-inset-top);
 }
 
@@ -37,7 +40,7 @@ p { margin: 0; }
 :focus-visible { outline: 3px solid var(--balise); outline-offset: 2px; }
 svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
-#map { position: fixed; inset: 0 0 var(--tabs) 0; background: #e2eade; z-index: 0; }
+#map { position: fixed; inset: 0; background: #e2eade; z-index: 0; }
 .leaflet-container { font: inherit; background: #e2eade; }
 .leaflet-control-attribution { font-size: 10px; background: rgba(251, 252, 250, 0.8) !important; }
 .leaflet-bottom.leaflet-right { margin-bottom: 2px; }
@@ -79,9 +82,9 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round
 .pin-start { width: 26px; height: 26px; border-radius: 6px; background: var(--moyenne); color: #fff; font: 700 15px var(--sign); display: grid; place-items: center; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4); }
 
 /* ---------- Fiche de lieu (feuille basse) ---------- */
-.sheet { position: fixed; z-index: 600; left: 0; right: 0; bottom: var(--tabs); max-height: calc(100% - var(--tabs) - var(--top) - 70px); background: var(--papier); border-radius: 22px 22px 0 0; box-shadow: 0 -6px 24px rgba(20, 33, 27, 0.25); display: flex; flex-direction: column; transition: transform 0.22s ease; }
-.sheet.half { max-height: 54%; }
-.sheet.peek { transform: translateY(calc(100% - 132px)); }
+.sheet { position: fixed; z-index: 600; left: 0; right: 0; bottom: 0; padding-bottom: var(--tabs); max-height: calc(100% - var(--top) - 70px); background: var(--papier); border-radius: 22px 22px 0 0; box-shadow: 0 -6px 24px rgba(20, 33, 27, 0.25); display: flex; flex-direction: column; transition: transform 0.22s ease; }
+.sheet.half { max-height: calc(54% + var(--tabs)); }
+.sheet.peek { transform: translateY(calc(100% - 132px - var(--tabs))); }
 .sheet .grip { flex: none; height: 22px; display: grid; place-items: center; touch-action: none; }
 .sheet .grip::before { content: ""; width: 42px; height: 5px; border-radius: 3px; background: var(--trait); }
 .sheet .body { overflow: auto; -webkit-overflow-scrolling: touch; padding: 0 16px calc(18px + env(safe-area-inset-bottom) * 0); }
@@ -216,13 +219,13 @@ body.guiding .sheet { display: none; }
 .diag .d { margin-left: auto; color: var(--gris); font-size: 0.8rem; text-align: right; }
 
 /* ---------- Onglets, fenêtres, messages ---------- */
-#tabs { position: fixed; z-index: 700; left: 0; right: 0; bottom: 0; height: var(--tabs); padding-bottom: env(safe-area-inset-bottom); background: var(--sapin); display: grid; grid-template-columns: repeat(5, 1fr); }
+#tabs { position: fixed; z-index: 700; left: 12px; right: 12px; bottom: var(--tabgap); height: var(--tabh); padding: 0 4px; border-radius: 31px; background: var(--sapin); display: grid; grid-template-columns: repeat(5, 1fr); transition: left .38s cubic-bezier(.3, .8, .25, 1), right .38s cubic-bezier(.3, .8, .25, 1), height .38s cubic-bezier(.3, .8, .25, 1); }
 #tabs button { color: rgba(255, 255, 255, 0.62); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font: 600 0.7rem var(--sign); min-width: 0; position: relative; }
 #tabs svg { width: 23px; height: 23px; }
 #tabs button.on { color: #fff; }
 /* Effet « verre liquide » : barre translucide et floutée, pastille de verre qui glisse sous l'onglet actif. */
-#tabs { --i: 0; background: rgba(23, 59, 47, .86); -webkit-backdrop-filter: blur(22px) saturate(170%); backdrop-filter: blur(22px) saturate(170%); border-top: 1px solid rgba(255, 255, 255, .16); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .10), 0 -6px 24px rgba(10, 30, 22, .18); }
-#tabs::before { content: ""; position: absolute; top: 5px; height: 48px; left: calc(var(--i) * 100% / 5 + 5px); width: calc(100% / 5 - 10px); border-radius: 16px;
+#tabs { --i: 0; background: rgba(23, 59, 47, .84); -webkit-backdrop-filter: blur(22px) saturate(170%); backdrop-filter: blur(22px) saturate(170%); border: 1px solid rgba(255, 255, 255, .16); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), 0 10px 28px rgba(10, 30, 22, .28), 0 2px 6px rgba(10, 30, 22, .16); }
+#tabs::before { content: ""; position: absolute; top: 6px; bottom: 6px; left: calc(4px + var(--i) * (100% - 8px) / 5 + 3px); width: calc((100% - 8px) / 5 - 6px); border-radius: 25px;
   background: linear-gradient(180deg, rgba(255, 255, 255, .26), rgba(255, 255, 255, .08)); border: 1px solid rgba(255, 255, 255, .28);
   box-shadow: inset 0 1px 1px rgba(255, 255, 255, .45), inset 0 -2px 6px rgba(255, 255, 255, .06), 0 6px 16px rgba(0, 0, 0, .22);
   transition: left .5s cubic-bezier(.3, 1.4, .45, 1); pointer-events: none; }
@@ -794,4 +797,55 @@ body[data-tab=carte] #gear { top: calc(var(--top) + 13px); }
 @media (prefers-reduced-motion: reduce) {
   .switch .sw::before, .btn.morph, .btn.morph::after, .seg.sl .thumb { transition-duration: .01s; }
   .skel .sk::after, .chip.fill-now, .chip.fill-now .lheart .liq, .page.from-gear, .page.to-gear, .btn.hold.held { animation: none; }
+}
+
+/* ---------- Navigation (v1.14) ---------- */
+/* Barre flottante : la carte passe dessous, ses mentions restent au-dessus de la barre. */
+#map .leaflet-bottom { bottom: calc(var(--tabs) - 6px); }
+body.guiding #map .leaflet-bottom { bottom: 0; }
+/* Elle se resserre quand on descend dans une page, revient dès qu'on remonte. */
+#tabs button span { max-height: 14px; transition: opacity .2s, max-height .3s; }
+#tabs.compact { left: 48px; right: 48px; height: 50px; }
+#tabs.compact button { gap: 0; }
+#tabs.compact button span { opacity: 0; max-height: 0; }
+/* Glisser entre les onglets : la pastille suit le doigt. */
+#tabs.dragging::before, .seg.dragging .thumb { transition: none; }
+/* Icônes animées à l'arrivée sur l'onglet. */
+#tabs button.bump svg { animation: tb-bounce .5s cubic-bezier(.3, 1.5, .5, 1); }
+#tabs button[data-tab=carte].bump svg { animation: tb-unfold .5s cubic-bezier(.3, 1.4, .5, 1); }
+#tabs button[data-tab=objectifs].bump svg, #tabs button[data-tab=traces].bump svg { animation: none; }
+#tabs button[data-tab=objectifs].bump svg path:nth-child(2) { transform-box: fill-box; transform-origin: left center; animation: tb-wave .7s ease-in-out; }
+#tabs button[data-tab=traces].bump svg path:first-child { animation: tb-drop .55s cubic-bezier(.3, 1.4, .5, 1); }
+#tabs button[data-tab=historique].bump svg { transform-origin: 50% 0; animation: tb-ribbon .5s cubic-bezier(.3, 1.4, .5, 1); }
+@keyframes tb-bounce { 30% { transform: translateY(-4px) scale(1.06); } 55% { transform: scale(1.08, .9); } 75% { transform: translateY(-1px); } }
+@keyframes tb-unfold { from { transform: scaleX(.5); } 60% { transform: scaleX(1.08); } }
+@keyframes tb-wave { 25% { transform: skewY(-14deg) scaleX(.88); } 50% { transform: skewY(10deg); } 75% { transform: skewY(-5deg); } }
+@keyframes tb-drop { from { transform: translateY(-7px); opacity: .2; } 60% { transform: translateY(2px); opacity: 1; } }
+@keyframes tb-ribbon { from { transform: scaleY(.5); } 60% { transform: scaleY(1.12); } }
+
+/* Grand titre qui se replie dans une barre en haut quand on descend. */
+#ctitle { position: fixed; z-index: 560; left: 0; right: 0; top: 0; height: calc(var(--top) + 60px); padding: calc(var(--top) + 8px) 66px 0; display: flex; align-items: center; justify-content: center; font: 700 1.05rem var(--sign); color: var(--encre); background: rgba(237, 241, 236, .82); -webkit-backdrop-filter: blur(18px) saturate(160%); backdrop-filter: blur(18px) saturate(160%); border-bottom: 1px solid rgba(20, 33, 27, .08); opacity: 0; transform: translateY(-8px); pointer-events: none; transition: opacity .2s, transform .25s cubic-bezier(.3, .8, .25, 1); }
+#ctitle.on { opacity: 1; transform: none; }
+#ctitle span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body[data-tab=carte] #ctitle { display: none; }
+
+/* Retour en glissant vers la droite sur une rando : la fiche du lieu revient par la gauche. */
+.sheet .body.back-in { animation: slide-r .3s cubic-bezier(.2, .85, .25, 1); }
+
+/* Fonds de carte : le bouton grandit en carte, et s'y referme. */
+#lymenu { position: fixed; z-index: 860; inset: 0; background: rgba(20, 33, 27, .12); animation: fade-in .2s ease-out; }
+#lymenu.closing { opacity: 0; transition: opacity .24s; }
+#lymenu .lycard { position: absolute; right: var(--r, 10px); bottom: var(--b, 120px); width: min(310px, calc(100vw - 24px)); max-height: calc(100vh - var(--b, 120px) - var(--top) - 20px); overflow: auto; background: var(--papier); border-radius: 22px; box-shadow: 0 14px 40px rgba(20, 33, 27, .3); padding: 16px 14px 14px; animation: lygrow .44s cubic-bezier(.3, .9, .25, 1) both; }
+#lymenu.closing .lycard { animation: lyshrink .24s cubic-bezier(.5, 0, .75, .3) forwards; }
+#lymenu .lycard > * { animation: lyin .28s .14s both; }
+#lymenu .lycard h3 { font: 700 1.1rem var(--sign); margin: 0 36px 10px 2px; }
+#lymenu .lyx { position: absolute; top: 10px; right: 10px; width: 32px; height: 32px; border-radius: 50%; border: 0; background: rgba(20, 33, 27, .08); display: grid; place-items: center; color: var(--encre); }
+#lymenu .lyx svg { width: 15px; height: 15px; stroke-width: 2.4; }
+@keyframes lygrow { from { clip-path: inset(calc(100% - 46px) 0 0 calc(100% - 46px) round 23px); } to { clip-path: inset(0 round 22px); } }
+@keyframes lyshrink { from { clip-path: inset(0 round 22px); } to { clip-path: inset(calc(100% - 46px) 0 0 calc(100% - 46px) round 23px); } }
+@keyframes lyin { from { opacity: 0; transform: translateY(6px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  #tabs, #tabs button span, #ctitle { transition-duration: .01s; }
+  #tabs button.bump svg, #tabs button.bump svg path, .sheet .body.back-in, #lymenu, #lymenu .lycard, #lymenu .lycard > * { animation: none !important; }
 }

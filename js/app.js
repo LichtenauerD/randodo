@@ -26,6 +26,8 @@ function go(tab, dir) {
   const ix = btns.findIndex((b) => b.dataset.tab === tab);
   $('#tabs').classList.toggle('no-pill', ix < 0);
   if (ix >= 0) $('#tabs').style.setProperty('--i', ix);
+  $('#tabs').classList.remove('compact');
+  if (ix >= 0 && prev !== tab) { const b = btns[ix]; b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); }
   document.body.dataset.tab = tab;
   if (tab !== 'reglages') lastTab = tab;
   $('#gear').classList.toggle('on', tab === 'reglages');
@@ -90,20 +92,38 @@ const doSearch = debounce(async () => {
   }
 }, 320);
 
-// Choix du fond de carte.
+// Choix du fond de carte : le bouton grandit en carte posée au-dessus de lui, et s'y referme.
 function openLayers() {
+  if ($('#lymenu')) return;
   const list = layers();
-  const box = openModal(`<h2>Fond de carte</h2>
+  const r = $('#btn-layer').getBoundingClientRect();
+  const m = document.createElement('div');
+  m.id = 'lymenu';
+  m.innerHTML = `<div class="lycard" role="dialog" aria-modal="true" aria-label="Fond de carte" style="--r:${Math.round(innerWidth - r.right)}px;--b:${Math.round(innerHeight - r.bottom)}px">
+    <button type="button" class="lyx" aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <h3>Fond de carte</h3>
     <div class="layerlist">${list.map((t) => `<button type="button" class="layer${t.id === currentLayer() ? ' on' : ''}" data-id="${t.id}"><b>${esc(t.label)}</b><span>${esc(t.note || '')}</span></button>`).join('')}</div>
     ${CONFIG.trailsOverlay ? `<label class="switch"><span>Afficher les itinéraires balisés</span><input type="checkbox" id="ly-trails"${trailsOn() ? ' checked' : ''}><i class="sw" aria-hidden="true"></i></label>` : ''}
     <p class="note" style="margin-top:12px">La carte IGN au 1:25 000 demande une clé d'accès, à saisir dans Réglages.</p>
-    <div class="foot" style="grid-template-columns:1fr"><button type="button" class="btn main" id="ly-ok">Fermer</button></div>`);
-  box.querySelectorAll('.layer').forEach((b) => {
-    b.onclick = () => { setLayer(b.dataset.id); box.querySelectorAll('.layer').forEach((x) => x.classList.toggle('on', x === b)); };
+  </div>`;
+  document.body.appendChild(m);
+  const close = () => {
+    if (m.classList.contains('closing')) return;
+    document.removeEventListener('keydown', onKey);
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) { m.remove(); return; }
+    m.classList.add('closing');
+    setTimeout(() => m.remove(), 250);
+  };
+  const onKey = (e) => { if (e.key === 'Escape') close(); };
+  document.addEventListener('keydown', onKey);
+  m.onclick = (e) => { if (e.target === m) close(); };
+  m.querySelector('.lyx').onclick = close;
+  m.querySelectorAll('.layer').forEach((b) => {
+    b.onclick = () => { setLayer(b.dataset.id); m.querySelectorAll('.layer').forEach((x) => x.classList.toggle('on', x === b)); };
   });
-  const tr = box.querySelector('#ly-trails');
+  const tr = m.querySelector('#ly-trails');
   if (tr) tr.onchange = () => setTrails(tr.checked);
-  box.querySelector('#ly-ok').onclick = closeModal;
+  m.querySelector('.layer.on, .layer').focus({ preventScroll: true });
 }
 
 async function boot() {

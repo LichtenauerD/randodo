@@ -45,7 +45,7 @@ function initSwipe() {
     }
     return false;
   };
-  const free = () => document.getElementById('modal').hidden && !document.getElementById('tour') && !document.body.classList.contains('guiding');
+  const free = () => document.getElementById('modal').hidden && !document.getElementById('tour') && !document.getElementById('lymenu') && !document.body.classList.contains('guiding');
   const neighbour = (dir) => {
     const seg = tab === 'historique' ? el.querySelector('.seg') : null;
     if (seg) { const b = [...seg.querySelectorAll('button')], i = b.findIndex((x) => x.classList.contains('on')); if (i >= 0 && b[i + dir]) return true; }
@@ -56,11 +56,31 @@ function initSwipe() {
     el.style.transform = ''; el.style.opacity = '';
     if (animate) setTimeout(() => { el.style.transition = ''; }, 300);
   };
+  // Pendant le geste, la pastille glisse vers l'onglet (ou le sous-onglet) visé ; elle revient si on renonce.
+  const pill = (dir) => {
+    const seg = tab === 'historique' ? el.querySelector('.seg.sl') : null;
+    if (seg) { const b = [...seg.querySelectorAll('button')], i = b.findIndex((x) => x.classList.contains('on')); if (i >= 0 && b[i + dir]) return { box: seg, i }; }
+    const i = TAB_ORDER.indexOf(tab);
+    return i >= 0 && TAB_ORDER[i + dir] ? { box: document.getElementById('tabs'), i } : null;
+  };
+  const follow = (dir, frac) => {
+    const p = pill(dir);
+    if (!p) return;
+    p.box.classList.add('dragging');
+    p.box.style.setProperty('--i', (p.i + dir * frac).toFixed(3));
+  };
+  const settle = () => {
+    document.querySelectorAll('#tabs.dragging, .seg.dragging').forEach((b) => {
+      b.classList.remove('dragging');
+      const on = [...b.querySelectorAll('button')].findIndex((x) => x.classList.contains('on'));
+      if (on >= 0) b.style.setProperty('--i', on);
+    });
+  };
   document.addEventListener('touchstart', (e) => {
     ok = false; drag = false; dx = 0;
     if (e.touches.length !== 1 || !free()) return;
     const x = e.touches[0].clientX;
-    if (tab === 'carte') ok = x < EDGE || x > innerWidth - EDGE; // sur la carte : seulement depuis les bords
+    if (tab === 'carte') ok = (x < EDGE || x > innerWidth - EDGE) && !e.target.closest('.sheet'); // sur la carte : seulement depuis les bords, hors fiche
     else ok = el.contains(e.target) && !blocked(e.target);
     if (!ok) return;
     x0 = x; y0 = e.touches[0].clientY; t0 = Date.now();
@@ -74,6 +94,7 @@ function initSwipe() {
       if (Math.abs(dx) < 12) return;
       drag = true;
     }
+    follow(dx < 0 ? 1 : -1, Math.min(1, Math.abs(dx) / (innerWidth * 0.6)));
     if (tab === 'carte') return;
     // La page suit le doigt, avec de la résistance quand il n'y a rien de ce côté.
     const dir = dx < 0 ? 1 : -1, k = neighbour(dir) ? 0.55 : 0.18;
@@ -87,12 +108,22 @@ function initSwipe() {
     if (!drag) return;
     const dt = Math.max(1, Date.now() - t0), dir = dx < 0 ? 1 : -1;
     const go = (Math.abs(dx) > 70 || (Math.abs(dx) > 30 && Math.abs(dx) / dt > 0.45)) && neighbour(dir);
-    if (!go) { reset(true); return; }
+    if (!go) { settle(); reset(true); return; }
     reset(false);
+    settle();
     swipeTo(dir);
   };
   document.addEventListener('touchend', end, { passive: true });
-  document.addEventListener('touchcancel', () => { if (drag) reset(true); ok = false; }, { passive: true });
+  document.addEventListener('touchcancel', () => { if (drag) { settle(); reset(true); } ok = false; }, { passive: true });
+  // En descendant dans une page, la barre d'onglets se resserre et le grand titre passe dans la barre du haut.
+  let lastY = 0;
+  el.addEventListener('scroll', () => {
+    const y = el.scrollTop, bar = document.getElementById('tabs');
+    if (y > lastY + 6 && y > 120) bar.classList.add('compact');
+    else if (y < lastY - 6 || y < 60) bar.classList.remove('compact');
+    lastY = y;
+    foldTitle();
+  }, { passive: true });
 }
 function swipeTo(dir) {
   const el = page();
@@ -438,10 +469,22 @@ async function loadCommunity() {
 export function showTab(t) {
   tab = t;
   const p = page();
-  if (t === 'carte') { p.hidden = true; p.innerHTML = ''; return; }
+  if (t === 'carte') { p.hidden = true; p.innerHTML = ''; foldTitle(); return; }
   p.hidden = false;
   p.scrollTop = 0;
   render();
+  foldTitle();
+}
+
+// Grand titre de page : une fois sorti de l'écran, il réapparaît en petit dans une barre de verre en haut.
+function foldTitle() {
+  let bar = document.getElementById('ctitle');
+  if (!bar) { bar = document.createElement('div'); bar.id = 'ctitle'; bar.setAttribute('aria-hidden', 'true'); bar.innerHTML = '<span></span>'; document.body.appendChild(bar); }
+  const p = page();
+  const h = p.hidden ? null : p.querySelector(':scope > h2:first-child, :scope > .obj > h2:first-child, .hello h1');
+  if (!h) { bar.classList.remove('on'); return; }
+  bar.firstChild.textContent = h.closest('.hello') ? 'Randodo' : h.textContent;
+  bar.classList.toggle('on', h.getBoundingClientRect().bottom < bar.offsetHeight - 8);
 }
 function render() {
   page().dataset.view = tab;
