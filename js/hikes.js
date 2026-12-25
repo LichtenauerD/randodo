@@ -142,7 +142,7 @@ export async function hikesFor(place, onStep = () => {}, force = false) {
     const h = {
       id: uid(), kind: c.kind, source: c.source, title: titleOf(c), score: c.score,
       placeId: place.id, place: { name: place.name, lat: place.lat, lon: place.lon, type: place.type },
-      start: c.start ? { name: c.start.name, lat: c.start.lat, lon: c.start.lon, kind: c.start.kind } : { name: '', lat: c.pts[0][0], lon: c.pts[0][1], kind: 'balise' },
+      start: c.start ? { name: c.start.name, lat: c.start.lat, lon: c.start.lon, kind: c.start.kind, ...(c.start.lift ? { lift: c.start.lift } : {}) } : { name: '', lat: c.pts[0][0], lon: c.pts[0][1], kind: 'balise' },
       via: c.via || null, pts: simplify(c.pts, 2), meters: c.meters,
       road: c.road || 0, marked: c.marked ?? 1, alpine: !!c.alpine, demanding: !!c.demanding,
       unsure: c.unsure || 0, maxUnsure: c.maxUnsure || 0,

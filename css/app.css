@@ -912,3 +912,15 @@ body[data-tab=carte] #ctitle { display: none; }
 .hero-credit { margin: 6px 2px 0; font-size: 11px; opacity: .7; }
 .wx-src a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 .geo-box .leaflet-control-attribution { font-size: 9.5px; padding: 0 5px; background: rgba(255,255,255,.75); }
+
+/* ---------- Conditions, signalement, membres masqués (1.18) ---------- */
+.terms-ok { display: flex; gap: 10px; align-items: flex-start; margin-top: 12px; text-align: left; font-size: .95rem; line-height: 1.4; }
+.terms-ok input { width: 20px; height: 20px; flex: none; margin-top: 1px; accent-color: var(--sapin, #173b2f); }
+.terms-ok a { color: inherit; text-decoration: underline; }
+.report .reasons { display: grid; gap: 8px; margin: 12px 0 4px; text-align: left; }
+.report .reasons label { display: flex; gap: 10px; align-items: center; font-size: .95rem; }
+.report .reasons input { width: 18px; height: 18px; accent-color: var(--sapin, #173b2f); }
+.report textarea { width: 100%; }
+.report-btn { margin-left: auto; font-size: .85rem; color: var(--gris); padding: 8px 4px; }
+.pf-mod { margin-top: 14px; }
+.hid-mate .linkish { font-size: inherit; }

@@ -105,8 +105,17 @@ const START = {
   route: ['Départ en bord de route', 'Itinéraire jusqu\'au départ', 'Pas de parking repéré : gare-toi en bord de forêt sans gêner, ou sur un parking proche.'],
   balise: ['Départ du sentier balisé', 'Itinéraire jusqu\'au début du sentier', 'Pas de parking repéré : gare-toi en bord de forêt sans gêner, ou sur un parking proche.'],
 };
+const LIFT_OF = { 'téléphérique': 'du téléphérique', 'télécabine': 'de la télécabine', 'télésiège': 'du télésiège', 'funiculaire': 'du funiculaire' };
+// Rando qui commence en haut d'une remontée : on le dit dès la liste, et l'itinéraire mène à la station du bas.
+function liftHtml(h) {
+  const l = h.start.lift;
+  const of = LIFT_OF[l.type] || 'de la remontée';
+  const url = `https://www.google.com/maps/dir/?api=1&destination=${l.lat.toFixed(5)},${l.lon.toFixed(5)}`;
+  return `<div class="start-box lift"><p><b>Montée en ${esc(l.type)}</b>${l.name ? ` : ${esc(l.name)}` : ''}. La rando part de l'arrivée en haut. <span class="note">Remontée payante, ouverte selon la saison et la météo : vérifie les horaires avant de partir, et l'heure de la dernière descente.</span></p><a class="btn small wide" href="${url}" target="_blank" rel="noopener">Itinéraire jusqu'à la station ${of}</a></div>`;
+}
 function startHtml(h) {
   if (!h.start || h.start.kind === 'import') return '';
+  if (h.start.kind === 'remontee' && h.start.lift) return liftHtml(h);
   const [what, btn, tip] = START[h.start.kind] || START.route;
   const name = h.start.name ? ` : ${esc(h.start.name)}` : '';
   const url = `https://www.google.com/maps/dir/?api=1&destination=${h.start.lat.toFixed(5)},${h.start.lon.toFixed(5)}`;
@@ -131,7 +140,8 @@ const HEART_D = 'M12 20s-7-4.5-7-10a4 4 0 017-2.5A4 4 0 0119 10c0 5.5-7 10-7 10z
 const LHEART = `<svg viewBox="0 0 24 24" class="lheart"><clipPath id="hclip"><path d="${HEART_D}"/></clipPath><g clip-path="url(#hclip)"><path class="liq" d="M-12 13q3-2.4 6 0t6 0t6 0t6 0t6 0t6 0t6 0t6 0t6 0V32H-12z"/></g><path d="${HEART_D}"/></svg>`;
 
 function signHtml(h, extra = '') {
-  const kind = h.source === 'balise' ? 'Circuit balisé' : h.source === 'import' ? 'Trace importée' : h.kind === 'boucle' ? 'Boucle' : 'Aller-retour';
+  const kind = (h.source === 'balise' ? 'Circuit balisé' : h.source === 'import' ? 'Trace importée' : h.kind === 'boucle' ? 'Boucle' : 'Aller-retour')
+    + (h.start && h.start.lift ? ' · ' + h.start.lift.type : '');
   const off = wantActive() && !fits(h) ? ' off' : '';
   return `<button type="button" class="sign ${h.level}${off}${extra}" data-hike="${h.id}">
     <span class="blaze"><i></i></span>

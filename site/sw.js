@@ -2,8 +2,8 @@
 // Il garde la page d'accueil et les pages légales pour qu'elles s'ouvrent sans réseau,
 // laisse passer tout le reste (l'appli, sous /app/, a son propre service worker),
 // et nettoie les caches de l'appli qui a brièvement vécu à la racine (versions 1.16).
-const V = 'randodo-site-2';
-const PAGES = ['/', '/mentions-legales', '/confidentialite', '/conditions', '/legal.css', '/site.webmanifest'];
+const V = 'randodo-site-3';
+const PAGES = ['/', '/mentions-legales', '/confidentialite', '/conditions', '/suppression-des-donnees', '/legal.css', '/site.webmanifest'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(V).then((c) => Promise.allSettled(PAGES.map((u) => c.add(u)))).then(() => self.skipWaiting()));

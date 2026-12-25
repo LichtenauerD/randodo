@@ -4,7 +4,7 @@ const params = new URLSearchParams(location.search);
 // Mode test : ?mock=http://localhost:8765 remplace tous les services par un serveur local.
 const MOCK = params.get('mock') || '';
 
-export const VERSION = '1.17.0';
+export const VERSION = '1.18.0';
 
 export const CONFIG = {
   mock: MOCK,
@@ -126,7 +126,8 @@ export const SEASON_NOTES = {
   'Aareschlucht': 'Fermée en hiver, ouverte en général d\'avril à octobre.',
   'Lac de Derborence': 'Route d\'accès fermée en hiver.',
   'Grottes de Saint-Béat': CAVE, 'Grottes de Vallorbe': CAVE, 'Höllgrotten': CAVE, 'Grotte aux Fées': CAVE, 'Erdmannshöhle': CAVE, 'Grottes de Réclère': CAVE,
-  'Gelmersee': 'Route du col du Grimsel fermée en hiver : vérifie l\'ouverture avant de partir.',
+  'Gelmersee': 'Route du col du Grimsel fermée en hiver : vérifie l\'ouverture avant de partir. Accès par la Gelmerbahn, funiculaire depuis Handegg (payant, réservation conseillée, en service l\'été seulement). À pied, sentier de montagne depuis l\'arrêt Chüenzentennlen : environ 50 minutes et 270 m de montée.',
+  'Oeschinensee': 'Accès en télécabine depuis Kandersteg (payante, en général fermée au printemps, de mi-mars à début mai). À pied depuis la station du bas : environ 1 h 30 et 450 m de montée, par un sentier exigeant. Sous le Spitze Stei, une zone d\'éboulement est fermée : suis les panneaux.',
 };
 export function seasonNote(p) {
   const n = SEASON_NOTES[p.name];

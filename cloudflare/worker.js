@@ -12,6 +12,7 @@ const SITE = {
   '/mentions-legales': '/site/mentions-legales.html',
   '/confidentialite': '/site/confidentialite.html',
   '/conditions': '/site/conditions.html',
+  '/suppression-des-donnees': '/site/suppression-des-donnees.html',
   '/legal.css': '/site/legal.css',
   '/site.webmanifest': '/site/site.webmanifest',
   '/sw.js': '/site/sw.js',
@@ -86,7 +87,7 @@ export default {
     // Liens partagés avant le déménagement de l'appli sous /app/ (?lieu=…, ?tab=…).
     if (path === '/' && /(^|[?&])(lieu|rando|tab)=/.test(url.search)) return redirect(HOST + '/app/' + url.search);
     if (SITE[path]) return relay(req, SITE[path], '');
-    if (/^\/(mentions-legales|confidentialite|conditions)\/$/.test(path)) return redirect(HOST + path.slice(0, -1), 301);
+    if (/^\/(mentions-legales|confidentialite|conditions|suppression-des-donnees)\/$/.test(path)) return redirect(HOST + path.slice(0, -1), 301);
     if (path === '/app') return redirect(HOST + '/app/' + url.search, 301);
     if (path.startsWith('/app/')) {
       let p = path.slice(4);

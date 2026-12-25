@@ -48,6 +48,47 @@ function wayFactor(tags, marked) {
   return f;
 }
 
+// Raccorde les bouts de sentier qui s'arrêtent à moins de GAP mètres d'un autre réseau, sans le toucher :
+// presque toujours une erreur de saisie dans OpenStreetMap (un chemin dessiné jusqu'à la route, mais pas relié).
+const GAP = 12;
+function bridgeGaps(lat, lon, eFrom, eTo, eLen, eFac, eWay) {
+  const n = lat.length;
+  const parent = new Int32Array(n);
+  for (let i = 0; i < n; i++) parent[i] = i;
+  const find = (x) => { while (parent[x] !== x) { parent[x] = parent[parent[x]]; x = parent[x]; } return x; };
+  const deg = new Int32Array(n), wayOf = new Int32Array(n).fill(-1);
+  for (let e = 0; e < eFrom.length; e++) {
+    deg[eFrom[e]]++; deg[eTo[e]]++; wayOf[eFrom[e]] = eWay[e]; wayOf[eTo[e]] = eWay[e];
+    const a = find(eFrom[e]), b = find(eTo[e]);
+    if (a !== b) parent[a] = b;
+  }
+  const grid = new Map();
+  const cellOf = (la, lo) => [Math.floor(la * 5000), Math.floor(lo * 3400)]; // cases d'environ 22 m
+  for (let i = 0; i < n; i++) {
+    if (!deg[i]) continue;
+    const [x, y] = cellOf(lat[i], lon[i]);
+    const k = x + ':' + y;
+    let a = grid.get(k);
+    if (!a) grid.set(k, (a = []));
+    a.push(i);
+  }
+  for (let i = 0; i < n; i++) {
+    if (deg[i] !== 1) continue;
+    const [x, y] = cellOf(lat[i], lon[i]);
+    let best = -1, bestD = GAP;
+    for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) {
+      for (const j of grid.get((x + dx) + ':' + (y + dy)) || []) {
+        if (find(j) === find(i)) continue;
+        const d = dist([lat[i], lon[i]], [lat[j], lon[j]]);
+        if (d < bestD) { bestD = d; best = j; }
+      }
+    }
+    if (best < 0) continue;
+    eFrom.push(i); eTo.push(best); eLen.push(bestD); eFac.push(1); eWay.push(wayOf[i]);
+    parent[find(i)] = find(best);
+  }
+}
+
 export function buildGraph(elements) {
   const ways = [];
   const relations = [];
@@ -93,6 +134,7 @@ export function buildGraph(elements) {
       prev = v;
     }
   });
+  bridgeGaps(lat, lon, eFrom, eTo, eLen, eFac, eWay);
   const n = lat.length, m = eFrom.length;
   const start = new Int32Array(n + 1);
   for (let e = 0; e < m; e++) { start[eFrom[e] + 1]++; start[eTo[e] + 1]++; }
@@ -263,8 +305,32 @@ function center(el) {
   return null;
 }
 
+const LIFT = { cable_car: 'téléphérique', gondola: 'télécabine', mixed_lift: 'télécabine', chair_lift: 'télésiège', funicular: 'funiculaire' };
+export const LIFT_ART = { 'téléphérique': 'du téléphérique', 'télécabine': 'de la télécabine', 'télésiège': 'du télésiège', 'funiculaire': 'du funiculaire' };
+// Remontées qui desservent le lieu : on garde l'extrémité la plus proche du lieu (l'arrivée en haut),
+// à condition qu'elle en soit nettement plus proche que l'autre (sinon on ne sait pas dans quel sens monter).
+function liftStarts(g, place) {
+  const out = [];
+  if (!place) return out;
+  for (const el of g.extras) {
+    const t = el.tags || {};
+    const type = LIFT[t.aerialway] || (t.railway === 'funicular' ? 'funiculaire' : '');
+    if (!type || !el.geometry || el.geometry.length < 2) continue;
+    const a = el.geometry[0], b = el.geometry[el.geometry.length - 1];
+    if (!a || !b) continue;
+    const da = dist([a.lat, a.lon], [place.lat, place.lon]), db = dist([b.lat, b.lon], [place.lat, place.lon]);
+    const [top, bottom] = da < db ? [a, b] : [b, a];
+    if (Math.abs(da - db) < 300 || Math.min(da, db) > 3000) continue;
+    const s = nearestVertex(g, top.lat, top.lon, 300, Math.min(200, Math.max(...g.compSize, 0)));
+    if (!s) continue;
+    out.push({ v: s.v, lat: top.lat, lon: top.lon, kind: 'remontee', name: 'l\'arrivée ' + LIFT_ART[type], rank: 2.5,
+      lift: { type, name: t.name || '', lat: +bottom.lat.toFixed(5), lon: +bottom.lon.toFixed(5) } });
+  }
+  return out;
+}
+
 // Points de départ possibles : parkings d'abord, gares, puis hameaux en dernier recours.
-export function startPoints(g) {
+export function startPoints(g, place = null) {
   const out = [];
   const seen = new Map();
   const add = (el, kind, rank) => {
@@ -282,7 +348,7 @@ export function startPoints(g) {
     if (t.amenity === 'parking') {
       if (t.parking === 'underground' || t.parking === 'multi-storey') continue;
       add(el, 'parking', 3 + (t.capacity && Number(t.capacity) >= 10 ? 1 : 0) + (t.fee === 'no' ? 0.5 : 0));
-    } else if (t.railway === 'station' || t.railway === 'halt') add(el, 'gare', 2);
+    } else if ((t.railway === 'station' || t.railway === 'halt') && t.station !== 'funicular') add(el, 'gare', 2);
   }
   for (const v of seen.values()) out.push(v);
   if (out.length < 3) {
@@ -293,6 +359,7 @@ export function startPoints(g) {
     out.length = 0;
     for (const v of seen.values()) out.push(v);
   }
+  out.push(...liftStarts(g, place));
   return out;
 }
 
@@ -350,7 +417,7 @@ export function proposeHikes(g, place, others = []) {
   if (!snap) return { candidates: [], reason: 'Aucun sentier cartographié à moins de 800 m de ce lieu.' };
   const P = snap.v;
   const fromP = shortest(g, P);
-  let starts = startPoints(g).filter((s) => fromP.cost[s.v] < Infinity);
+  let starts = startPoints(g, place).filter((s) => fromP.cost[s.v] < Infinity);
   // Peu de parkings cartographiés : on part des endroits où un sentier rejoint une route carrossable.
   if (starts.length < 2) starts = starts.concat(roadAccess(g, fromP));
   if (!starts.length) return { candidates: [], reason: 'Aucun parking ni accès routier relié à ce lieu par des sentiers.' };
@@ -533,7 +600,7 @@ function finish(g, cand, start, place, via) {
   return {
     kind: cand.kind, pts, meters: info.meters, road: info.road, marked: info.marked, unsure: info.unsure, maxUnsure: info.maxUnsure, unsureRuns: info.unsureRuns,
     alpine: info.alpine, demanding: info.demanding, overlap: cand.overlap,
-    start: { v: start.v, lat: start.lat, lon: start.lon, kind: start.kind, name: startName },
+    start: { v: start.v, lat: start.lat, lon: start.lon, kind: start.kind, name: startName, ...(start.lift ? { lift: start.lift } : {}) },
     via: via ? { name: via.name, lat: via.lat, lon: via.lon } : null,
     source: 'calcul',
     marks: markRuns(g, cand.edges), turns: junctionTurns(g, cand.verts),

@@ -408,10 +408,31 @@ export function pushProgress(now) {
   }, now ? 0 : 20000); });
 }
 
+// Conditions d'utilisation acceptées une fois, avant de rejoindre la communauté ou de partager quoi que ce soit.
+// Version datée : si les conditions changent sur un point important, on la change et la question revient.
+const TERMS_V = '2026-12-25';
+export function termsOk() { return settings.get('termsOk', '') === TERMS_V; }
+export function ensureTerms() {
+  if (termsOk()) return Promise.resolve(true);
+  return new Promise((resolve) => {
+    const box = openModal(`<div class="welcome"><h2>Avant de partager</h2>
+      <p>Ce que tu partages (prénom, randos, commentaires, lieux cochés) est visible par les autres membres de la communauté. Pas d'insulte, rien d'illégal, et pas d'informations sur d'autres personnes sans leur accord. Un contenu signalé peut être retiré.</p>
+      <label class="terms-ok"><input type="checkbox" id="tm-ok"> <span>J'ai lu et j'accepte les <a href="${LEGAL.terms}" target="_blank" rel="noopener">conditions d'utilisation</a>.</span></label>
+      <button type="button" class="btn main" id="tm-yes" style="width:100%;margin-top:14px" disabled>Continuer</button>
+      <button type="button" class="btn" id="tm-no" style="width:100%;margin-top:8px">Annuler</button></div>`, { close: false });
+    document.getElementById('modal').onclick = null;
+    const ok = $('#tm-ok', box), yes = $('#tm-yes', box);
+    ok.onchange = () => { yes.disabled = !ok.checked; };
+    yes.onclick = () => { settings.set('termsOk', TERMS_V); closeModal(); resolve(true); };
+    $('#tm-no', box).onclick = () => { closeModal(); resolve(false); };
+  });
+}
+
 // Adhésion : inscription, puis envoi des lieux cochés et de toutes les randos de l'historique.
 export async function joinCommunity() {
   if (!groupAddress()) { toast('La communauté n\'est pas reliée sur cette version.'); return false; }
   if (!settings.get('pseudo', '').trim()) { toast('Indique d\'abord ton prénom dans Réglages.'); return false; }
+  if (!(await ensureTerms())) { toast('Tu restes en solo pour l\'instant.'); if (!communityChoice()) settings.set('community', 'non'); return false; }
   if (await nameTaken(settings.get('pseudo', '')) && !(await askOtherName())) { toast('Tu restes en solo pour l\'instant.'); if (!communityChoice()) settings.set('community', 'non'); return false; }
   settings.set('community', 'oui');
   settings.set('joined', ''); settings.set('progressSent', '');
@@ -476,6 +497,12 @@ export async function pushCommunity(e, quiet) {
   const who = settings.get('pseudo', '').trim();
   if (!communityUrl()) return;
   if (!who) { toast('Indique ton prénom dans Réglages pour partager avec le groupe.', 4500); return; }
+  if (!(await ensureTerms())) {
+    const x = store.log.find((l) => l.id === e.id);
+    if (x) { x.shared = false; kv.set('log', store.log); }
+    if (quiet) throw new Error('conditions non acceptées');
+    return;
+  }
   try {
     await post({ action: 'add', owner: deviceKey(), entry: { id: e.id, who, date: e.date, placeName: e.placeName, lat: e.lat, lon: e.lon, title: e.title, km: e.km, up: e.up, minutes: e.minutes, level: e.level, rating: e.rating, note: e.note } });
     if (quiet) return;
@@ -645,6 +672,7 @@ function renderHistory() {
         else if (b.dataset.a === 'edit') openLogForm({ entry: e });
         else if (b.dataset.a === 'share') {
           if (!settings.get('pseudo', '').trim()) { toast('Indique ton prénom dans Réglages pour partager avec le groupe.', 4500); return; }
+          if (!(await ensureTerms())) return;
           e.shared = true; await kv.set('log', store.log); renderHistory(); toast('Partagée avec le groupe.');
           pushCommunity(e, true).catch((err) => {
             e.shared = false; kv.set('log', store.log);
@@ -681,12 +709,13 @@ async function renderCommunity(body) {
   }
   let members = (await kv.get('members')) || [];
   const me = await myPid();
-  const paint = (entries, stale) => {
+  const paint = (allEntries, stale) => {
     const solo = soloNow;
+    const entries = allEntries.filter((e) => !isHidden(e));
     const people = [...new Set(entries.map((e) => e.who).filter(Boolean))].sort();
     const names = [...new Set(members.map((m) => m.who).filter(Boolean))];
     const list = whoFilter ? entries.filter((e) => e.who === whoFilter) : entries;
-    const crew = members.filter((m) => m.who).sort((a, b) => (b.lieux || 0) - (a.lieux || 0) || a.who.localeCompare(b.who));
+    const crew = members.filter((m) => m.who && !isHidden(m)).sort((a, b) => (b.lieux || 0) - (a.lieux || 0) || a.who.localeCompare(b.who));
     const mineSet = myDoneSlugs();
     const crewHtml = crew.map((m) => {
       const g = gradeOf(m.lieux || 0), self = isSelf(m, me);
@@ -698,9 +727,10 @@ async function renderCommunity(body) {
       <div class="checks" style="margin-bottom:12px"><button type="button" class="chip${whoFilter ? '' : ' on'}" data-w="">Tout le monde</button>${people.map((w) => `<button type="button" class="chip${whoFilter === w ? ' on' : ''}" data-w="${esc(w)}">${esc(w)}</button>`).join('')}</div>
       ${list.map((e, i) => `<div class="card" data-i="${i}"><h3>${lvDot(e.level)}${esc(e.placeName)}</h3>
         <p class="meta"><span class="who">${esc(e.who || '?')}</span>${frDate(e.date)}${e.rating ? ', note ' + e.rating + '/5' : ''}</p>${numsLine(e)}${e.note ? `<p style="margin-top:6px;font-size:.92rem">${esc(e.note)}</p>` : ''}
-        ${e.lat != null ? '<div class="row"><button type="button" class="btn small" data-a="map">Voir sur la carte</button></div>' : ''}</div>`).join('') || '<div class="empty"><b>Rien de partagé pour l\'instant</b>La première rando partagée apparaîtra ici.</div>'}
+        <div class="row">${e.lat != null ? '<button type="button" class="btn small" data-a="map">Voir sur la carte</button>' : ''}${me && e.pid === me ? '' : '<button type="button" class="linkish report-btn" data-a="report">Signaler</button>'}</div></div>`).join('') || '<div class="empty"><b>Rien de partagé pour l\'instant</b>La première rando partagée apparaîtra ici.</div>'}
       ${solo ? `<p class="solo-count">+ ${solo} utilisateur${solo > 1 ? 's' : ''} ne souhaitant pas faire partie de la communauté</p>` : ''}`;
-    body.querySelectorAll('[data-w]').forEach((b) => { b.onclick = () => { whoFilter = b.dataset.w; paint(entries, stale); }; });
+    body.querySelectorAll('[data-w]').forEach((b) => { b.onclick = () => { whoFilter = b.dataset.w; paint(allEntries, stale); }; });
+    body.querySelectorAll('[data-a=report]').forEach((b) => { b.onclick = () => { const e = list[+b.closest('.card').dataset.i]; openReport({ entry: e, who: e.who, pid: e.pid }); }; });
     body.querySelectorAll('.mate').forEach((b) => { b.onclick = () => openProfile(crew.find((m) => (m.pid || '') === b.dataset.pid && m.who === b.dataset.who), entries, me); });
     body.querySelectorAll('[data-a=map]').forEach((b) => {
       b.onclick = () => { const e = list[+b.closest('.card').dataset.i]; goTab('carte'); openPlace({ id: 'g' + e.id, name: e.placeName, type: 'lieu', lat: e.lat, lon: e.lon, score: 0 }); };
@@ -714,6 +744,37 @@ async function renderCommunity(body) {
     if (cached) paint(cached.entries, 'Liste non actualisée, le groupe est injoignable (' + err.message + ').');
     else body.innerHTML = `<div class="empty"><b>Le groupe est injoignable</b>${esc(err.message)}. Vérifie le réseau et l'adresse du groupe dans Réglages.</div>`;
   }
+}
+
+// Membres masqués sur ce téléphone : leurs randos et leur profil n'apparaissent plus.
+const hiddenList = () => settings.get('hiddenMates', []);
+const isHidden = (x) => hiddenList().some((h) => (h.pid && x.pid ? h.pid === x.pid : h.who === x.who));
+function hideMate(m) {
+  const l = hiddenList().filter((h) => !(h.pid && m.pid ? h.pid === m.pid : h.who === m.who));
+  l.push({ pid: m.pid || '', who: m.who || '' });
+  settings.set('hiddenMates', l);
+}
+// Signalement d'un contenu ou d'un membre : il arrive à Dorian avec les messages, qui le traite et peut retirer le contenu.
+const REASONS = ['Contenu insultant ou choquant', 'Informations personnelles sur quelqu\'un', 'Contenu faux ou trompeur', 'Spam ou publicité', 'Autre raison'];
+function openReport(target) {
+  const box = openModal(`<div class="welcome report"><h2>Signaler ${target.entry ? 'cette rando' : 'ce membre'}</h2>
+    <p class="note">${esc(target.who || '?')}${target.entry ? ', ' + esc(target.entry.placeName || '') : ''}. Le signalement part à Dorian, qui le regarde et peut retirer le contenu ou le membre. ${esc(target.who || 'Ce membre')} ne sait pas qui l'a signalé.</p>
+    <div class="reasons">${REASONS.map((r, i) => `<label><input type="radio" name="rp" value="${i}"${i === 0 ? ' checked' : ''}> ${esc(r)}</label>`).join('')}</div>
+    <label class="field"><span>Précisions (facultatif)</span><textarea id="rp-txt" rows="3" maxlength="600"></textarea></label>
+    <label class="terms-ok"><input type="checkbox" id="rp-hide" checked> <span>Masquer aussi ce membre sur mon téléphone</span></label>
+    <button type="button" class="btn main" id="rp-send" style="width:100%;margin-top:12px">Envoyer le signalement</button>
+    <button type="button" class="btn" id="rp-cancel" style="width:100%;margin-top:8px">Annuler</button></div>`);
+  $('#rp-cancel', box).onclick = closeModal;
+  $('#rp-send', box).onclick = async () => {
+    const why = REASONS[+((box.querySelector('input[name=rp]:checked') || {}).value || 0)];
+    const e = target.entry;
+    const message = `SIGNALEMENT : ${why}. Membre « ${target.who || '?'} » (empreinte ${target.pid || '?'})${e ? `, rando ${e.id} (${e.placeName || ''}, ${e.date || ''})` : ''}. ${$('#rp-txt', box).value.trim()}`;
+    try {
+      await barButton($('#rp-send', box), () => post({ action: 'feedback', owner: deviceKey(), message: message.slice(0, 2000), who: settings.get('pseudo', ''), version: 'v' + VERSION, screen: 'signalement', device: navigator.userAgent.slice(0, 200) }), { done: 'Envoyé', fail: 'Pas envoyé' });
+      if ($('#rp-hide', box).checked) hideMate(target);
+      setTimeout(() => { closeModal(); toast('Merci. Dorian va regarder ce signalement.', 4000); if (tab === 'historique') render(); }, 700);
+    } catch (err) { toast('Signalement non envoyé (' + err.message + '). Tu peux aussi écrire à d@dlichtenauer.fr.', 6000); }
+  };
 }
 
 // C'est moi : même empreinte d'appareil, ou même prénom (les prénoms sont uniques dans la communauté).
@@ -756,9 +817,14 @@ function openProfile(m, entries, me) {
     <h3>Ses randos</h3>
     ${mine.map((e, i) => `<div class="pf-row" data-i="${i}"><b>${lvDot(e.level)}${esc(e.placeName)}</b><small>${frDate(e.date)}${e.km ? ', ' + String(Math.round(e.km * 10) / 10).replace('.', ',') + ' km' : ''}${e.rating ? ', ' + e.rating + '/5' : ''}</small>${e.note ? `<p>${esc(e.note)}</p>` : ''}${e.lat != null ? '<button type="button" class="btn small" data-a="map">Voir sur la carte</button>' : ''}</div>`).join('') || '<p class="meta">Aucune rando partagée pour l\'instant.</p>'}
     ${places.length ? `<h3>Ses lieux cochés</h3>${common.size ? `<p class="pf-legend"><span class="pf-pill common">✓ en vert</span> ${common.size} lieu${common.size > 1 ? 'x' : ''} que tu as fait${common.size > 1 ? 's' : ''} aussi</p>` : ''}${placesByGroup(places, common)}` : ''}
+    ${self ? '' : '<div class="row pf-mod"><button type="button" class="btn small" id="pf-report">Signaler</button><button type="button" class="btn small" id="pf-hide">Masquer ce membre</button></div>'}
     <button type="button" class="btn main pf-close" id="pf-close">Fermer</button></div>`);
   box.classList.add('tall');
   $('#pf-close', box).onclick = closeModal;
+  if (!self) {
+    $('#pf-report', box).onclick = () => { closeModal(); setTimeout(() => openReport({ who: m.who, pid: m.pid }), 250); };
+    $('#pf-hide', box).onclick = () => { hideMate(m); closeModal(); toast(`${m.who} est masqué sur ton téléphone. Tu peux le réafficher dans Réglages, Vie privée.`, 4500); if (tab === 'historique') render(); };
+  }
   box.querySelectorAll('[data-a=map]').forEach((b) => {
     b.onclick = () => { const e = mine[+b.closest('.pf-row').dataset.i]; closeModal(); goTab('carte'); openPlace({ id: 'g' + e.id, name: e.placeName, type: 'lieu', lat: e.lat, lon: e.lon, score: 0 }); };
   });
@@ -806,7 +872,8 @@ function renderSettings() {
     <div class="card"><h3>Vie privée</h3><p class="meta">Pas de compte, pas de publicité, pas de traceur. Tes randos, traces et réglages restent sur ce téléphone, sauf ce que tu partages avec la communauté.</p>
       <label class="switch" style="margin-top:6px"><span>Être compté parmi les utilisateurs (anonyme)</span><input type="checkbox" id="s-count"${settings.get('countOff', false) ? '' : ' checked'}><i class="sw" aria-hidden="true"></i></label>
       <p class="meta" style="margin-top:6px">Un identifiant tiré au hasard, sans lien avec toi, sert seulement à afficher combien de personnes utilisent l'appli. Décoche pour ne plus être compté.</p>
-      <p class="meta legal-links" style="margin-top:8px"><a href="${LEGAL.privacy}" target="_blank" rel="noopener">Confidentialité</a> · <a href="${LEGAL.terms}" target="_blank" rel="noopener">Conditions d'utilisation</a> · <a href="${LEGAL.mentions}" target="_blank" rel="noopener">Mentions légales</a></p></div>
+      ${hiddenList().length ? `<p class="meta" style="margin-top:8px">Membres masqués : ${hiddenList().map((h, i) => `<span class="hid-mate">${esc(h.who || '?')} <button type="button" class="linkish" data-unhide="${i}">réafficher</button></span>`).join(', ')}</p>` : ''}
+      <p class="meta legal-links" style="margin-top:8px"><a href="${LEGAL.privacy}" target="_blank" rel="noopener">Confidentialité</a> · <a href="${LEGAL.terms}" target="_blank" rel="noopener">Conditions d'utilisation</a> · <a href="${LEGAL.mentions}" target="_blank" rel="noopener">Mentions légales</a> · <a href="${LEGAL.deletion}" target="_blank" rel="noopener">Suppression des données</a></p></div>
     <div class="card"><h3>Supprimer mes données</h3><p class="meta">Efface tout ce que l'appli garde sur ce téléphone (historique, lieux cochés, traces, envies, réglages) et te retire de la communauté. L'appli repart de zéro, avec le tutoriel. C'est définitif : exporte une sauvegarde avant si tu veux les garder.</p>
       <div class="row"><button type="button" class="btn small danger warnfill" id="s-wipe">Supprimer mes données</button></div></div>
     <div class="card"><h3>Sources</h3><p class="meta">Lieux, sentiers, balisage et tracés : © contributeurs OpenStreetMap (ODbL). Altitudes : Copernicus DEM GLO-30 (© DLR, © Airbus, fourni par l'Union européenne et l'ESA). Occupation du sol : © ESA WorldCover 2021 (CC BY 4.0). Météo : Open-Meteo.com (CC BY 4.0). Fonds de carte : OpenTopoMap (CC BY-SA), OpenStreetMap, IGN, swisstopo. Photos : Wikimedia Commons et Wikipédia, auteur et licence sous chaque photo. Recherche de lieux : Photon (Komoot). Temps de route : OSRM (FOSSGIS). Les « Circuits balisés » sont des itinéraires officiels, tels qu'ils sont enregistrés dans OpenStreetMap. Les « Boucles » sont assemblées par l'appli sur de vrais sentiers cartographiés, en privilégiant les chemins balisés ou bien décrits ; un bout de sentier peu décrit apparaît en pointillés orange. Ni l'un ni l'autre ne remplace ton jugement sur le terrain.</p>
@@ -839,6 +906,7 @@ function renderSettings() {
   $('#s-url', p).onchange = (e) => { settings.set('communityUrl', e.target.value.trim()); register(); };
   $('#s-ign', p).onchange = (e) => { settings.set('ignScanKey', e.target.value.trim()); toast(e.target.value.trim() ? 'Clé enregistrée : le fond « IGN 1:25 000 » est disponible sur la carte.' : 'Clé retirée.'); };
   $('#s-direct', p).onchange = (e) => settings.set('directLinks', e.target.checked);
+  p.querySelectorAll('[data-unhide]').forEach((b) => { b.onclick = () => { const l = hiddenList(); l.splice(+b.dataset.unhide, 1); settings.set('hiddenMates', l); renderSettings(); }; });
   $('#s-count', p).onchange = (e) => { settings.set('countOff', !e.target.checked); toast(e.target.checked ? 'Tu es de nouveau compté, de façon anonyme.' : 'Tu n\'es plus compté. Ton identifiant anonyme s\'efface du compteur d\'ici six mois.', 4500); };
   $('#s-test', p).onclick = async () => {
     settings.set('communityUrl', $('#s-url', p).value.trim());

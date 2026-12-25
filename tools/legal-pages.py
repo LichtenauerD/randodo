@@ -1,7 +1,7 @@
 # Génère les trois pages légales de randodo.dlichtenauer.fr avec un en-tête et un pied communs.
 import pathlib
 OUT = pathlib.Path(__file__).resolve().parent.parent / 'site'
-DATE = '24 décembre 2026'
+DATE = '25 décembre 2026'
 NAV = [('/mentions-legales', 'Mentions légales'), ('/confidentialite', 'Confidentialité'), ('/conditions', "Conditions d'utilisation")]
 
 def page(slug, title, desc, body):
@@ -62,11 +62,17 @@ MENTIONS = '''
 </ul>
 <p>Les noms Komoot, AllTrails, Waymarked Trails, Organic Maps et les autres services cités appartiennent à leurs propriétaires. Randodo n'est affilié à aucun d'eux.</p>
 
+<h2>Logiciels libres</h2>
+<ul>
+<li>Leaflet 1.9.4, © 2010-2023 Volodymyr Agafonkin, © 2010-2011 CloudMade, licence BSD 2-Clause (<a href="/app/vendor/leaflet/LICENSE">texte de la licence</a>).</li>
+<li>Police Barlow Semi Condensed, © 2017 The Barlow Project Authors, licence SIL Open Font License 1.1 (<a href="/app/vendor/fonts/OFL.txt">texte de la licence</a>).</li>
+</ul>
+
 <h2>Liens vers d'autres sites</h2>
 <p>Randodo propose des liens vers des sites tiers (fiches de circuits, plateformes de randonnée, applications de navigation). L'éditeur ne contrôle pas ces sites et n'est pas responsable de leur contenu ni de leur traitement des données.</p>
 
 <h2>Signaler un contenu</h2>
-<p>Pour signaler un contenu que tu estimes illicite ou contraire aux <a href="/conditions">conditions d'utilisation</a>, notamment dans la communauté, écris à <a href="mailto:d@dlichtenauer.fr">d@dlichtenauer.fr</a> en indiquant où il se trouve (prénom de l'auteur, lieu, date de la rando), en quoi il pose problème, et ton nom avec un moyen de te répondre. Les contenus manifestement illicites sont retirés dès que l'éditeur en a connaissance.</p>
+<p>Dans l'appli, chaque rando partagée et chaque profil de la communauté a un bouton « Signaler ». Tu peux aussi signaler un contenu que tu estimes illicite ou contraire aux <a href="/conditions">conditions d'utilisation</a> en écrivant à <a href="mailto:d@dlichtenauer.fr">d@dlichtenauer.fr</a> en indiquant où il se trouve (prénom de l'auteur, lieu, date de la rando), en quoi il pose problème, et ton nom avec un moyen de te répondre. Les contenus manifestement illicites sont retirés dès que l'éditeur en a connaissance.</p>
 
 <h2>Données personnelles</h2>
 <p>Ce que Randodo fait de tes données, et comment exercer tes droits : voir la <a href="/confidentialite">politique de confidentialité</a>.</p>
@@ -83,7 +89,7 @@ PRIVACY = '''
 <h2>Ce qui reste sur ton téléphone</h2>
 <p>Ton prénom, ton historique, tes lieux cochés, tes envies, tes traces, tes réglages et les données gardées hors ligne sont enregistrés dans le stockage de l'appli sur ton téléphone (stockage local et base IndexedDB du navigateur). L'éditeur n'y a pas accès. Ce stockage sert au fonctionnement de l'appli, que tu as demandé en l'ouvrant : il ne demande pas de consentement (article 82 de la loi Informatique et Libertés). Randodo ne dépose aucun cookie.</p>
 <p>Ta position n'est lue que lorsque tu la demandes (« Ma position », guidage, point de départ de la recherche), avec l'autorisation de ton téléphone. Elle reste sur ton téléphone. Seule exception : si tu prends ta position comme point de départ de la recherche guidée, ce point, arrondi à une centaine de mètres, est envoyé au service de temps de route (voir plus bas).</p>
-<p>Tu peux tout exporter (Réglages, Sauvegarde, Exporter) et tout effacer (Réglages, Supprimer mes données). Désinstaller l'appli ou effacer les données du navigateur efface aussi tout.</p>
+<p>Tu peux tout exporter (Réglages, Sauvegarde, Exporter) et tout effacer (Réglages, Supprimer mes données). Désinstaller l'appli ou effacer les données du navigateur efface aussi tout. Les membres que tu masques dans la communauté sont notés sur ton téléphone seulement.</p>
 
 <h2>Ce qui quitte ton téléphone</h2>
 <div class="box proc" id="communaute">
@@ -93,6 +99,10 @@ PRIVACY = '''
 <div class="box proc">
 <h3><b>Messages</b> « Un souci, une idée ? »</h3>
 <dl><dt>Données</dt><dd>Ton message, ton prénom, la version de l'appli, le modèle de navigateur et de téléphone, la date.</dd><dt>Base légale</dt><dd>Intérêt légitime de l'éditeur : corriger l'appli et te répondre.</dd><dt>Destinataires</dt><dd>L'éditeur. Google, qui héberge la feuille.</dd><dt>Durée</dt><dd>Deux ans au plus après réception.</dd></dl>
+</div>
+<div class="box proc">
+<h3><b>Signalements</b>, seulement si tu en fais un</h3>
+<dl><dt>Données</dt><dd>Le motif choisi, tes précisions, le prénom et l'empreinte du membre signalé, la rando concernée, ton prénom, la version de l'appli, le modèle de navigateur, la date.</dd><dt>Base légale</dt><dd>Intérêt légitime de l'éditeur : retirer les contenus contraires aux conditions d'utilisation, et obligation de traiter les signalements.</dd><dt>Destinataires</dt><dd>L'éditeur. Google, qui héberge la feuille. Le membre signalé ne sait pas qui l'a signalé.</dd><dt>Durée</dt><dd>Deux ans au plus après réception.</dd></dl>
 </div>
 <div class="box proc">
 <h3><b>Code de transfert</b>, seulement si tu en crées un</h3>
@@ -127,7 +137,8 @@ PRIVACY = '''
 
 <h2>Tes droits</h2>
 <p>Tu peux demander l'accès à tes données, leur rectification, leur effacement, la limitation de leur traitement, leur portabilité, et t'opposer à leur traitement fondé sur l'intérêt légitime. Tu peux retirer ton consentement à tout moment, sans effet sur ce qui a été fait avant. La plupart de ces droits s'exercent directement dans l'appli : Exporter, Supprimer mes données, Quitter la communauté, Retirer une rando partagée, couper le compteur. Pour le reste, écris à <a href="mailto:d@dlichtenauer.fr">d@dlichtenauer.fr</a> : réponse sous un mois. Comme l'appli n'a pas de compte, indique ton prénom dans la communauté pour qu'on retrouve tes données.</p>
-<p>Si tu estimes que tes droits ne sont pas respectés, tu peux adresser une réclamation à la CNIL (<a href="https://www.cnil.fr/fr/plaintes" rel="noopener">cnil.fr/plaintes</a>).</p>
+<p>Pour faire effacer tes données de la communauté, même sans l'appli : voir <a href="/suppression-des-donnees">suppression des données</a>.</p>
+<p>Si tu estimes que tes droits ne sont pas respectés, tu peux adresser une réclamation à la CNIL (<a href="https://www.cnil.fr/fr/plaintes" rel="noopener">cnil.fr/plaintes</a>). Si tu vis en Suisse, la loi fédérale sur la protection des données s'applique aussi, et tu peux t'adresser au Préposé fédéral à la protection des données et à la transparence (PFPDT).</p>
 
 <h2>Mineurs</h2>
 <p>L'appli s'utilise sans rien partager, à tout âge. La communauté repose sur le consentement : avant 15 ans, il faut aussi l'accord d'un parent (article 45 de la loi Informatique et Libertés).</p>
@@ -163,9 +174,18 @@ TERMS = '''
 
 <h2>4. La communauté</h2>
 <p>La communauté réunit les utilisateurs de Randodo qui choisissent de la rejoindre. C'est facultatif : avant 15 ans, il faut l'accord d'un parent. Ce que tu y partages (prénom, randos, commentaires, lieux faits) est visible par les autres membres, et doit être considéré comme accessible à tout utilisateur de l'appli : ne partage rien de privé.</p>
-<p>Tu restes responsable de ce que tu publies. Tu t'engages à ne rien partager d'illicite, d'injurieux, de diffamatoire, de discriminatoire, de violent ou de trompeur, ni d'informations personnelles sur d'autres personnes sans leur accord, ni de contenus dont tu n'as pas les droits. Pour un commentaire, un prénom suffit : n'écris rien que tu ne dirais pas devant tout le groupe.</p>
+<p>Avant de rejoindre la communauté ou de partager une rando, l'appli te demande d'accepter ces conditions.</p>
+<p>Tu restes responsable de ce que tu publies. Sont interdits dans la communauté :</p>
+<ul>
+<li>les contenus illicites, injurieux, diffamatoires, haineux, discriminatoires, violents, menaçants ou harcelants ;</li>
+<li>tout contenu à caractère sexuel, et absolument tout contenu qui exploite ou met en danger des enfants : il est retiré et signalé aux autorités ;</li>
+<li>les informations personnelles sur d'autres personnes sans leur accord (nom complet, adresse, téléphone, photos) ;</li>
+<li>les contenus faux ou trompeurs, la publicité et le spam, l'usurpation de l'identité de quelqu'un ;</li>
+<li>les contenus dont tu n'as pas les droits.</li>
+</ul>
+<p>Pour un commentaire, un prénom suffit : n'écris rien que tu ne dirais pas devant tout le groupe.</p>
 <p>En partageant une rando, tu autorises son affichage dans la communauté, pour la durée de ton partage. Tu peux la retirer à tout moment depuis l'appli.</p>
-<p>L'éditeur peut retirer un contenu contraire à ces conditions, ou retirer l'accès d'un membre qui ne les respecte pas. Pour signaler un contenu : <a href="mailto:d@dlichtenauer.fr">d@dlichtenauer.fr</a>, en suivant les indications des <a href="/mentions-legales">mentions légales</a>.</p>
+<p>Chaque rando partagée et chaque profil a un bouton « Signaler », et tu peux masquer un membre pour ne plus voir ses contenus sur ton téléphone. Tu peux aussi écrire à <a href="mailto:d@dlichtenauer.fr">d@dlichtenauer.fr</a>. L'éditeur examine chaque signalement dans les meilleurs délais. Il peut retirer un contenu contraire à ces conditions, et retirer de la communauté un membre qui ne les respecte pas.</p>
 
 <h2>5. Bon usage</h2>
 <p>Tu t'engages à ne pas perturber le service ni les services extérieurs qu'il interroge (requêtes automatisées, téléchargement massif de données ou de fonds de carte, contournement des limites), et à ne pas collecter les informations de la communauté en dehors de l'appli.</p>
@@ -183,10 +203,29 @@ TERMS = '''
 <p>Ces conditions sont soumises au droit français. En cas de désaccord, écris d'abord à <a href="mailto:d@dlichtenauer.fr">d@dlichtenauer.fr</a> pour chercher une solution amiable. À défaut, le litige sera porté devant les tribunaux compétents selon les règles de droit commun.</p>
 '''
 
+DELETION = '''
+<p>Randodo n'a pas de compte : il n'y a ni mot de passe ni adresse e-mail à supprimer. Selon ce que tu as utilisé, voici comment tout effacer.</p>
+
+<h2>Dans l'appli</h2>
+<ul>
+<li><b>Quitter la communauté</b> (Réglages, Communauté) : ta fiche de membre (prénom, grade, lieux faits) et toutes les randos que tu as partagées sont effacées aussitôt de la feuille du groupe.</li>
+<li><b>Retirer une rando partagée</b> (Historique, Mes randos) : elle disparaît de la communauté.</li>
+<li><b>Supprimer mes données</b> (Réglages) : tu quittes la communauté, puis tout ce qui est gardé sur ton téléphone est effacé (historique, traces, envies, réglages).</li>
+<li><b>Couper le compteur anonyme</b> (Réglages, Vie privée) : ton identifiant tiré au hasard s'efface du compteur d'ici six mois.</li>
+</ul>
+
+<h2>Sans l'appli</h2>
+<p>Si tu n'as plus l'appli ou plus le téléphone, écris à <a href="mailto:d@dlichtenauer.fr?subject=Randodo%20%3A%20suppression%20de%20mes%20donn%C3%A9es">d@dlichtenauer.fr</a> avec l'objet « Randodo : suppression de mes données », en indiquant le prénom que tu utilisais dans la communauté. Ta fiche, tes randos partagées et tes messages sont effacés sous un mois, et tu reçois une confirmation.</p>
+
+<h2>Ce qui reste</h2>
+<p>Rien n'est gardé après la suppression, sauf ce que la loi impose. Les codes de transfert s'effacent d'eux-mêmes au bout de 72 heures. Les journaux techniques de l'hébergeur suivent sa propre politique. Le détail est dans la <a href="/confidentialite">politique de confidentialité</a>.</p>
+'''
+
 for slug, title, desc, body in [
     ('/mentions-legales', 'Mentions légales', "Éditeur, hébergeurs, propriété intellectuelle et crédits de Randodo.", MENTIONS),
     ('/confidentialite', 'Confidentialité', "Ce que Randodo fait de tes données : ce qui reste sur ton téléphone, ce qui en sort, et tes droits.", PRIVACY),
     ('/conditions', "Conditions d'utilisation", "Conditions d'utilisation de Randodo : le service, la sécurité en montagne, la communauté.", TERMS),
+    ('/suppression-des-donnees', 'Suppression des données', "Comment effacer tes données Randodo, dans l'appli ou sans l'appli.", DELETION),
 ]:
     (OUT / (slug.strip('/') + '.html')).write_text(page(slug, title, desc, body), encoding='utf-8')
 print('ok')

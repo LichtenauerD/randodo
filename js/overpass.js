@@ -96,7 +96,12 @@ out body qt;
   node["natural"="saddle"]["name"]${a};
   node["tourism"="information"]["information"="guidepost"]["name"]${a};
 );
-out center tags qt;`;
+out center tags qt;
+(
+  way["aerialway"~"^(cable_car|gondola|mixed_lift|chair_lift)$"]${a};
+  way["railway"="funicular"]${a};
+);
+out geom qt;`;
 }
 
 // Sentiers dans un cadre (carte de terrain hors ligne autour d'une trace importée).

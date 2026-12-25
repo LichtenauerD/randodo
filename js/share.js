@@ -8,7 +8,7 @@ import { walkerSvg } from './grades.js';
 // quel que soit l'écran d'où l'on partage.
 export const SITE_URL = 'https://randodo.dlichtenauer.fr/';
 export const APP_URL = SITE_URL + 'app/';
-export const LEGAL = { mentions: SITE_URL + 'mentions-legales', privacy: SITE_URL + 'confidentialite', terms: SITE_URL + 'conditions' };
+export const LEGAL = { mentions: SITE_URL + 'mentions-legales', privacy: SITE_URL + 'confidentialite', terms: SITE_URL + 'conditions', deletion: SITE_URL + 'suppression-des-donnees' };
 const local = () => /^https?:\/\/(127\.0\.0\.1|localhost)/.test(location.href);
 const base = () => (local() ? new URL('./', location.href).href : APP_URL);
 export const isStandalone = () => (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
