@@ -145,7 +145,7 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round
 .btn { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 8px 12px; border-radius: 12px; background: var(--papier); border: 1.5px solid var(--trait); font-weight: 600; font-size: 0.95rem; text-align: center; }
 .btn svg { width: 18px; height: 18px; flex: none; }
 .btn.main { background: var(--sapin); border-color: var(--sapin); color: #fff; }
-.btn.go { background: var(--trace); border-color: var(--trace); color: #fff; }
+.btn.go { background: #c7371f; border-color: #c7371f; color: #fff; }
 .btn.wide { grid-column: 1 / -1; }
 .btn.small { min-height: 38px; font-size: 0.88rem; }
 .btn:disabled { opacity: 0.5; }
@@ -606,6 +606,7 @@ ol.grades li span { display: flex; flex-direction: column; } ol.grades small { c
 #tour .tour-text { margin: 0; font-size: .95rem; line-height: 1.45; color: #23302a; }
 #tour .tour-foot { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
 #tour .tour-dots { flex: 1; font-size: .78rem; color: var(--gris); font-variant-numeric: tabular-nums; }
+#tour .tour-skip.choice { border: 1.5px solid var(--trait); background: var(--papier); color: var(--encre); text-decoration: none; min-height: 38px; padding: 0 12px; border-radius: 12px; font-weight: 600; }
 #tour .tour-skip { border: 0; background: none; padding: 8px 4px; color: var(--gris); font: inherit; font-size: .88rem; text-decoration: underline; text-underline-offset: 2px; }
 #tour .tour-next { min-width: 112px; }
 

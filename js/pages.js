@@ -18,7 +18,7 @@ import { holdToConfirm, barButton, slideSeg } from './motion.js';
 import { NEW_HOME, isOldHome, createTransferCode, useTransferCode } from './move.js';
 import { SITES } from './places.js';
 import { apiBase, hasProfile, communityChoice, deviceKey, nameTaken, joinCommunity, soloCommunity, startCommunity, dropProfileOf, shareOf, shareNow, unshare,
-  TAGS, photoPicker, applyPhotos, renderCordees, renderPublic, communityCardHtml, bindCommunityCard, renderModeration, cachedMe, renameOnServer, call, pushProgress } from './community.js';
+  TAGS, photoPicker, applyPhotos, shareDefault, renderCordees, renderPublic, communityCardHtml, bindCommunityCard, renderModeration, cachedMe, renameOnServer, call, pushProgress } from './community.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const page = () => document.getElementById('page');
@@ -205,7 +205,9 @@ export function openLogForm({ place, hike, walked, walkedMinutes, trace, onSaved
   const km = e.km ?? (walked && hike && walked > 300 ? walked / 1000 : hike ? hike.meters / 1000 : '');
   const up = e.up ?? (hike && hike.up != null ? hike.up : '');
   const prof = hasProfile();
-  const share0 = entry ? shareOf(e) : prof ? (publish ? 'public' : 'cordees') : 'prive';
+  // Rien n'est coché d'avance sans un choix de la personne : partage d'office si elle l'a choisi, avis public
+  // seulement depuis « Donner mon avis ».
+  const share0 = entry ? shareOf(e) : prof ? (publish ? 'public' : shareDefault() === true ? 'cordees' : 'prive') : 'prive';
   const tags = new Set(e.tags || []);
   let rating = e.rating || 0;
   const box = openModal(`<h2>${entry ? 'Modifier la rando' : 'Rando faite'}</h2>
@@ -416,8 +418,7 @@ export function askCommunity(after) {
     <p>Forme des cordées avec tes amis pour voir vos sorties et vos progrès, et publie des avis sur les lieux, avec l'état du sentier et des photos.</p>
     <p class="note">Rien n'est partagé sans que tu le choisisses, sortie par sortie. Ou alors, tu randonnes en solo : ni ton prénom ni tes sorties ne quittent ton téléphone. Tu pourras changer d'avis dans Réglages.</p>
     <p class="legal-line">Ouvert dès 15 ans, ou avant avec l'accord d'un parent. Détails : <a href="${LEGAL.privacy}#communaute" target="_blank" rel="noopener">confidentialité</a>.</p>
-    <button type="button" class="btn main" id="cm-yes" style="width:100%;margin-top:14px">Créer mon profil</button>
-    <button type="button" class="btn" id="cm-no" style="width:100%;margin-top:8px">Je reste en solo</button></div>`, { close: false });
+    <div class="cd-actions" style="margin-top:14px"><button type="button" class="btn" id="cm-yes">Créer mon profil</button><button type="button" class="btn" id="cm-no">Je reste en solo</button></div></div>`, { close: false });
   document.getElementById('modal').onclick = null;
   $('#cm-yes', box).onclick = async () => { closeModal(); await joinCommunity(); if (after) after(); };
   $('#cm-no', box).onclick = () => { closeModal(); soloCommunity(); pingUsage(true); if (after) after(); };

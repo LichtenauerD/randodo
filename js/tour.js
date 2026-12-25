@@ -131,7 +131,7 @@ const STEPS = [
     skipIf: () => !apiBase() || communityChoice() !== '',
     text: 'Créer ton profil communauté ? Tu formes des cordées avec tes amis pour voir vos sorties et vos progrès, et tu peux publier des avis sur les lieux. Rien n\'est partagé sans que tu le choisisses. Sinon, tu randonnes en solo : ni ton prénom ni tes sorties ne quittent ton téléphone. Ça se change dans Réglages.',
     dodo: 'Tout seul on va plus vite, à plusieurs on va plus loin. Et on partage le goûter.',
-    next: 'Je crée mon profil', skip: 'Je reste en solo',
+    next: 'Je crée mon profil', skip: 'Je reste en solo', choice: true,
     after: () => joinCommunity(),
     onSkip: () => { soloCommunity(); pingUsage(true); },
   },
@@ -216,6 +216,9 @@ async function show(i) {
   const skip = R.querySelector('.tour-skip');
   skip.textContent = st.skip || 'Passer la visite';
   skip.hidden = i === STEPS.length - 1;
+  // Un vrai choix (créer un profil ou rester en solo) : deux boutons de même poids, sans option mise en avant.
+  skip.classList.toggle('choice', !!st.choice);
+  R.querySelector('.tour-next').classList.toggle('main', !st.choice);
   const shown = STEPS.filter((s) => !s.center).length, pos = STEPS.slice(0, i + 1).filter((s) => !s.center).length;
   R.querySelector('.tour-dots').textContent = st.center ? '' : `${pos} / ${shown}`;
   const d = R.querySelector('.tour-dodo');

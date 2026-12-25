@@ -108,15 +108,16 @@ export function ensureTerms(force) {
   return new Promise((resolve) => {
     const box = openModal(`<div class="welcome"><h2>Avant de partager</h2>
       <p>Avec tes <b>cordées</b>, tes sorties, ton pseudo et tes lieux cochés ne sont vus que par leurs membres. Ce que tu <b>publies pour tout le monde</b> (avis, état du sentier, photos) est visible par tous, sous ton pseudo.</p>
-      <p class="note">Pas d'insulte, rien d'illégal, seulement tes propres photos, et personne de reconnaissable sans son accord. Un contenu signalé peut être retiré. Ouvert dès 15 ans, ou avant avec l'accord d'un parent.</p>
+      <p class="note">Pas d'insulte, rien d'illégal, seulement tes propres photos, et personne de reconnaissable sans son accord. Un contenu signalé peut être retiré.</p>
       <label class="terms-ok"><input type="checkbox" id="tm-ok"> <span>J'ai lu et j'accepte les <a href="${LEGAL.terms}" target="_blank" rel="noopener">conditions d'utilisation</a>.</span></label>
+      <label class="terms-ok"><input type="checkbox" id="tm-age"> <span>J'ai 15 ans ou plus, ou l'accord d'un parent.</span></label>
       <button type="button" class="btn main" id="tm-yes" style="width:100%;margin-top:14px" disabled>Continuer</button>
       <button type="button" class="btn" id="tm-no" style="width:100%;margin-top:8px">Annuler</button></div>`, { close: false });
     document.getElementById('modal').onclick = null;
     document.getElementById('modal').classList.add('over');
-    const ok = $('#tm-ok', box), yes = $('#tm-yes', box);
+    const ok = $('#tm-ok', box), age = $('#tm-age', box), yes = $('#tm-yes', box);
     const done = (v) => { document.getElementById('modal').classList.remove('over'); closeModal(); resolve(v); };
-    ok.onchange = () => { yes.disabled = !ok.checked; };
+    ok.onchange = age.onchange = () => { yes.disabled = !(ok.checked && age.checked); };
     yes.onclick = () => { settings.set('termsOk', TERMS_V); done(true); };
     $('#tm-no', box).onclick = () => done(false);
   });
@@ -501,6 +502,7 @@ function paintCordees(body, me, stale) {
   }
   let sel = settings.get('cordeeSel', '');
   if (!list.some((c) => c.id === sel)) sel = list[0].id;
+  offerPast();
   const c = list.find((x) => x.id === sel);
   const chief = c.members.find((m) => m.chef);
   const crew = c.members.filter((m) => !isHidden({ pid: m.id, who: m.who })).sort((a, b) => (b.lieux || 0) - (a.lieux || 0) || a.who.localeCompare(b.who));
@@ -559,9 +561,9 @@ async function afterCordee(body, r, msg) {
   if (r.id) settings.set('cordeeSel', r.id);
   ME = { ...ME, cordees: r.cordees }; await kv.set('cmMe', ME);
   closeModal();
-  toast(msg, 4000);
+  toast(msg, 2500);
   showCordees();
-  offerPast();
+  offerPast(2700);
 }
 function openCreate(body) {
   const box = openModal(`<h2>Créer une cordée</h2><p class="meta">Donne-lui un nom, puis invite tes amis avec le code ou le lien.</p>
@@ -619,25 +621,32 @@ function openManage(body, c) {
   }
   holdToConfirm($('#cm-leave', box), async () => { try { done(await call('POST', `/cordees/${c.id}/leave`), `Tu as quitté « ${c.name} ».`); } catch (e) { toast(e.message); } });
 }
-// Après la première cordée : proposer de partager aussi les sorties passées.
-function offerPast() {
-  if (settings.get('askedPast', false)) return;
+// Partage d'office avec les cordées : jamais coché d'avance, la personne le choisit elle-même
+// (une fois, à sa première cordée, puis dans Réglages). null = pas encore demandé.
+export const shareDefault = () => settings.get('shareDefault', null);
+let askedNow = false;
+function offerPast(delay = 900) {
+  if (shareDefault() !== null || askedNow) return;
+  askedNow = true;
   const past = store.log.filter((e) => shareOf(e) === 'prive');
-  settings.set('askedPast', true);
-  if (!past.length) return;
   setTimeout(() => {
-    const box = openModal(`<h2>Et tes sorties passées ?</h2><p class="meta">Tu as ${past.length} sortie${past.length > 1 ? 's' : ''} dans ton historique. Les partager avec tes cordées ? Rien ne devient public.</p>
-      <div class="foot"><button type="button" class="btn" id="op-no">Non merci</button><button type="button" class="btn main" id="op-yes">Partager</button></div>`);
-    $('#op-no', box).onclick = closeModal;
+    const box = openModal(`<h2>Tes sorties et tes cordées</h2><p class="meta">Quand tu notes une sortie, veux-tu qu'elle soit partagée d'office avec tes cordées ? Tu pourras toujours décocher, sortie par sortie, et changer d'avis dans Réglages. Rien ne devient public sans que tu le coches.</p>
+      ${past.length ? `<label class="terms-ok"><input type="checkbox" id="op-past"> <span>Partager aussi mes ${past.length} sortie${past.length > 1 ? 's' : ''} déjà notée${past.length > 1 ? 's' : ''}</span></label>` : ''}
+      <div class="cd-actions" style="margin-top:14px"><button type="button" class="btn" id="op-yes">Oui, d'office</button><button type="button" class="btn" id="op-no">Je choisirai à chaque fois</button></div>`, { close: false });
+    const past0 = $('#op-past', box);
+    $('#op-no', box).onclick = () => { settings.set('shareDefault', false); closeModal(); };
     $('#op-yes', box).onclick = async () => {
+      settings.set('shareDefault', true);
+      const withPast = past0 && past0.checked;
       closeModal();
+      if (!withPast) { toast('Tes prochaines sorties seront partagées avec tes cordées.'); return; }
       for (const e of past) { e.share = 'cordees'; e.shared = true; e.sent = false; }
       await saveLog();
       await flushSync();
       toast(`${past.length} sortie${past.length > 1 ? 's' : ''} partagée${past.length > 1 ? 's' : ''} avec tes cordées.`);
       bus.emit('community');
     };
-  }, 900);
+  }, delay);
 }
 
 // ---------- Profil d'un membre de cordée ----------
@@ -734,9 +743,11 @@ export function communityCardHtml() {
   return `<div class="card" id="cm-card"><h3>Communauté</h3><p class="meta">${on
     ? 'Tu as un profil communauté : tes cordées voient les sorties que tu partages avec elles, et tes avis publics sont visibles par tous. Si tu quittes la communauté, tout ce que tu as partagé est effacé du serveur, mais rien n\'est effacé sur ton téléphone.'
     : 'Tu randonnes en solo : ni ton prénom ni tes sorties ne quittent ton téléphone. Avec un profil, tu peux former des cordées avec tes amis et publier des avis.'}</p>
+    ${on ? `<label class="switch"><span>Partager d'office mes nouvelles sorties avec mes cordées</span><input type="checkbox" id="cm-default"${shareDefault() === true ? ' checked' : ''}><i class="sw" aria-hidden="true"></i></label>` : ''}
     <div class="row">${on ? '<button type="button" class="btn small" id="cm-export">Télécharger mes données en ligne</button><button type="button" class="btn small warnfill" id="cm-leave">Quitter la communauté</button>' : '<button type="button" class="btn small main" id="cm-join">Créer mon profil communauté</button>'}</div></div>`;
 }
 export function bindCommunityCard(p, rerender) {
+  if ($('#cm-default', p)) $('#cm-default', p).onchange = (e) => { settings.set('shareDefault', e.target.checked); toast(e.target.checked ? 'Tes nouvelles sorties seront partagées avec tes cordées.' : 'Tu choisiras à chaque sortie.'); };
   if ($('#cm-join', p)) $('#cm-join', p).onclick = async () => { if (await joinCommunity()) rerender(); };
   if ($('#cm-leave', p)) holdToConfirm($('#cm-leave', p), async () => { if (await leaveCommunity()) rerender(); }, { hint: 'Maintiens pour tout effacer du serveur' });
   if ($('#cm-export', p)) $('#cm-export', p).onclick = async () => {
