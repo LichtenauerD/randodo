@@ -20,7 +20,9 @@ export function wayExcluded(t, marked) {
   if (t.informal === 'yes' && !marked) return true;
   // Interdit aux piétons, ou fermé à tous sans autorisation piétonne explicite (« accès interdit, piétons autorisés » reste ouvert).
   const footOk = /^(yes|designated|permissive)$/.test(t.foot || '');
-  if (/^(no|private)$/.test(t.foot || '') || (/^(no|private)$/.test(t.access || '') && !footOk)) return true;
+  // Ouvert une partie de l'année (par exemple « yes @ (May-Nov) ») : gardé, la fiche signale la saison.
+  const seasonOk = /\byes\s*@/.test(t['foot:conditional'] || '') || /\byes\s*@/.test(t['access:conditional'] || '');
+  if ((/^(no|private)$/.test(t.foot || '') || (/^(no|private)$/.test(t.access || '') && !footOk)) && !seasonOk) return true;
   if (t.disused === 'yes' || t.abandoned === 'yes' || t['disused:highway'] || t['abandoned:highway']) return true;
   if (/^(demanding_alpine_hiking|difficult_alpine_hiking)$/.test(t.sac_scale || '')) return true;
   if (t.highway === 'via_ferrata' || t.via_ferrata_scale || t.climbing) return true;
@@ -312,19 +314,43 @@ export const LIFT_ART = { 'téléphérique': 'du téléphérique', 'télécabine
 function liftStarts(g, place) {
   const out = [];
   if (!place) return out;
+  // Une remontée est souvent découpée en plusieurs morceaux (ponts, tunnels) : on les raccorde bout à bout.
+  const segs = [];
   for (const el of g.extras) {
     const t = el.tags || {};
     const type = LIFT[t.aerialway] || (t.railway === 'funicular' ? 'funiculaire' : '');
     if (!type || !el.geometry || el.geometry.length < 2) continue;
     const a = el.geometry[0], b = el.geometry[el.geometry.length - 1];
     if (!a || !b) continue;
-    const da = dist([a.lat, a.lon], [place.lat, place.lon]), db = dist([b.lat, b.lon], [place.lat, place.lon]);
-    const [top, bottom] = da < db ? [a, b] : [b, a];
+    const closed = /^(private|no)$/.test(t.access || '') || t.passenger === 'no' || t.abandoned || t.disused || t['abandoned:railway'] || t['disused:railway'] || /^(industrial|military)$/.test(t.usage || '');
+    segs.push({ type, name: t.name || '', closed, a: [a.lat, a.lon], b: [b.lat, b.lon] });
+  }
+  const parent = segs.map((_, i) => i);
+  const find = (x) => { while (parent[x] !== x) x = parent[x] = parent[parent[x]]; return x; };
+  for (let i = 0; i < segs.length; i++) for (let j = i + 1; j < segs.length; j++) {
+    if (segs[i].type !== segs[j].type) continue;
+    const s = segs[i], u = segs[j];
+    if ([[s.a, u.a], [s.a, u.b], [s.b, u.a], [s.b, u.b]].some(([p, q]) => dist(p, q) < 15)) parent[find(i)] = find(j);
+  }
+  const groups = new Map();
+  segs.forEach((s, i) => { const k = find(i); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(s); });
+  for (const list of groups.values()) {
+    if (list.some((s) => s.closed)) continue;
+    // Les deux bouts de la ligne : les extrémités qui ne touchent aucun autre morceau.
+    const ends = [];
+    for (const s of list) for (const p of [s.a, s.b]) {
+      const touching = list.filter((o) => o !== s && (dist(p, o.a) < 15 || dist(p, o.b) < 15)).length;
+      if (!touching) ends.push(p);
+    }
+    if (ends.length !== 2) continue;
+    const [da, db] = ends.map((p) => dist(p, [place.lat, place.lon]));
+    const [top, bottom] = da < db ? ends : [ends[1], ends[0]];
     if (Math.abs(da - db) < 300 || Math.min(da, db) > 3000) continue;
-    const s = nearestVertex(g, top.lat, top.lon, 300, Math.min(200, Math.max(...g.compSize, 0)));
+    const s = nearestVertex(g, top[0], top[1], 300, Math.min(200, Math.max(...g.compSize, 0)));
     if (!s) continue;
-    out.push({ v: s.v, lat: top.lat, lon: top.lon, kind: 'remontee', name: 'l\'arrivée ' + LIFT_ART[type], rank: 2.5,
-      lift: { type, name: t.name || '', lat: +bottom.lat.toFixed(5), lon: +bottom.lon.toFixed(5) } });
+    const type = list[0].type, name = (list.find((x) => x.name) || {}).name || '';
+    out.push({ v: s.v, lat: top[0], lon: top[1], kind: 'remontee', name: 'l\'arrivée ' + LIFT_ART[type], rank: 2.5,
+      lift: { type, name, lat: +bottom[0].toFixed(5), lon: +bottom[1].toFixed(5) } });
   }
   return out;
 }

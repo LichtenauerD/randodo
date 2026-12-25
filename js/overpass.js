@@ -85,6 +85,8 @@ export function qGraph(lat, lon, radius) {
 (
   way["highway"~"^(path|footway|track|steps|bridleway|pedestrian|cycleway|living_street|residential|unclassified|service|tertiary|secondary|road)$"]["access"!~"^(private|no)$"]["foot"!~"^(private|no)$"]${a};
   way["highway"~"^(path|footway|track|steps|bridleway|pedestrian|cycleway|living_street|residential|unclassified|service|tertiary|secondary|road)$"]["foot"~"^(yes|designated|permissive)$"]${a};
+  way["highway"~"^(path|footway|track|steps|bridleway|pedestrian|cycleway|living_street|residential|unclassified|service|tertiary|secondary|road)$"]["foot:conditional"~"yes"]${a};
+  way["highway"~"^(path|footway|track|steps|bridleway|pedestrian|cycleway|living_street|residential|unclassified|service|tertiary|secondary|road)$"]["access:conditional"~"yes"]${a};
 )->.w;
 .w out geom qt;
 rel["route"~"^(hiking|foot)$"](bw.w);
