@@ -3,10 +3,12 @@
  * Accès limité à cette seule feuille : le script ne peut ni lire ni modifier tes autres fichiers.
  */
 /**
- * Randodo : carnet commun des randonnées du groupe.
- * À coller dans Extensions > Apps Script d'une feuille Google, puis à déployer en application web
- * (Exécuter en tant que : moi ; Accès : tout le monde). L'adresse obtenue, qui finit par /exec,
- * est « l'adresse du groupe » à saisir dans Randodo.
+ * Randodo : messages de retour (onglet Retours), compteur anonyme d'utilisateurs (onglet Utilisateurs)
+ * et idées de randos de la semaine (onglet Suggestions).
+ * Depuis la version 1.19, la communauté (profils, cordées, sorties partagées, avis) est sur le serveur
+ * Randodo (Cloudflare, données dans l'UE) : ce script ne reçoit plus ni ne renvoie de données de membres.
+ * À coller dans Extensions > Apps Script de la feuille, puis à déployer en application web
+ * (Exécuter en tant que : moi ; Accès : tout le monde).
  */
 const ONGLET = 'Randos';
 const COLONNES = ['id', 'who', 'date', 'placeName', 'lat', 'lon', 'title', 'km', 'up', 'minutes', 'level', 'rating', 'note', 'owner', 'savedAt'];
@@ -29,7 +31,7 @@ function feuille_() {
 function classeur_() { return SpreadsheetApp.getActiveSpreadsheet(); }
 
 // Durées de conservation annoncées dans la politique de confidentialité :
-// messages de retour gardés deux ans au plus, fiches de membres sans visite depuis deux ans supprimées.
+// messages de retour gardés deux ans au plus (les anciennes fiches de membres suivent la même règle).
 function purge_() {
   const c = classeur_(), limite = new Date(Date.now() - 730 * 864e5).toISOString();
   const r = c.getSheetByName('Retours');
@@ -141,22 +143,7 @@ function nombre_(v) {
 
 function doGet() {
   try {
-    const f = feuille_();
-    const lignes = f.getDataRange().getValues();
-    const fuseau = Session.getScriptTimeZone();
-    const entries = [];
-    for (let i = 1; i < lignes.length; i++) {
-      const e = {};
-      PUBLIQUES.forEach(function (c) {
-        let v = lignes[i][COLONNES.indexOf(c)];
-        if (v instanceof Date) v = Utilities.formatDate(v, fuseau, 'yyyy-MM-dd');
-        if (typeof v === 'string' && v.charAt(0) === "'") v = v.slice(1);
-        e[c] = v === '' ? null : v;
-      });
-      e.pid = pid_(String(lignes[i][COLONNES.indexOf('owner')]));
-      if (e.id) entries.push(e);
-    }
-    return reponse_({ ok: true, entries: entries, suggestions: suggestions_(classeur_()), members: membres_(classeur_()).liste, solo: soloCount_(classeur_()) });
+    return reponse_({ ok: true, entries: [], members: [], suggestions: suggestions_(classeur_()), solo: soloCount_(classeur_()) });
   } catch (err) {
     return reponse_({ ok: false, error: String(err) });
   }
@@ -187,6 +174,7 @@ function doPost(e) {
     }
     const owner = texte_(d.owner, 60);
     if (!owner) return reponse_({ ok: false, error: 'appareil non identifié' });
+    if (d.action !== 'feedback') return reponse_({ ok: false, error: 'La communauté a déménagé : mets Randodo à jour (ferme et rouvre l\'appli).' });
     if (d.action === 'progress') {
       // Progression d'un membre : grade, nombre de lieux faits, liste des lieux (identifiants courts).
       const m = membres_(classeur_());

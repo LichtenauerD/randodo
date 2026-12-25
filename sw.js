@@ -1,11 +1,11 @@
 // Mode hors ligne de Randodo. Le stockage de cache est commun à toutes les applis du même site GitHub Pages :
 // seuls les caches préfixés « randodo- » sont touchés.
 // L'appli elle-même est mise en cache, les tuiles déjà vues aussi (jamais téléchargées d'avance).
-const VERSION = 'randodo-1.18.0';
+const VERSION = 'randodo-1.19.0';
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css',
   'js/app.js', 'js/config.js', 'js/util.js', 'js/state.js', 'js/overpass.js', 'js/places.js', 'js/router.js',
-  'js/elev.js', 'js/gpx.js', 'js/hikes.js', 'js/map.js', 'js/sheet.js', 'js/guide.js', 'js/pages.js', 'js/home.js', 'js/weather.js', 'js/grades.js', 'js/objectifs.js', 'js/onboard.js', 'js/ideal.js', 'js/slope.js', 'js/share.js', 'js/tour.js', 'js/motion.js', 'js/move.js', 'data/sites.js', 'data/photos.js', 'data/popularity.js',
+  'js/elev.js', 'js/gpx.js', 'js/hikes.js', 'js/map.js', 'js/sheet.js', 'js/guide.js', 'js/pages.js', 'js/home.js', 'js/weather.js', 'js/grades.js', 'js/objectifs.js', 'js/onboard.js', 'js/ideal.js', 'js/slope.js', 'js/share.js', 'js/tour.js', 'js/motion.js', 'js/move.js', 'js/community.js', 'data/sites.js', 'data/photos.js', 'data/popularity.js',
   'vendor/leaflet/leaflet.js', 'vendor/leaflet/leaflet.css',
   'vendor/leaflet/images/marker-icon.png', 'vendor/leaflet/images/marker-icon-2x.png', 'vendor/leaflet/images/marker-shadow.png',
   'vendor/fonts/bsc-500.woff2', 'vendor/fonts/bsc-600.woff2', 'vendor/fonts/bsc-700.woff2',
@@ -40,10 +40,26 @@ async function cacheFirst(req, name, max) {
   return res;
 }
 
+// Photo d'un avis : gardée 24 heures au plus, puis redemandée ; une photo retirée est effacée du téléphone.
+async function communityPhoto(req) {
+  const c = await caches.open(PHOTOS);
+  const hit = await c.match(req);
+  if (hit && Date.now() - new Date(hit.headers.get('date') || 0).getTime() < 864e5) return hit;
+  try {
+    const res = await fetch(req);
+    if (res.ok) c.put(req, res.clone()).catch(() => {});
+    else if (res.status === 404) c.delete(req).catch(() => {});
+    return res;
+  } catch { return hit || new Response('', { status: 504 }); }
+}
+
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
+  // Communauté : jamais de cache pour l'API ; photos des avis gardées sur le téléphone une fois vues.
+  if (/^\/api\//.test(url.pathname)) return;
+  if (url.hostname === 'randodo.dlichtenauer.fr' && /^\/photo\//.test(url.pathname)) { e.respondWith(communityPhoto(req)); return; }
   if (url.origin === self.location.origin) {
     // L'appli : réseau d'abord pour recevoir les mises à jour, cache si le réseau manque.
     e.respondWith(fetch(req, { cache: 'no-cache' }).then((res) => {

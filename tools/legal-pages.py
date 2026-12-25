@@ -43,9 +43,9 @@ MENTIONS = '''
 
 <h2>Hébergement</h2>
 <div class="box"><address><b>Cloudflare, Inc.</b><br>101 Townsend Street, San Francisco, CA 94107, États-Unis<br>Téléphone : +1 650 319 8930<br><a href="https://www.cloudflare.com/" rel="noopener">cloudflare.com</a></address></div>
-<p>Cloudflare sert le site et l'application, et conserve les codes de transfert. Les fichiers du site sont publiés depuis GitHub Pages :</p>
+<p>Cloudflare sert le site et l'application, conserve les codes de transfert, et héberge les données de la communauté (profils, cordées, sorties partagées, avis et photos) dans des bases de données créées dans la juridiction Union européenne. Les fichiers du site sont publiés depuis GitHub Pages :</p>
 <div class="box"><address><b>GitHub, Inc.</b><br>88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis<br>Téléphone : +1 877 448 4820<br><a href="https://pages.github.com/" rel="noopener">pages.github.com</a></address></div>
-<p>Les informations de la communauté sont conservées dans une feuille Google Sheets :</p>
+<p>Les messages envoyés depuis l'appli et le compteur anonyme d'utilisateurs sont conservés dans une feuille Google Sheets :</p>
 <div class="box"><address><b>Google Ireland Limited</b><br>Gordon House, Barrow Street, Dublin 4, Irlande<br>Téléphone : +353 1 543 1000</address></div>
 <p>Le nom de domaine dlichtenauer.fr est enregistré auprès d'Infomaniak Network SA, Genève, Suisse.</p>
 
@@ -72,7 +72,7 @@ MENTIONS = '''
 <p>Randodo propose des liens vers des sites tiers (fiches de circuits, plateformes de randonnée, applications de navigation). L'éditeur ne contrôle pas ces sites et n'est pas responsable de leur contenu ni de leur traitement des données.</p>
 
 <h2>Signaler un contenu</h2>
-<p>Dans l'appli, chaque rando partagée et chaque profil de la communauté a un bouton « Signaler ». Tu peux aussi signaler un contenu que tu estimes illicite ou contraire aux <a href="/conditions">conditions d'utilisation</a> en écrivant à <a href="mailto:d@dlichtenauer.fr">d@dlichtenauer.fr</a> en indiquant où il se trouve (prénom de l'auteur, lieu, date de la rando), en quoi il pose problème, et ton nom avec un moyen de te répondre. Les contenus manifestement illicites sont retirés dès que l'éditeur en a connaissance.</p>
+<p>Dans l'appli, chaque sortie, avis, photo et profil de la communauté a un bouton « Signaler ». Sans l'appli, tu peux signaler un contenu que tu estimes illicite ou contraire aux <a href="/conditions">conditions d'utilisation</a> en écrivant à <a href="mailto:d@dlichtenauer.fr">d@dlichtenauer.fr</a>. Indique où il se trouve (pseudo de l'auteur, lieu, date de la sortie), en quoi il pose problème, ton nom et ton adresse e-mail (sauf pour un contenu pédopornographique, qui peut être signalé anonymement), et confirme que ton signalement est fait de bonne foi. Les contenus manifestement illicites sont retirés dès que l'éditeur en a connaissance. Le point de contact pour les autorités et pour les utilisateurs, au sens du règlement européen sur les services numériques, est cette même adresse, en français ou en anglais.</p>
 
 <h2>Données personnelles</h2>
 <p>Ce que Randodo fait de tes données, et comment exercer tes droits : voir la <a href="/confidentialite">politique de confidentialité</a>.</p>
@@ -80,7 +80,7 @@ MENTIONS = '''
 
 PRIVACY = '''
 <div class="box">
-<p><b>En bref.</b> Randodo n'a ni compte, ni publicité, ni traceur. Ce que tu fais dans l'appli reste sur ton téléphone. Quelque chose n'en sort que si tu le choisis : rejoindre la communauté, envoyer un message, créer un code de transfert. S'y ajoute un compteur anonyme, que tu peux couper. Pour afficher les cartes et la météo, ton téléphone interroge directement des services extérieurs, qui voient ton adresse IP et la zone demandée.</p>
+<p><b>En bref.</b> Randodo n'a ni compte à mot de passe, ni publicité, ni traceur. Ce que tu fais dans l'appli reste sur ton téléphone. Quelque chose n'en sort que si tu le choisis : créer un profil communauté, partager une sortie avec tes cordées, publier un avis, envoyer un message, créer un code de transfert. S'y ajoute un compteur anonyme, que tu peux couper. Les données de la communauté sont stockées dans l'Union européenne. Pour afficher les cartes et la météo, ton téléphone interroge directement des services extérieurs, qui voient ton adresse IP et la zone demandée.</p>
 </div>
 
 <h2>Responsable du traitement</h2>
@@ -89,28 +89,32 @@ PRIVACY = '''
 <h2>Ce qui reste sur ton téléphone</h2>
 <p>Ton prénom, ton historique, tes lieux cochés, tes envies, tes traces, tes réglages et les données gardées hors ligne sont enregistrés dans le stockage de l'appli sur ton téléphone (stockage local et base IndexedDB du navigateur). L'éditeur n'y a pas accès. Ce stockage sert au fonctionnement de l'appli, que tu as demandé en l'ouvrant : il ne demande pas de consentement (article 82 de la loi Informatique et Libertés). Randodo ne dépose aucun cookie.</p>
 <p>Ta position n'est lue que lorsque tu la demandes (« Ma position », guidage, point de départ de la recherche), avec l'autorisation de ton téléphone. Elle reste sur ton téléphone. Seule exception : si tu prends ta position comme point de départ de la recherche guidée, ce point, arrondi à une centaine de mètres, est envoyé au service de temps de route (voir plus bas).</p>
-<p>Tu peux tout exporter (Réglages, Sauvegarde, Exporter) et tout effacer (Réglages, Supprimer mes données). Désinstaller l'appli ou effacer les données du navigateur efface aussi tout. Les membres que tu masques dans la communauté sont notés sur ton téléphone seulement.</p>
+<p>Tu peux tout exporter (Réglages, Sauvegarde, Exporter) et tout effacer (Réglages, Supprimer mes données). Désinstaller l'appli ou effacer les données du navigateur efface ce qui est sur le téléphone, mais pas ce que tu as partagé en ligne : pour cela, quitte d'abord la communauté. Les membres que tu masques sont notés sur ton téléphone seulement. Le champ « Avec qui » d'une sortie n'est jamais envoyé.</p>
 
 <h2>Ce qui quitte ton téléphone</h2>
 <div class="box proc" id="communaute">
-<h3><b>Communauté</b>, seulement si tu la rejoins</h3>
-<dl><dt>Données</dt><dd>Prénom, identifiant tiré au hasard propre à ton téléphone (ni ton numéro, ni ton adresse), dates d'inscription et de dernière visite, grade, nombre et liste des lieux du catalogue que tu as faits, randos que tu choisis de partager (lieu, date, distance, dénivelé, durée, niveau, note, commentaire).</dd><dt>Base légale</dt><dd>Ton consentement, donné en rejoignant la communauté. Tu peux le retirer à tout moment en la quittant.</dd><dt>Destinataires</dt><dd>Les autres membres (prénom, date d'inscription, grade, lieux faits, randos partagées). L'éditeur. Google, qui héberge la feuille. L'adresse du groupe figurant dans l'appli, ces informations doivent être considérées comme accessibles à tout utilisateur de Randodo.</dd><dt>Durée</dt><dd>Jusqu'à ce que tu quittes la communauté : tes randos partagées et ta fiche de membre sont alors effacées aussitôt. Une fiche sans visite depuis deux ans est supprimée, avec les randos partagées depuis ce téléphone.</dd></dl>
+<h3><b>Profil communauté et cordées</b>, seulement si tu crées un profil</h3>
+<dl><dt>Données</dt><dd>Pseudo, identifiant public (une empreinte de la clé tirée au hasard par ton téléphone, qui ne permet pas d'agir à ta place ; la clé elle-même n'est jamais conservée), dates de création et de dernière visite, version des conditions acceptées, grade, nombre et liste des lieux du catalogue que tu as faits, cordées dont tu fais partie (nom, date d'arrivée, rôle de chef). Sorties que tu partages avec tes cordées : lieu et sa position, date, distance, dénivelé, durée, niveau, note, état du sentier, commentaire. Bravos que tu donnes.</dd><dt>Base légale</dt><dd>Ton consentement, donné en créant ton profil et en choisissant, sortie par sortie, ce que tu partages. Tu peux le retirer à tout moment en rendant une sortie privée ou en quittant la communauté.</dd><dt>Destinataires</dt><dd>Les membres de tes cordées, et eux seuls : ton pseudo, ton grade, tes lieux faits et les sorties que tu partages avec eux. L'éditeur, pour la modération. Cloudflare, qui héberge la base dans l'Union européenne.</dd><dt>Durée</dt><dd>Une sortie est effacée du serveur dès que tu la rends privée ou la supprimes. En quittant la communauté, ton profil, tes cordées, tes sorties, tes avis, tes photos et tes bravos sont effacés aussitôt. Un profil sans visite depuis deux ans est supprimé avec tout son contenu.</dd></dl>
+</div>
+<div class="box proc">
+<h3><b>Avis publics et photos</b>, seulement si tu coches « Publier pour tout le monde »</h3>
+<dl><dt>Données</dt><dd>La sortie publiée (comme ci-dessus), ton pseudo et ton grade, jusqu'à trois photos, et le nombre de bravos reçus. Les photos sont réduites et réenregistrées sur ton téléphone avant l'envoi : leurs métadonnées (position GPS, date, modèle d'appareil) sont retirées, et le serveur refuse toute photo qui en contiendrait encore.</dd><dt>Base légale</dt><dd>Ton consentement, sortie par sortie.</dd><dt>Destinataires</dt><dd>Tout le monde, y compris des personnes qui n'ont pas l'appli : un avis public est visible sur la fiche du lieu et dans l'onglet Communauté, et ses photos ont une adresse web. L'éditeur. Cloudflare, qui héberge les bases dans l'Union européenne.</dd><dt>Durée</dt><dd>Jusqu'à ce que tu retires l'avis (le rendre privé efface aussi ses photos), que tu le supprimes ou que tu quittes la communauté. Une copie peut rester jusqu'à 24 heures dans le cache des téléphones qui l'ont affichée.</dd></dl>
+</div>
+<div class="box proc">
+<h3><b>Signalements et modération</b></h3>
+<dl><dt>Données</dt><dd>Pour un signalement : le contenu ou le membre visé, le motif, tes précisions éventuelles, ton identifiant public et la date. Pour une décision : la décision prise, son motif et sa date. Un résumé du signalement (motif, contenu visé, pseudo de son auteur) est aussi envoyé à l'éditeur dans la feuille des messages, pour qu'il le voie vite.</dd><dt>Base légale</dt><dd>Obligations légales de l'hébergeur (loi pour la confiance dans l'économie numérique, règlement européen sur les services numériques) et intérêt légitime de l'éditeur : faire respecter les conditions d'utilisation.</dd><dt>Destinataires</dt><dd>L'éditeur. Le membre signalé ne sait pas qui l'a signalé ; il voit sur son contenu le motif d'un retrait. Les autorités, si la loi l'impose.</dd><dt>Durée</dt><dd>Un an au plus. Un contenu retiré reste visible de son seul auteur, avec le motif, jusqu'à ce qu'il le supprime.</dd></dl>
 </div>
 <div class="box proc">
 <h3><b>Messages</b> « Un souci, une idée ? »</h3>
 <dl><dt>Données</dt><dd>Ton message, ton prénom, la version de l'appli, le modèle de navigateur et de téléphone, la date.</dd><dt>Base légale</dt><dd>Intérêt légitime de l'éditeur : corriger l'appli et te répondre.</dd><dt>Destinataires</dt><dd>L'éditeur. Google, qui héberge la feuille.</dd><dt>Durée</dt><dd>Deux ans au plus après réception.</dd></dl>
 </div>
 <div class="box proc">
-<h3><b>Signalements</b>, seulement si tu en fais un</h3>
-<dl><dt>Données</dt><dd>Le motif choisi, tes précisions, le prénom et l'empreinte du membre signalé, la rando concernée, ton prénom, la version de l'appli, le modèle de navigateur, la date.</dd><dt>Base légale</dt><dd>Intérêt légitime de l'éditeur : retirer les contenus contraires aux conditions d'utilisation, et obligation de traiter les signalements.</dd><dt>Destinataires</dt><dd>L'éditeur. Google, qui héberge la feuille. Le membre signalé ne sait pas qui l'a signalé.</dd><dt>Durée</dt><dd>Deux ans au plus après réception.</dd></dl>
-</div>
-<div class="box proc">
 <h3><b>Code de transfert</b>, seulement si tu en crées un</h3>
-<dl><dt>Données</dt><dd>Une copie de tes données de l'appli (historique, traces, lieux, envies, prénom, identifiant du groupe), liée au code.</dd><dt>Base légale</dt><dd>Ta demande : passer tes données d'une adresse ou d'un téléphone à l'autre.</dd><dt>Destinataires</dt><dd>Cloudflare, qui stocke la copie. Personne d'autre que qui connaît le code ne peut la lire.</dd><dt>Durée</dt><dd>Effacée dès que la nouvelle appli l'a récupérée, et sinon automatiquement au bout de 72 heures.</dd></dl>
+<dl><dt>Données</dt><dd>Une copie de tes données de l'appli (historique, traces, lieux, envies, prénom, clé de ton profil communauté), liée au code.</dd><dt>Base légale</dt><dd>Ta demande : passer tes données d'une adresse ou d'un téléphone à l'autre.</dd><dt>Destinataires</dt><dd>Cloudflare, qui stocke la copie. Personne d'autre que qui connaît le code ne peut la lire.</dd><dt>Durée</dt><dd>Effacée dès que la nouvelle appli l'a récupérée, et sinon automatiquement au bout de 72 heures.</dd></dl>
 </div>
 <div class="box proc">
 <h3><b>Compteur anonyme</b></h3>
-<dl><dt>Données</dt><dd>Un identifiant tiré au hasard, sans lien avec ton prénom, ton téléphone ni l'identifiant du groupe, l'indication « dans la communauté » ou « en solo », et la date. Une fois par semaine au plus.</dd><dt>Base légale</dt><dd>Intérêt légitime de l'éditeur : savoir combien de personnes utilisent l'appli. Cette mesure strictement anonyme, faite pour le seul compte de l'éditeur, est dispensée de consentement (article 82 de la loi Informatique et Libertés). Tu peux t'y opposer : Réglages, Vie privée.</dd><dt>Destinataires</dt><dd>L'éditeur. Google, qui héberge la feuille. Seul le total s'affiche dans l'appli.</dd><dt>Durée</dt><dd>L'identifiant est renouvelé chaque année. Une ligne sans signal depuis six mois est effacée.</dd></dl>
+<dl><dt>Données</dt><dd>Un identifiant tiré au hasard, sans lien avec ton prénom, ton téléphone ni ton profil communauté, l'indication « avec un profil » ou « en solo », et la date. Une fois par semaine au plus.</dd><dt>Base légale</dt><dd>Intérêt légitime de l'éditeur : savoir combien de personnes utilisent l'appli. Cette mesure strictement anonyme, faite pour le seul compte de l'éditeur, est dispensée de consentement (article 82 de la loi Informatique et Libertés). Tu peux t'y opposer : Réglages, Vie privée.</dd><dt>Destinataires</dt><dd>L'éditeur. Google, qui héberge la feuille.</dd><dt>Durée</dt><dd>L'identifiant est renouvelé chaque année. Une ligne sans signal depuis six mois est effacée.</dd></dl>
 </div>
 <div class="box proc">
 <h3><b>Journaux techniques</b></h3>
@@ -128,23 +132,25 @@ PRIVACY = '''
 <tr><td>OSRM, serveur public de la FOSSGIS</td><td>Temps de route depuis le point de départ que tu as choisi, arrondi à une centaine de mètres</td></tr>
 <tr><td>Photon (Komoot)</td><td>Recherche de communes et de lieux : reçoit le texte que tu tapes</td></tr>
 <tr><td>Wikimedia (Wikipédia, Wikidata, Commons)</td><td>Photos des lieux, avec leur auteur et leur licence</td></tr>
-<tr><td>Google (Apps Script)</td><td>Communauté, messages, compteur, et vérification qu'un prénom n'est pas déjà pris</td></tr>
+<tr><td>Serveur de la communauté Randodo (Cloudflare, bases dans l'Union européenne)</td><td>Profil, cordées, sorties partagées, avis, photos, bravos, signalements, et vérification qu'un pseudo n'est pas déjà pris</td></tr>
+<tr><td>Google (Apps Script)</td><td>Messages, compteur anonyme, idées de randos de la semaine</td></tr>
 </table></div>
 <p>Les liens vers d'autres sites (Komoot, AllTrails, Waymarked Trails, Organic Maps, moteur de recherche) ne s'ouvrent que si tu les touches.</p>
 
 <h2>Transferts hors de l'Union européenne</h2>
-<p>Cloudflare, GitHub et certains de leurs centres de données sont situés aux États-Unis. Cloudflare indique s'appuyer sur sa certification au Data Privacy Framework UE–États-Unis et sur les clauses contractuelles types de la Commission européenne. Google héberge la feuille de la communauté depuis Google Ireland Limited et s'appuie sur les mêmes mécanismes pour ses transferts.</p>
+<p>Les bases de la communauté sont créées dans la juridiction Union européenne de Cloudflare : les données y sont stockées et traitées dans l'UE. Cloudflare, Inc. et GitHub, Inc. sont des sociétés américaines, et certains de leurs centres de données (pour le site, l'appli et les codes de transfert) sont situés hors de l'UE. Cloudflare indique s'appuyer sur sa certification au Data Privacy Framework UE–États-Unis et sur les clauses contractuelles types de la Commission européenne. Google héberge la feuille des messages depuis Google Ireland Limited et s'appuie sur les mêmes mécanismes pour ses transferts.</p>
 
 <h2>Tes droits</h2>
-<p>Tu peux demander l'accès à tes données, leur rectification, leur effacement, la limitation de leur traitement, leur portabilité, et t'opposer à leur traitement fondé sur l'intérêt légitime. Tu peux retirer ton consentement à tout moment, sans effet sur ce qui a été fait avant. La plupart de ces droits s'exercent directement dans l'appli : Exporter, Supprimer mes données, Quitter la communauté, Retirer une rando partagée, couper le compteur. Pour le reste, écris à <a href="mailto:d@dlichtenauer.fr">d@dlichtenauer.fr</a> : réponse sous un mois. Comme l'appli n'a pas de compte, indique ton prénom dans la communauté pour qu'on retrouve tes données.</p>
+<p>Tu peux demander l'accès à tes données, leur rectification, leur effacement, la limitation de leur traitement, leur portabilité, et t'opposer à leur traitement fondé sur l'intérêt légitime. Tu peux retirer ton consentement à tout moment, sans effet sur ce qui a été fait avant. La plupart de ces droits s'exercent directement dans l'appli : Exporter, Télécharger mes données en ligne, Supprimer mes données, Quitter la communauté, rendre une sortie privée, changer de pseudo, couper le compteur. Pour le reste, écris à <a href="mailto:d@dlichtenauer.fr">d@dlichtenauer.fr</a> : réponse sous un mois. Indique ton pseudo pour qu'on retrouve tes données.</p>
 <p>Pour faire effacer tes données de la communauté, même sans l'appli : voir <a href="/suppression-des-donnees">suppression des données</a>.</p>
+<p>Si une photo publiée te montre sans ton accord, signale-la avec le motif « Personne reconnaissable » : elle est masquée aussitôt, puis examinée. Sans l'appli, écris à l'adresse ci-dessus.</p>
 <p>Si tu estimes que tes droits ne sont pas respectés, tu peux adresser une réclamation à la CNIL (<a href="https://www.cnil.fr/fr/plaintes" rel="noopener">cnil.fr/plaintes</a>). Si tu vis en Suisse, la loi fédérale sur la protection des données s'applique aussi, et tu peux t'adresser au Préposé fédéral à la protection des données et à la transparence (PFPDT).</p>
 
 <h2>Mineurs</h2>
-<p>L'appli s'utilise sans rien partager, à tout âge. La communauté repose sur le consentement : avant 15 ans, il faut aussi l'accord d'un parent (article 45 de la loi Informatique et Libertés).</p>
+<p>L'appli s'utilise sans rien partager, à tout âge. La communauté repose sur le consentement : avant 15 ans, il faut aussi l'accord d'un parent (article 45 de la loi Informatique et Libertés). Les photos d'enfants reconnaissables sont interdites dans les avis publics.</p>
 
 <h2>Sécurité</h2>
-<p>Les échanges passent par des connexions chiffrées (HTTPS). Seul l'éditeur ouvre la feuille de la communauté. Le script qui la relie à l'appli n'a accès qu'à cette feuille, ne renvoie aux autres membres que les informations listées plus haut, et n'accepte qu'une rando partagée soit modifiée ou retirée que depuis le téléphone qui l'a partagée. Les messages et le compteur ne sont jamais renvoyés aux utilisateurs.</p>
+<p>Les échanges passent par des connexions chiffrées (HTTPS). Le serveur de la communauté ne garde que des empreintes des clés des téléphones, vérifie à chaque demande qui la fait, ne montre une sortie de cordée qu'aux membres d'une cordée commune, et n'accepte qu'une sortie ou une photo soit modifiée ou retirée que par son auteur. Des limites par jour freinent les abus. Seul l'éditeur accède aux bases et à la feuille des messages, et aux outils de modération. Les messages et le compteur ne sont jamais renvoyés aux utilisateurs.</p>
 
 <h2>Modifications</h2>
 <p>Cette politique peut évoluer avec l'appli. La date de mise à jour figure en haut de la page. Un changement important est signalé dans l'appli.</p>
@@ -154,7 +160,7 @@ TERMS = '''
 <p>Ces conditions encadrent l'utilisation du site randodo.dlichtenauer.fr et de l'application Randodo, éditée par Dorian Lichtenauer (voir les <a href="/mentions-legales">mentions légales</a>). En utilisant Randodo, tu les acceptes.</p>
 
 <h2>1. Le service</h2>
-<p>Randodo aide à choisir une randonnée, à la préparer et à la suivre, y compris sans réseau. Il est gratuit, sans compte et sans publicité. Il est fourni tel quel, par un particulier, sur son temps libre : il peut évoluer, être interrompu ou s'arrêter à tout moment, sans préavis ni indemnité. Certaines fonctions dépendent de services extérieurs gratuits (cartes, sentiers, météo, temps de route) qui peuvent être lents ou indisponibles.</p>
+<p>Randodo aide à choisir une randonnée, à la préparer et à la suivre, y compris sans réseau. Il est gratuit, sans compte à mot de passe et sans publicité. Il est fourni tel quel, par un particulier, sur son temps libre : il peut évoluer, être interrompu ou s'arrêter à tout moment, sans préavis ni indemnité. Certaines fonctions dépendent de services extérieurs gratuits (cartes, sentiers, météo, temps de route) qui peuvent être lents ou indisponibles.</p>
 
 <h2>2. Sécurité en montagne</h2>
 <div class="box warn">
@@ -173,58 +179,65 @@ TERMS = '''
 <p>Dans la mesure permise par la loi, l'éditeur ne peut être tenu responsable des dommages liés à l'utilisation de Randodo, à une erreur ou une absence d'information, à l'indisponibilité du service, ni au contenu des services et des sites tiers. Ces limites ne s'appliquent pas en cas de faute lourde ou intentionnelle de l'éditeur, ni lorsqu'elles sont interdites par la loi.</p>
 
 <h2>4. La communauté</h2>
-<p>La communauté réunit les utilisateurs de Randodo qui choisissent de la rejoindre. C'est facultatif : avant 15 ans, il faut l'accord d'un parent. Ce que tu y partages (prénom, randos, commentaires, lieux faits) est visible par les autres membres, et doit être considéré comme accessible à tout utilisateur de l'appli : ne partage rien de privé.</p>
-<p>Avant de rejoindre la communauté ou de partager une rando, l'appli te demande d'accepter ces conditions.</p>
-<p>Tu restes responsable de ce que tu publies. Sont interdits dans la communauté :</p>
+<p>La communauté est facultative. Elle demande un profil (un pseudo unique) et l'acceptation de ces conditions. Avant 15 ans, il faut l'accord d'un parent.</p>
+<p><b>Cordées.</b> Une cordée est un groupe privé. Ses membres voient les sorties que chacun partage avec ses cordées, son grade et ses lieux faits ; personne d'autre ne les voit. On la rejoint avec un code d'invitation : toute personne qui a le code peut entrer, alors ne le donne qu'aux personnes voulues. Le chef de cordée peut la renommer, créer un nouveau code et retirer un membre. Chacun peut la quitter à tout moment ; si le chef part, le membre le plus ancien le remplace.</p>
+<p><b>Avis publics.</b> En cochant « Publier pour tout le monde », ta sortie devient un avis visible par tous, y compris par des personnes qui n'ont pas l'appli, sous ton pseudo : lieu, date, note, état du sentier, commentaire et photos. Un avis sert à informer les autres randonneurs : décris honnêtement ce que tu as vu, à la date de ta sortie.</p>
+<p><b>Photos.</b> Tu ne publies que des photos que tu as prises toi-même, ou dont tu as les droits. Pas de personne reconnaissable sans son accord, pas d'enfant reconnaissable, pas de plaque d'immatriculation lisible ni d'information personnelle. Tu gardes tes droits sur tes photos et tes textes : tu autorises seulement l'éditeur, gratuitement et pour la durée de leur publication, à les conserver, les réduire et les afficher dans Randodo et sur son site, et à les examiner en cas de signalement. Aucun autre usage n'en est fait.</p>
+<p>Tu restes responsable de ce que tu publies. Sont interdits :</p>
 <ul>
 <li>les contenus illicites, injurieux, diffamatoires, haineux, discriminatoires, violents, menaçants ou harcelants ;</li>
 <li>tout contenu à caractère sexuel, et absolument tout contenu qui exploite ou met en danger des enfants : il est retiré et signalé aux autorités ;</li>
-<li>les informations personnelles sur d'autres personnes sans leur accord (nom complet, adresse, téléphone, photos) ;</li>
-<li>les contenus faux ou trompeurs, la publicité et le spam, l'usurpation de l'identité de quelqu'un ;</li>
+<li>les informations personnelles sur d'autres personnes sans leur accord (nom complet, adresse, téléphone, photos où l'on reconnaît quelqu'un) ;</li>
+<li>les informations fausses ou dangereuses, la publicité et le spam, l'usurpation de l'identité de quelqu'un, un pseudo trompeur ou injurieux ;</li>
 <li>les contenus dont tu n'as pas les droits.</li>
 </ul>
-<p>Pour un commentaire, un prénom suffit : n'écris rien que tu ne dirais pas devant tout le groupe.</p>
-<p>En partageant une rando, tu autorises son affichage dans la communauté, pour la durée de ton partage. Tu peux la retirer à tout moment depuis l'appli.</p>
-<p>Chaque rando partagée et chaque profil a un bouton « Signaler », et tu peux masquer un membre pour ne plus voir ses contenus sur ton téléphone. Tu peux aussi écrire à <a href="mailto:d@dlichtenauer.fr">d@dlichtenauer.fr</a>. L'éditeur examine chaque signalement dans les meilleurs délais. Il peut retirer un contenu contraire à ces conditions, et retirer de la communauté un membre qui ne les respecte pas.</p>
+<p>Tu peux rendre privée ou supprimer à tout moment une sortie partagée ou un avis, et quitter la communauté : ce que tu as partagé est alors effacé du serveur.</p>
 
-<h2>5. Bon usage</h2>
-<p>Tu t'engages à ne pas perturber le service ni les services extérieurs qu'il interroge (requêtes automatisées, téléchargement massif de données ou de fonds de carte, contournement des limites), et à ne pas collecter les informations de la communauté en dehors de l'appli.</p>
+<h2>5. Signalements et modération</h2>
+<p>Randodo ne surveille pas de façon générale ce qui est publié. Chaque sortie, avis, photo et profil a un bouton « Signaler », et tu peux masquer un membre pour ne plus voir ses contenus sur ton téléphone. Sans l'appli, écris à <a href="mailto:d@dlichtenauer.fr">d@dlichtenauer.fr</a> en suivant les indications des <a href="/mentions-legales">mentions légales</a>.</p>
+<p>Pour protéger les personnes en attendant l'examen, certains contenus sont masqués automatiquement : une photo signalée pour une personne reconnaissable ou un contenu sexuel ou choquant dès le premier signalement, et tout contenu signalé par trois membres différents. L'éditeur examine ensuite chaque signalement dans les meilleurs délais. Il peut laisser le contenu en ligne, le retirer, ou exclure le membre qui ne respecte pas ces conditions ; un membre exclu ne peut plus publier, et ses contenus ne sont plus visibles.</p>
+<p>L'auteur d'un contenu retiré voit le motif sur ce contenu. S'il estime que c'est une erreur, il peut contester en écrivant à <a href="mailto:d@dlichtenauer.fr">d@dlichtenauer.fr</a> : sa demande est réexaminée. Les abus du bouton « Signaler » peuvent eux aussi conduire à une exclusion.</p>
+<p>Pour éviter les abus, le nombre de sorties, de photos, de signalements et de bravos par jour est limité, et l'espace de stockage des photos aussi : s'il est plein, un avis est publié sans photo.</p>
 
-<h2>6. Propriété intellectuelle</h2>
+<h2>6. Bon usage</h2>
+<p>Tu t'engages à ne pas perturber le service ni les services extérieurs qu'il interroge (requêtes automatisées, téléchargement massif de données ou de fonds de carte, contournement des limites), et à ne pas collecter les avis, photos ou profils de la communauté en dehors de l'appli, par exemple de façon automatisée.</p>
+
+<h2>7. Propriété intellectuelle</h2>
 <p>Randodo (code, textes, sélection des lieux, Didou le dodo, visuels) appartient à son éditeur : tu peux l'utiliser pour ton usage personnel, sans le copier ni le rediffuser. Les données de tiers restent soumises à leurs licences, détaillées dans les <a href="/mentions-legales">mentions légales</a>. Les fichiers GPX que tu exportes sont tirés d'OpenStreetMap et restent sous licence ODbL : si tu les rediffuses, mentionne « © contributeurs OpenStreetMap ».</p>
 
-<h2>7. Données personnelles</h2>
+<h2>8. Données personnelles</h2>
 <p>Voir la <a href="/confidentialite">politique de confidentialité</a>.</p>
 
-<h2>8. Modifications</h2>
-<p>Ces conditions peuvent évoluer. La version en vigueur est celle publiée sur cette page, avec sa date de mise à jour. Un changement important est signalé dans l'appli.</p>
+<h2>9. Modifications</h2>
+<p>Ces conditions peuvent évoluer. La version en vigueur est celle publiée sur cette page, avec sa date de mise à jour. Un changement important est signalé dans l'appli, qui demande de les accepter à nouveau avant le prochain partage.</p>
 
-<h2>9. Droit applicable et litiges</h2>
+<h2>10. Droit applicable et litiges</h2>
 <p>Ces conditions sont soumises au droit français. En cas de désaccord, écris d'abord à <a href="mailto:d@dlichtenauer.fr">d@dlichtenauer.fr</a> pour chercher une solution amiable. À défaut, le litige sera porté devant les tribunaux compétents selon les règles de droit commun.</p>
 '''
 
 DELETION = '''
-<p>Randodo n'a pas de compte : il n'y a ni mot de passe ni adresse e-mail à supprimer. Selon ce que tu as utilisé, voici comment tout effacer.</p>
+<p>Randodo n'a pas de compte à mot de passe : il n'y a ni mot de passe ni adresse e-mail à supprimer. Selon ce que tu as utilisé, voici comment tout effacer.</p>
 
 <h2>Dans l'appli</h2>
 <ul>
-<li><b>Quitter la communauté</b> (Réglages, Communauté) : ta fiche de membre (prénom, grade, lieux faits) et toutes les randos que tu as partagées sont effacées aussitôt de la feuille du groupe.</li>
-<li><b>Retirer une rando partagée</b> (Historique, Mes randos) : elle disparaît de la communauté.</li>
+<li><b>Quitter la communauté</b> (Réglages, Communauté) : ton profil, ta place dans tes cordées, tes sorties partagées, tes avis, tes photos et tes bravos sont effacés aussitôt du serveur.</li>
+<li><b>Rendre une sortie privée ou la supprimer</b> (Historique, Mes randos, Modifier) : elle disparaît de tes cordées et des avis publics, avec ses photos.</li>
+<li><b>Télécharger mes données en ligne</b> (Réglages, Communauté) : une copie de tout ce que le serveur garde sur toi.</li>
 <li><b>Supprimer mes données</b> (Réglages) : tu quittes la communauté, puis tout ce qui est gardé sur ton téléphone est effacé (historique, traces, envies, réglages).</li>
 <li><b>Couper le compteur anonyme</b> (Réglages, Vie privée) : ton identifiant tiré au hasard s'efface du compteur d'ici six mois.</li>
 </ul>
 
 <h2>Sans l'appli</h2>
-<p>Si tu n'as plus l'appli ou plus le téléphone, écris à <a href="mailto:d@dlichtenauer.fr?subject=Randodo%20%3A%20suppression%20de%20mes%20donn%C3%A9es">d@dlichtenauer.fr</a> avec l'objet « Randodo : suppression de mes données », en indiquant le prénom que tu utilisais dans la communauté. Ta fiche, tes randos partagées et tes messages sont effacés sous un mois, et tu reçois une confirmation.</p>
+<p>Si tu n'as plus l'appli ou plus le téléphone, écris à <a href="mailto:d@dlichtenauer.fr?subject=Randodo%20%3A%20suppression%20de%20mes%20donn%C3%A9es">d@dlichtenauer.fr</a> avec l'objet « Randodo : suppression de mes données », en indiquant le pseudo que tu utilisais dans la communauté. Ton profil, tes sorties partagées, tes avis, tes photos et tes messages sont effacés sous un mois, et tu reçois une confirmation.</p>
 
 <h2>Ce qui reste</h2>
-<p>Rien n'est gardé après la suppression, sauf ce que la loi impose. Les codes de transfert s'effacent d'eux-mêmes au bout de 72 heures. Les journaux techniques de l'hébergeur suivent sa propre politique. Le détail est dans la <a href="/confidentialite">politique de confidentialité</a>.</p>
+<p>Rien n'est gardé après la suppression, sauf ce que la loi impose. Une photo publique peut rester jusqu'à 24 heures dans le cache des téléphones qui l'ont affichée. Les codes de transfert s'effacent d'eux-mêmes au bout de 72 heures. Les journaux techniques de l'hébergeur suivent sa propre politique. Le détail est dans la <a href="/confidentialite">politique de confidentialité</a>.</p>
 '''
 
 for slug, title, desc, body in [
     ('/mentions-legales', 'Mentions légales', "Éditeur, hébergeurs, propriété intellectuelle et crédits de Randodo.", MENTIONS),
     ('/confidentialite', 'Confidentialité', "Ce que Randodo fait de tes données : ce qui reste sur ton téléphone, ce qui en sort, et tes droits.", PRIVACY),
-    ('/conditions', "Conditions d'utilisation", "Conditions d'utilisation de Randodo : le service, la sécurité en montagne, la communauté.", TERMS),
+    ('/conditions', "Conditions d'utilisation", "Conditions d'utilisation de Randodo : le service, la sécurité en montagne, les cordées, les avis publics et la modération.", TERMS),
     ('/suppression-des-donnees', 'Suppression des données', "Comment effacer tes données Randodo, dans l'appli ou sans l'appli.", DELETION),
 ]:
     (OUT / (slug.strip('/') + '.html')).write_text(page(slug, title, desc, body), encoding='utf-8')

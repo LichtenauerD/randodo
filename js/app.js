@@ -4,6 +4,7 @@ import { store, bus, wantActive } from './state.js';
 import { initMap, map, layers, currentLayer, setLayer, trailsOn, setTrails, showMe, mapState, focus } from './map.js';
 import { openPlace, closeSheet, sheetOpen, openShared } from './sheet.js';
 import { incoming, inviteBanner } from './share.js';
+import { handleInvite } from './community.js';
 import { showTab, setNavigator, openWant, wantLabel, importGpxFile, openModal, closeModal, askName, TAB_ORDER, slideIn, openMoveNotice } from './pages.js';
 import { isGuiding, recenter, savedGuide, startGuide } from './guide.js';
 import { searchLocal, searchRemote } from './places.js';
@@ -180,7 +181,10 @@ async function boot() {
     toast('Rando reprise : chrono, distance et progression sont conservés.', 4500);
     return;
   }
+  // Invitation dans une cordée (?cordee=CODE) : la fenêtre pour rejoindre s'ouvre après l'accueil.
+  const invite = new URLSearchParams(location.search).get('cordee');
   go(new URLSearchParams(location.search).get('tab') || 'accueil');
+  if (invite) { history.replaceState(null, '', location.pathname); handleInvite(invite); }
   askName();
   // Ancienne adresse : on annonce le déménagement une fois par jour, aux téléphones qui ont déjà l'appli.
   const today = new Date().toISOString().slice(0, 10);

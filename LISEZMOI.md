@@ -13,25 +13,23 @@ Choisir une randonnée simplement, puis la suivre sans réseau. Version 1.5.5.
 
 L'appli a été testée sur des services simulés, pas sur les vrais serveurs. Avant toute chose, ouvre **Réglages > Lancer le diagnostic**. Chaque service passe au vert ou au rouge. **Copier le rapport** te donne un texte à me renvoyer si une ligne est rouge.
 
-## Relier le groupe (cinq minutes)
+## La communauté (serveur Randodo)
 
-L'onglet « Communauté » a besoin d'un endroit commun. C'est une feuille Google qui t'appartient.
+Depuis la version 1.19, la communauté tourne sur le Worker Cloudflare `randodo` (`cloudflare/worker.js` et `cloudflare/api.js`), avec deux bases D1 créées dans la juridiction UE : `randodo` (profils, cordées, sorties partagées, avis, bravos, signalements ; schéma dans `cloudflare/schema.sql`) et `randodo-photos` (fichiers des photos ; `cloudflare/schema-photos.sql`). Variables du Worker : `ADMINS` (identifiant public du modérateur) et `SCRIPT_URL` (feuille des messages). Ménage quotidien à 3 h 17 UTC (profils sans visite depuis deux ans, signalements de plus d'un an).
 
-1. Crée une feuille Google vide (par exemple « Randodo, randos du groupe »).
-2. Menu **Extensions > Apps Script**. Efface le contenu affiché, colle celui de `apps-script/Code.gs`, enregistre.
-3. **Déployer > Nouveau déploiement**, type **Application Web**. « Exécuter en tant que » : **Moi**. « Qui a accès » : **Tout le monde**. Clique **Déployer** et accepte l'autorisation demandée.
-4. Copie l'adresse qui finit par `/exec`. Dans Randodo : **Réglages > Adresse du groupe**, colle-la, puis **Vérifier que le groupe répond**.
-5. Pour tes proches : colle la même adresse dans `js/config.js`, à la ligne `communityUrl: ''`, et redépose ce fichier sur GitHub. L'appli leur demandera simplement leur prénom au premier lancement.
+- **Cordées** : groupes privés, rejoints avec un code de 6 caractères ou le lien `https://randodo.dlichtenauer.fr/?cordee=CODE`. 50 membres au plus, 10 cordées au plus par personne.
+- **Avis publics** : une sortie publiée pour tout le monde, avec état du sentier et jusqu'à 3 photos, visible sur la fiche du lieu et dans l'onglet Communauté.
+- **Modération** : Réglages, Modération (visible du seul modérateur). Chaque signalement arrive aussi dans l'onglet Retours de la feuille.
 
-À savoir : toute personne qui connaît cette adresse peut lire les randos partagées et en ajouter. Seul l'appareil qui a partagé une rando peut la modifier ou la retirer. Tu peux aussi corriger ou supprimer une ligne directement dans la feuille.
+La feuille Google (`apps-script/Code.gs`) ne sert plus qu'aux messages de retour, au compteur anonyme et aux idées de la semaine.
 
 ## Les cinq onglets
 
 - **Accueil.** Une phrase à compléter lance la recherche : point de départ, temps de route, ce que tu veux voir, niveau. En dessous, l'idée de la semaine, trois autres pistes, puis les idées lues ailleurs quand la veille en a trouvé.
 - **Carte.** Les sites de la sélection apparaissent d'emblée, cerclés de jaune. En zoomant, tous les lieux d'OpenStreetMap s'ajoutent. Un appui sur une bulle ouvre la fiche : une proposition par niveau, les liens vers les plateformes, le balisage présent sur place. Un appui long sur la carte permet de partir de n'importe quel point.
 - **Traces.** Les randonnées gardées sur le téléphone, et l'import d'un GPX venu de Komoot, AllTrails ou d'ailleurs.
-- **Historique.** « Mes randos », « Communauté » et « Envies ».
-- **Réglages.** Pseudo, adresse du groupe, sauvegarde, diagnostic, démonstration du guidage.
+- **Historique.** « Mes randos », « Cordées », « Communauté » (avis publics) et « Envies ».
+- **Réglages.** Pseudo, communauté, sauvegarde, diagnostic, démonstration du guidage.
 
 ## Les fonds de carte
 
@@ -46,9 +44,9 @@ Le bouton en bas à droite de la carte ouvre le choix du fond.
 
 Si un fond ne répond pas, l'appli revient d'elle-même au plan général et te prévient. Le tracé est violet avec un liseré blanc et des flèches de sens de marche, pour rester lisible sur une carte chargée.
 
-## Le prénom et les membres
+## Le pseudo et le profil communauté
 
-Au premier lancement sur un téléphone, l'appli demande le prénom. Il signe les randos partagées. Si l'adresse du groupe est renseignée, le téléphone est inscrit dans l'onglet « Membres » de la feuille Google (prénom, date d'arrivée), et l'onglet Communauté affiche qui fait partie du groupe. Le prénom se change dans Réglages.
+Au premier lancement sur un téléphone, l'appli demande un prénom ou un pseudo. Rien ne quitte le téléphone tant que la personne ne crée pas de profil communauté. Le profil est lié à une clé tirée au hasard par le téléphone (le serveur n'en garde qu'une empreinte) ; le code de transfert et la sauvegarde la reprennent. Le pseudo, unique dans la communauté, se change dans Réglages.
 
 ## La recherche guidée
 

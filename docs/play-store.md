@@ -19,7 +19,7 @@ Dernière vérification : 25 décembre 2026. Les règles de Google changent souv
 - Accès à l'appli : tout est utilisable sans compte ni identifiant.
 - Publicité : aucune.
 - Public cible : 13 ans et plus (pas d'appli pour enfants, donc pas de programme Familles). La communauté demande l'accord d'un parent avant 15 ans.
-- Classification du contenu (questionnaire IARC) : pas de violence, pas de contenu sexuel, pas de jeux d'argent ; **les utilisateurs peuvent interagir et partager du contenu** (communauté), **localisation partagée : non** (la position n'est montrée à personne).
+- Classification du contenu (questionnaire IARC) : pas de violence, pas de contenu sexuel, pas de jeux d'argent ; **les utilisateurs peuvent interagir et partager du contenu** (cordées, avis publics avec photos, bravos), **localisation partagée : non** (la position de l'utilisateur n'est montrée à personne ; un avis montre le lieu de la rando, choisi par l'utilisateur, après coup).
 
 ## Sécurité des données (formulaire Data safety)
 
@@ -27,24 +27,33 @@ Données chiffrées en transit : oui. Possibilité de demander la suppression : 
 
 | Type de données (Google) | Collectée | Facultative | Usage | Remarque |
 |---|---|---|---|---|
-| Informations personnelles > Nom | oui | oui | Fonctionnement de l'appli | Prénom, seulement pour la communauté et les messages |
+| Informations personnelles > Nom | oui | oui | Fonctionnement de l'appli | Pseudo, seulement pour la communauté et les messages |
 | Position > Position approximative | oui | oui | Fonctionnement de l'appli | Traitement éphémère : point de départ arrondi à 100 m envoyé au calcul du temps de route |
-| Activité dans l'appli > Autres contenus générés par l'utilisateur | oui | oui | Fonctionnement de l'appli | Randos partagées, commentaires, messages, signalements |
-| Activité dans l'appli > Autres actions | oui | oui | Fonctionnement de l'appli | Lieux cochés et grade (communauté) |
+| Photos et vidéos > Photos | oui | oui | Fonctionnement de l'appli | Photos jointes à un avis public, réduites et sans métadonnées (position, appareil) |
+| Activité dans l'appli > Autres contenus générés par l'utilisateur | oui | oui | Fonctionnement de l'appli | Sorties partagées avec les cordées, avis publics, état du sentier, commentaires, messages, signalements |
+| Activité dans l'appli > Autres actions | oui | oui | Fonctionnement de l'appli | Lieux cochés, grade, cordées, bravos |
 | Infos et performances de l'appli > Diagnostics | oui | oui | Fonctionnement de l'appli | Version et modèle de navigateur joints aux messages |
 | Appareil ou autres identifiants | oui | oui | Fonctionnement de l'appli, Statistiques | Identifiant tiré au hasard pour la communauté ; identifiant anonyme du compteur (désactivable) |
 
 Code de transfert : copie des données gardée 72 h au plus, à la demande de l'utilisateur (déjà couvert par les lignes ci-dessus).
 
+Données de la communauté stockées dans l'Union européenne (bases Cloudflare D1 en juridiction UE). Suppression dans l'appli : Réglages, Communauté, Quitter la communauté (tout est effacé du serveur aussitôt). Export : Télécharger mes données en ligne.
+
 ## Règles sur les contenus des utilisateurs (UGC)
 
-Faites dans la version 1.18 :
-- conditions d'utilisation à accepter (case à cocher) avant de rejoindre la communauté ou de partager ;
-- bouton « Signaler » sur chaque rando partagée et chaque profil ;
+Faites dans les versions 1.18 et 1.19 :
+- conditions d'utilisation à accepter (case à cocher) avant de créer un profil ou de partager, redemandées quand elles changent (le serveur refuse toute publication sans la dernière version) ;
+- bouton « Signaler » sur chaque sortie, avis, photo et profil ;
 - « Masquer ce membre » (blocage sur le téléphone), réaffichable dans Réglages ;
+- masquage automatique : photo signalée pour une personne reconnaissable ou un contenu sexuel dès le premier signalement, tout contenu signalé par trois membres ;
+- outil de modération dans l'appli (Réglages, Modération, visible du seul modérateur) : retirer avec un motif montré à l'auteur, laisser en ligne, exclure un membre ;
+- photos réencodées sur le téléphone (métadonnées retirées), refusées par le serveur si elles en contiennent ;
+- limites par jour (sorties, photos, signalements, bravos, inscriptions) ;
 - conditions qui définissent et interdisent les contenus inacceptables, dont l'exploitation d'enfants.
 
-À faire par Dorian : lire les signalements (onglet Retours de la feuille, messages commençant par « SIGNALEMENT ») et retirer les contenus en cause dans l'onglet Randos.
+À faire par Dorian : chaque signalement arrive aussi dans l'onglet Retours de la feuille (message « SIGNALEMENT »). Le traiter dans l'appli : Réglages, Modération. Pour être prévenu par e-mail, activer dans la feuille Google : Outils, Règles de notification, « Des modifications sont apportées », par e-mail, immédiatement.
+
+Pas d'analyse automatique des photos contre les images pédocriminelles connues : l'outil gratuit de Cloudflare ne fonctionne qu'avec des photos stockées dans R2, qui demande d'enregistrer une carte bancaire. À envisager si la communauté grandit.
 
 ## Appli Android (TWA)
 

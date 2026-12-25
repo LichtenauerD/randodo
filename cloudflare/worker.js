@@ -4,6 +4,10 @@
 //   /mentions-legales, /confidentialite, /conditions   pages légales (site/*.html)
 //   /app/…               l'application
 //   /api/transfert       codes de transfert entre l'ancienne adresse et la nouvelle
+//   /api/…               communauté : profils, cordées, sorties, avis publics (voir api.js)
+//   /photo/<id>.jpg      photos des avis publics
+import { api, servePhoto, purge } from './api.js';
+
 const ORIGIN = 'https://lichtenauerd.github.io/randodo';
 const OLD_SITE = 'https://lichtenauerd.github.io';
 const HOST = 'https://randodo.dlichtenauer.fr';
@@ -24,10 +28,11 @@ const ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // sans 0/O ni 1/I/L, pour �
 const TTL = 72 * 3600; // un code vit 72 h au plus, puis Cloudflare l'efface
 const MAX_BYTES = 8 * 1024 * 1024;
 
-const cors = (req) => {
+const cors = (req, env = {}) => {
   const o = req.headers.get('Origin');
-  const allowed = o === OLD_SITE || o === 'https://randodo.dlichtenauer.fr';
-  return allowed ? { 'Access-Control-Allow-Origin': o, 'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Max-Age': '86400', Vary: 'Origin' } : { Vary: 'Origin' };
+  const dev = String(env.DEV_ORIGINS || '').split(',').map((x) => x.trim()).filter(Boolean);
+  const allowed = o === OLD_SITE || o === HOST || dev.includes(o);
+  return allowed ? { 'Access-Control-Allow-Origin': o, 'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type, Authorization', 'Access-Control-Max-Age': '86400', Vary: 'Origin' } : { Vary: 'Origin' };
 };
 const json = (req, data, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...cors(req) } });
 
@@ -79,13 +84,16 @@ async function relay(req, path, search) {
 }
 
 export default {
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     const url = new URL(req.url);
     const path = url.pathname;
     if (path.startsWith('/api/transfert')) return transfer(req, env, url);
+    if (path.startsWith('/api/')) return api(req, env, ctx, url, cors(req, env));
     if (req.method !== 'GET' && req.method !== 'HEAD') return new Response('Méthode non permise', { status: 405 });
-    // Liens partagés avant le déménagement de l'appli sous /app/ (?lieu=…, ?tab=…).
-    if (path === '/' && /(^|[?&])(lieu|rando|tab)=/.test(url.search)) return redirect(HOST + '/app/' + url.search);
+    const ph = /^\/photo\/([a-z0-9]{16})(\.t)?\.jpg$/.exec(path);
+    if (ph) return servePhoto(req, env, ctx, ph[1], !!ph[2]);
+    // Liens partagés avant le déménagement de l'appli sous /app/ (?lieu=…, ?tab=…), et invitations de cordée (?cordee=…).
+    if (path === '/' && /(^|[?&])(lieu|rando|tab|cordee)=/.test(url.search)) return redirect(HOST + '/app/' + url.search);
     if (SITE[path]) return relay(req, SITE[path], '');
     if (/^\/(mentions-legales|confidentialite|conditions|suppression-des-donnees)\/$/.test(path)) return redirect(HOST + path.slice(0, -1), 301);
     if (path === '/app') return redirect(HOST + '/app/' + url.search, 301);
@@ -97,4 +105,6 @@ export default {
     if (OLD_APP.test(path)) return redirect(HOST + '/app' + path + url.search, 301);
     return new Response(req.method === 'HEAD' ? null : NOT_FOUND, { status: 404, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' } });
   },
+  // Ménage quotidien de la base communauté (durées de conservation annoncées dans la politique de confidentialité).
+  async scheduled(event, env, ctx) { ctx.waitUntil(purge(env)); },
 };

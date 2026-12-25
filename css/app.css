@@ -924,3 +924,78 @@ body[data-tab=carte] #ctitle { display: none; }
 .report-btn { margin-left: auto; font-size: .85rem; color: var(--gris); padding: 8px 4px; }
 .pf-mod { margin-top: 14px; }
 .hid-mate .linkish { font-size: inherit; }
+
+/* ---------- Communauté : cordées, avis publics, photos (1.19) ---------- */
+.seg.seg4 button { font-size: .8rem; letter-spacing: -.005em; padding: 0 2px; }
+.lead { color: var(--gris); font-size: .92rem; margin: -2px 0 12px; }
+.cm-cta { background: var(--plaque); border-radius: 14px; padding: 12px 14px; margin-bottom: 14px; display: grid; gap: 10px; font-size: .92rem; }
+.cm-cta .btn { justify-self: start; }
+.cd-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px; }
+.cd-tabs { margin-bottom: 12px; }
+.cd-tabs .chip { max-width: 70vw; overflow: hidden; text-overflow: ellipsis; }
+.cd-head { background: var(--papier); border-radius: 16px; padding: 14px; margin-bottom: 10px; display: grid; gap: 10px; }
+.cd-head .row { display: flex; gap: 8px; }
+.cd-head .row .btn { flex: 1; }
+.mate .chef { font: 600 .68rem var(--text); color: #7a5b00; background: var(--plaque); border-radius: 8px; padding: 1px 6px; vertical-align: 2px; }
+.cd-feed-h { margin: 18px 0 8px; }
+.post { background: var(--papier); border-radius: 16px; padding: 12px 14px; margin-bottom: 10px; }
+.post.is-hidden { opacity: .75; outline: 1.5px dashed #e4b2ad; }
+.post-h { display: flex; align-items: center; gap: 10px; }
+.post-h svg { flex: none; }
+.post-h div { display: flex; flex-direction: column; min-width: 0; }
+.post-h b { font: 600 .98rem var(--sign); }
+.post-h small { color: var(--gris); font-size: .8rem; }
+.post-share { margin-left: auto; font: 600 .72rem var(--text); font-style: normal; color: var(--gris); background: #e9ece8; border-radius: 9px; padding: 2px 8px; }
+.post-place { display: block; text-align: left; font: 700 1.08rem var(--sign); margin-top: 8px; color: var(--encre); }
+.post-title { color: var(--gris); font-size: .86rem; }
+.post-stars { display: inline-block; color: var(--balise); letter-spacing: 1px; margin-top: 4px; font-size: .95rem; }
+.post-stars i { color: #dfe3dd; font-style: normal; }
+.post .nums { font: 700 .95rem var(--sign); margin-top: 4px; display: flex; gap: 12px; flex-wrap: wrap; }
+.post-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+.ttag { font-size: .78rem; font-weight: 600; padding: 3px 9px; border-radius: 10px; background: #fff1cf; color: #6b4d00; }
+.ttag.ok { background: #dcefdc; color: #23602c; }
+.ttag.bad { background: #f8dcd8; color: #8c241a; }
+.ttag i { font-style: normal; font-weight: 500; opacity: .75; margin-left: 3px; }
+.post-note { margin-top: 8px; font-size: .93rem; white-space: pre-line; overflow-wrap: anywhere; }
+.post-ph { display: flex; gap: 6px; margin-top: 10px; overflow-x: auto; scrollbar-width: none; }
+.post-ph button { position: relative; flex: none; height: 132px; max-width: 220px; border-radius: 12px; overflow: hidden; background: #e2e7e1; }
+.post-ph img { display: block; height: 100%; width: 100%; object-fit: cover; }
+.post-ph em { position: absolute; inset: auto 6px 6px auto; background: rgba(20, 33, 27, .75); color: #fff; font: 600 .72rem var(--text); font-style: normal; border-radius: 8px; padding: 2px 7px; }
+.post-mod { margin-top: 8px; font-size: .82rem; color: #8c241a; background: #fbeceA; border-radius: 10px; padding: 7px 10px; }
+.post-mod a { color: inherit; }
+.post-f { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+.bravo { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border-radius: 17px; border: 1.5px solid var(--trait); font-size: .86rem; font-weight: 600; color: var(--encre); }
+.bravo svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
+.bravo b { font-family: var(--sign); min-width: .5em; }
+.bravo.on { background: var(--balise); border-color: var(--balise); }
+.bravo.on svg path:last-child { fill: var(--trace); stroke: var(--trace); }
+.bravo:disabled { opacity: .55; }
+.bravo.pop { animation: pop .35s; }
+.share-box { margin-top: 16px; padding: 4px 14px 14px; border-radius: 14px; background: #f1f3ef; }
+.share-box .switch span { display: flex; flex-direction: column; }
+.share-box .switch small { font-weight: 400; color: var(--gris); font-size: .8rem; margin-top: 2px; }
+.share-hint { margin-top: 12px; }
+.field small.opt { font-weight: 400; color: var(--gris); }
+.l-photos { margin-top: 12px; }
+.ph-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; }
+.ph-it { position: relative; width: 84px; height: 84px; border-radius: 12px; overflow: hidden; background: #e2e7e1; }
+.ph-it img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ph-it button { position: absolute; top: 4px; right: 4px; width: 26px; height: 26px; border-radius: 50%; background: rgba(20, 33, 27, .72); color: #fff; font-size: 1.1rem; line-height: 1; }
+.ph-add { width: 84px; height: 84px; border-radius: 12px; border: 1.5px dashed var(--mousse); display: grid; place-items: center; color: var(--mousse); font-weight: 600; font-size: .86rem; cursor: pointer; }
+.share-badge { margin-top: 6px; font-size: .8rem; font-weight: 600; color: var(--mousse); }
+.share-badge.public { color: #7a5b00; }
+.avis .avis-sum { font-size: .92rem; margin: 2px 0 8px; }
+.avis .avis-sum b { font-family: var(--sign); color: #7a5b00; }
+.avis-state { background: #f6f7f4; border-radius: 12px; padding: 8px 10px; margin-bottom: 10px; }
+.avis-state small { color: var(--gris); font-size: .78rem; }
+.avis-state .post-tags { margin-top: 4px; }
+.avis .post { box-shadow: 0 0 0 1px var(--trait); }
+.avis .row { display: flex; gap: 8px; flex-wrap: wrap; }
+#modal .box.photo-box { background: #0d1611; color: #fff; }
+.ph-view img { display: block; width: 100%; max-height: 72vh; object-fit: contain; border-radius: 12px; }
+.photo-box .report-btn { color: #c9d3cc; }
+.mod-card h3 { margin-bottom: 4px; }
+.mod-it { border-top: 1px solid var(--trait); padding: 10px 0; display: grid; gap: 5px; }
+.mod-it .row { display: flex; gap: 6px; flex-wrap: wrap; }
+.mod-ph img { max-width: 100%; max-height: 220px; border-radius: 10px; }
+.mod-s { font-size: .88rem; background: #f6f7f4; border-radius: 10px; padding: 7px 10px; white-space: pre-line; }

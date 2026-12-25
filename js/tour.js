@@ -4,7 +4,8 @@ import { SITES } from '../data/sites.js';
 import { store } from './state.js';
 import { settings } from './util.js';
 import { walkerSvg, dodoSvg, MASCOT } from './grades.js';
-import { navigate, groupAddress, communityChoice, joinCommunity, soloCommunity, askCommunity } from './pages.js';
+import { navigate, askCommunity, pingUsage } from './pages.js';
+import { apiBase, communityChoice, joinCommunity, soloCommunity, inviteWaiting } from './community.js';
 import { openPlace, openHike, closeSheet } from './sheet.js';
 import { hikesFor } from './hikes.js';
 import { startGuide, stopGuide, isGuiding } from './guide.js';
@@ -127,12 +128,12 @@ const STEPS = [
   },
   {
     id: 'community', before: () => navigate('accueil'),
-    skipIf: () => !groupAddress() || communityChoice() !== '',
-    text: 'Rejoindre la communauté ? Tes randos et tes lieux cochés sont partagés avec les autres membres, et tu vois les leurs, profil par profil. Sinon, tu randonnes en solo, et ni ton prénom ni tes sorties ne quittent ton téléphone. Ça se change dans Réglages.',
+    skipIf: () => !apiBase() || communityChoice() !== '',
+    text: 'Créer ton profil communauté ? Tu formes des cordées avec tes amis pour voir vos sorties et vos progrès, et tu peux publier des avis sur les lieux. Rien n\'est partagé sans que tu le choisisses. Sinon, tu randonnes en solo : ni ton prénom ni tes sorties ne quittent ton téléphone. Ça se change dans Réglages.',
     dodo: 'Tout seul on va plus vite, à plusieurs on va plus loin. Et on partage le goûter.',
-    next: 'Je rejoins', skip: 'Je reste en solo',
+    next: 'Je crée mon profil', skip: 'Je reste en solo',
     after: () => joinCommunity(),
-    onSkip: () => soloCommunity(),
+    onSkip: () => { soloCommunity(); pingUsage(true); },
   },
   {
     id: 'bye', center: true, before: () => navigate('accueil'),
@@ -263,7 +264,7 @@ function end(finished) {
   settings.set('tourDone', true);
   if (finished) navigate('accueil');
   // Visite interrompue avant la question de la communauté : on la pose quand même.
-  if (!communityChoice() && groupAddress()) setTimeout(() => askCommunity(), 400);
+  if (!communityChoice() && apiBase() && !inviteWaiting) setTimeout(() => askCommunity(), 400);
 }
 
 export async function startTour() {
@@ -288,7 +289,7 @@ export async function startTour() {
 // Proposée une seule fois, après le prénom et le questionnaire du premier lancement.
 export function maybeTour() {
   if (T) return;
-  if (settings.get('tourDone', false)) { if (!communityChoice() && groupAddress()) setTimeout(() => askCommunity(), 600); return; }
+  if (settings.get('tourDone', false)) { if (!communityChoice() && apiBase() && !inviteWaiting) setTimeout(() => askCommunity(), 600); return; }
   setTimeout(() => startTour(), 500);
 }
 

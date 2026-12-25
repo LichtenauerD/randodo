@@ -4,7 +4,7 @@ const params = new URLSearchParams(location.search);
 // Mode test : ?mock=http://localhost:8765 remplace tous les services par un serveur local.
 const MOCK = params.get('mock') || '';
 
-export const VERSION = '1.18.0';
+export const VERSION = '1.19.0';
 
 export const CONFIG = {
   mock: MOCK,
@@ -65,8 +65,9 @@ export const CONFIG = {
   // Écart au tracé qui déclenche l'alerte, en mètres.
   offRoute: 50,
 
-  // Adresse du groupe pour les randos communautaires (script Google, voir LISEZMOI).
-  // Laisse vide pour la saisir dans Réglages ; remplis-la ici pour que tes proches l'aient d'office.
+  // Serveur de la communauté (profils, cordées, avis publics, photos) : Cloudflare, données dans l'UE.
+  api: MOCK ? MOCK + '/api' : 'https://randodo.dlichtenauer.fr/api',
+  // Script Google : messages de retour, compteur anonyme d'utilisateurs et idées de la semaine (voir LISEZMOI).
   communityUrl: 'https://script.google.com/macros/s/AKfycbzgXMrBThk3Be44ghM4cVm7zIMQ46oITVrC1TokuCUJFG1LuDqefuq27Ieu61rVTqIs/exec',
 
   // Liens vers les plateformes. {q} = nom du lieu, {lat} {lon} = coordonnées, {s} {w} {n} {e} = cadre autour du lieu.

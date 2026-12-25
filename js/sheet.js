@@ -11,6 +11,7 @@ import { shareGpx } from './gpx.js';
 import { startGuide } from './guide.js';
 import { shareHike } from './share.js';
 import { openLogForm } from './pages.js';
+import { fillAvis } from './community.js';
 import { esc, fmtKm, fmtM, fmtDur, toast, settings, slugOf } from './util.js';
 import { barButton, morph, swapContent } from './motion.js';
 
@@ -236,8 +237,10 @@ export async function openPlace(place, opts = {}) {
   current = { place, data: null, hike: null, more: false, back: null };
   bus.emit('sheet', true);
   frame(headHtml(place) + `<div class="section"><h3>Randonnées</h3><div id="hikes"><div class="skel" aria-hidden="true">${'<span class="sk"><i></i><b></b><b class="s"></b></span>'.repeat(3)}</div><div class="loading small" role="status"><span class="spin"></span><span id="step">Préparation</span></div><p class="note" id="slowhint" hidden>Les serveurs gratuits de sentiers sont chargés en ce moment : ça arrive. Les lieux de la sélection, cerclés de jaune sur la carte, s'ouvrent tout de suite.</p></div></div>
-    <div class="section"><h3>Sur les plateformes</h3>${linksHtml(place)}<p class="note" style="margin-top:8px">Pour lire les avis, les photos et les variantes de la communauté.</p></div>`);
+    <div class="section avis" id="avis" hidden></div>
+    <div class="section"><h3>Sur les plateformes</h3>${linksHtml(place)}<p class="note" style="margin-top:8px">Pour d'autres avis, photos et variantes.</p></div>`);
   bindHead(place);
+  avis(place);
   if (opts.focus !== false) focus(place.lat, place.lon, Math.max(map.getZoom(), 13), 120);
   // Compteur de secondes pendant le calcul, et un mot d'explication s'il traîne.
   const t0 = Date.now(); let stepText = 'Préparation';
@@ -273,6 +276,10 @@ function bindHead(place) {
     if (on) { void b.offsetWidth; b.classList.add('fill-now'); }
   };
   $('#q-done').onclick = () => openLogForm({ place, onSaved: refreshHead });
+}
+// Avis de la communauté et état récent du sentier, chargés sans retarder la fiche.
+function avis(place) {
+  fillAvis(place, $('#avis'), () => openLogForm({ place, publish: true, onSaved: refreshHead }));
 }
 function refreshHead() {
   if (!current.place || current.hike) return;
@@ -471,8 +478,10 @@ function reopenPlace() {
   if (!data) return openPlace(p, { focus: false });
   current.hike = null;
   frame(headHtml(p) + `<div class="section"><h3>Randonnées</h3><div id="hikes"></div></div>
-    <div class="section"><h3>Sur les plateformes</h3>${linksHtml(p)}<p class="note" style="margin-top:8px">Pour lire les avis, les photos et les variantes de la communauté.</p></div>`);
+    <div class="section avis" id="avis" hidden></div>
+    <div class="section"><h3>Sur les plateformes</h3>${linksHtml(p)}<p class="note" style="margin-top:8px">Pour d'autres avis, photos et variantes.</p></div>`);
   bindHead(p);
+  avis(p);
   renderHikes();
   // Au retour, les panneaux déjà vus ne rejouent pas leur entrée.
   const sg = el().querySelector('#hikes .signs'); if (sg) sg.classList.add('no-in');
