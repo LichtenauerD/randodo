@@ -240,7 +240,7 @@ export function showTrace(h, opts = {}) {
     setTimeout(go, 450);
   }
   const s = h.start || { lat: h.pts[0][0], lon: h.pts[0][1] };
-  L.marker([s.lat, s.lon], { icon: L.divIcon({ className: '', html: '<div class="pin-start">D</div>', iconSize: [26, 26], iconAnchor: [13, 13] }), interactive: false }).addTo(traceLayer);
+  L.marker([s.lat, s.lon], { icon: L.divIcon({ className: '', html: '<div class="pin-start">D</div>', iconSize: [26, 26], iconAnchor: [13, 13] }), interactive: false, keyboard: false }).addTo(traceLayer);
   if (opts.fit !== false) {
     const pad = opts.pad || { top: 90, bottom: 180 };
     map.fitBounds(L.latLngBounds(h.pts), { paddingTopLeft: [30, pad.top], paddingBottomRight: [30, pad.bottom], maxZoom: 16 });
@@ -251,7 +251,7 @@ export function clearTrace() { traceLayer.clearLayers(); corridorLayer.clearLaye
 export function showMe(lat, lon, acc) {
   if (!meMarker) {
     meCircle = L.circle([lat, lon], { radius: acc || 20, color: '#1a73e8', weight: 1, fillOpacity: 0.12, interactive: false }).addTo(extra);
-    meMarker = L.marker([lat, lon], { icon: L.divIcon({ className: '', html: '<div class="me"><i class="me-ring"></i></div>', iconSize: [20, 20], iconAnchor: [10, 10] }), interactive: false, zIndexOffset: 2000 }).addTo(extra);
+    meMarker = L.marker([lat, lon], { icon: L.divIcon({ className: '', html: '<div class="me"><i class="me-ring"></i></div>', iconSize: [20, 20], iconAnchor: [10, 10] }), interactive: false, keyboard: false, zIndexOffset: 2000 }).addTo(extra);
   } else {
     meMarker.setLatLng([lat, lon]);
     meCircle.setLatLng([lat, lon]).setRadius(acc || 20);

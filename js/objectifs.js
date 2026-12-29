@@ -100,15 +100,15 @@ export function renderObjectifs(root) {
     <section class="geo-box"><div id="geo-map" class="geo-map"></div>
       <div class="geo-legend"><span><i class="lg done"></i>fait</span><span><i class="lg todo"></i>à faire</span><span><i class="lg red"></i>territoire conquis</span><span><i class="lg forest"></i>forêt</span><span><i class="lg meadow"></i>prés</span><span><i class="lg field"></i>cultures</span><span><i class="lg town"></i>villes</span></div></section>
     <button type="button" class="btn wide offline-sec" id="obj-dl">${dlLabel()}</button>
-    <section class="geo-list"><div class="seg" role="tablist">
-      <button type="button" data-f="todo" class="${filter === 'todo' ? 'on' : ''}">À faire</button><button type="button" data-f="done" class="${filter === 'done' ? 'on' : ''}">Faits</button><button type="button" data-f="all" class="${filter === 'all' ? 'on' : ''}">Tous</button></div>
+    <section class="geo-list"><div class="seg" role="group" aria-label="Lieux à afficher">
+      ${[['todo', 'À faire'], ['done', 'Faits'], ['all', 'Tous']].map(([k, l]) => `<button type="button" data-f="${k}" class="${filter === k ? 'on' : ''}" aria-pressed="${filter === k}">${l}</button>`).join('')}</div>
       <ul class="checklist" id="obj-list"></ul></section>
     <button type="button" class="help-q" id="obj-help" aria-label="Les grades et leurs paliers">?</button>
   </div>`;
   placeClimbers(root);
   root.querySelectorAll('.sec').forEach((b) => { b.onclick = () => { sector = b.dataset.s; settings.set('objSector', sector); renderObjectifs(root); }; });
   slideSeg(root.querySelector('.geo-list .seg'));
-  root.querySelectorAll('.seg button').forEach((b) => { b.onclick = () => { filter = b.dataset.f; root.querySelectorAll('.seg button').forEach((x) => x.classList.toggle('on', x === b)); slideSeg(root.querySelector('.geo-list .seg')); paintList(root); }; });
+  root.querySelectorAll('.seg button').forEach((b) => { b.onclick = () => { filter = b.dataset.f; root.querySelectorAll('.seg button').forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', String(x === b)); }); slideSeg(root.querySelector('.geo-list .seg')); paintList(root); }; });
   root.querySelector('#obj-help').onclick = openHelp;
   root.querySelector('#obj-dl').onclick = () => downloadSector(root.querySelector('#obj-dl'));
   paintList(root);
@@ -187,12 +187,12 @@ async function drawMap(root) {
       poly(p, { fill: false, color: '#fff', weight: 6, opacity: 0.9 });
       poly(p, { fill: false, color: '#24463a', weight: 2.4, opacity: 1, dashArray: '9 5' });
     }
-    for (const v of data.valleys) { const l = v.lines[Math.floor(v.lines.length / 2)]; const m = l[Math.floor(l.length / 2)]; L.marker([m[1], m[0]], { icon: L.divIcon({ className: 'valley-lab', html: `<span>${esc(v.name)}</span>`, iconSize: null }), interactive: false }).addTo(gmap); }
+    for (const v of data.valleys) { const l = v.lines[Math.floor(v.lines.length / 2)]; const m = l[Math.floor(l.length / 2)]; L.marker([m[1], m[0]], { icon: L.divIcon({ className: 'valley-lab', html: `<span>${esc(v.name)}</span>`, iconSize: null }), interactive: false, keyboard: false }).addTo(gmap); }
   }
   for (const [name, la, lo] of TOWNS) {
     if (!bounds.contains([la, lo])) continue;
     L.circleMarker([la, lo], { renderer: svg, radius: 3, color: '#fff', weight: 1, fillColor: '#7b8580', fillOpacity: 1, interactive: false }).addTo(gmap);
-    L.marker([la, lo], { icon: L.divIcon({ className: 'town-lab', html: `<span>${esc(name)}</span>`, iconSize: null, iconAnchor: [-5, 7] }), interactive: false }).addTo(gmap);
+    L.marker([la, lo], { icon: L.divIcon({ className: 'town-lab', html: `<span>${esc(name)}</span>`, iconSize: null, iconAnchor: [-5, 7] }), interactive: false, keyboard: false }).addTo(gmap);
   }
   // Noms lisibles : un nom qui déborderait du cadre passe de l'autre côté du point, et un nom qui en chevauche
   // un autre s'efface (les villes d'abord, dans l'ordre de la liste, puis les vallées).

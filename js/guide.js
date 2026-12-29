@@ -328,7 +328,7 @@ export function startGuide(h, opts = {}) {
       <p id="hud-next" class="hud-run soft"></p>
     </div>
     <div class="hud-bottom">
-      <button type="button" class="btn sos" id="hud-sos" aria-label="Urgence : appeler les secours et donner ma position">SOS</button>
+      <button type="button" class="btn sos" id="hud-sos" aria-label="SOS : appeler les secours et donner ma position">SOS</button>
       <button type="button" class="btn" id="hud-pause">${g.paused ? 'Reprendre' : 'Pause'}</button>
       <button type="button" class="btn go" id="hud-stop">Terminer</button>
     </div>`;
