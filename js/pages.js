@@ -18,7 +18,7 @@ import { holdToConfirm, barButton, slideSeg } from './motion.js';
 import { NEW_HOME, isOldHome, createTransferCode, useTransferCode } from './move.js';
 import { SITES } from './places.js';
 import { apiBase, hasProfile, communityChoice, deviceKey, nameTaken, joinCommunity, soloCommunity, startCommunity, dropProfileOf, shareOf, shareNow, unshare,
-  TAGS, photoPicker, applyPhotos, shareDefault, renderCordees, renderPublic, communityCardHtml, bindCommunityCard, renderModeration, cachedMe, renameOnServer, call, pushProgress } from './community.js';
+  TAGS, photoPicker, applyPhotos, shareDefault, renderCordees, renderPublic, communityCardHtml, bindCommunityCard, renderModeration, renderInbox, cachedMe, renameOnServer, call, pushProgress } from './community.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const page = () => document.getElementById('page');
@@ -390,24 +390,27 @@ export function askOtherName() {
   });
 }
 
-// ---------- Script Google : messages de retour, compteur anonyme d'utilisateurs, idées de la semaine ----------
-const scriptUrl = () => (settings.get('communityUrl', '') || (CONFIG.mock ? '' : CONFIG.communityUrl) || '').trim();
-async function scriptPost(payload) {
-  const res = await fetch(scriptUrl(), { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload), redirect: 'follow' });
-  if (!res.ok) throw new Error('HTTP ' + res.status);
-  const j = await res.json();
-  if (!j.ok) throw new Error(j.error || 'refus du serveur');
-  return j;
+// ---------- Messages de retour et compteur anonyme ----------
+// Les deux passent par le serveur de Randodo (Cloudflare, données dans l'UE) : rien ne part chez Google.
+// Type d'appareil, sans identifiant : « iPhone, iOS 18.2 » plutôt que toute la signature du navigateur.
+export function deviceLabel() {
+  const ua = navigator.userAgent || '';
+  const ios = /\b(iPhone|iPad|iPod)\b/.exec(ua), iosV = /OS (\d+)[_.](\d+)/.exec(ua);
+  const andV = /Android (\d+(?:\.\d+)?)/.exec(ua);
+  let d = ios ? `${ios[1]}${iosV ? ', iOS ' + iosV[1] + '.' + iosV[2] : ''}` : andV ? 'Android ' + andV[1] : /Macintosh/.test(ua) ? 'Mac' : /Windows/.test(ua) ? 'Windows' : /Linux/.test(ua) ? 'Linux' : 'Autre';
+  const br = /CriOS|Chrome\//.test(ua) && !/Edg/.test(ua) ? 'Chrome' : /FxiOS|Firefox\//.test(ua) ? 'Firefox' : /Edg/.test(ua) ? 'Edge' : /Safari\//.test(ua) ? 'Safari' : '';
+  const app = (navigator.standalone || matchMedia('(display-mode: standalone)').matches) ? 'appli installée' : br;
+  return [d, app].filter(Boolean).join(', ').slice(0, 80);
 }
 // Compteur anonyme d'utilisateurs : un identifiant au hasard, renouvelé chaque année, sans prénom ni lien
 // avec le profil communauté. Il sert seulement à savoir combien de personnes utilisent l'appli.
 export async function pingUsage(force) {
-  if (!scriptUrl() || !communityChoice() || settings.get('countOff', false)) return;
+  if (!apiBase() || CONFIG.mock && !settings.get('pingInMock', false) || !communityChoice() || settings.get('countOff', false)) return;
   let a = settings.get('anon', null);
   if (!a || Date.now() - a.t > 365 * 864e5) { a = { id: uid() + uid(), t: Date.now() }; settings.set('anon', a); }
   const last = settings.get('pinged', 0), solo = communityChoice() !== 'oui';
   if (!force && Date.now() - last < 7 * 864e5 && settings.get('pingedSolo', null) === solo) return;
-  try { await scriptPost({ action: 'ping', anon: a.id, solo }); settings.set('pinged', Date.now()); settings.set('pingedSolo', solo); } catch { /* prochain lancement */ }
+  try { await call('POST', '/ping', { anon: a.id, solo }, { auth: false }); settings.set('pinged', Date.now()); settings.set('pingedSolo', solo); } catch { /* prochain lancement */ }
 }
 bus.on('community', () => { pingUsage(true); if (tab === 'historique' || tab === 'reglages') render(); });
 
@@ -587,8 +590,9 @@ function renderSettings() {
     <div class="card"><h3>Mon pseudo</h3><p class="meta">Ton prénom ou un surnom, affiché à côté de ce que tu partages. Il est unique dans la communauté.</p>
       <label class="field"><input type="text" id="s-pseudo" value="${esc(settings.get('pseudo', ''))}" placeholder="Prénom ou pseudo" maxlength="24" autocapitalize="words"></label></div>
     ${communityCardHtml()}
+    <div class="card mod-card" id="s-inbox" hidden></div>
     <div class="card mod-card" id="s-mod" hidden></div>
-    <div class="card"><h3>Sauvegarde</h3><p class="meta">Historique, envies et traces dans un seul fichier, pour changer de téléphone ou garder une copie.</p>
+    <div class="card"><h3>Sauvegarde</h3><p class="meta">Historique, envies et traces dans un seul fichier, pour changer de téléphone ou garder une copie.${hasProfile() ? ' Le fichier contient aussi la clé de ton profil communauté : garde-le pour toi, comme un mot de passe.' : ''}</p>
       <div class="row"><button type="button" class="btn small" id="s-export">Exporter</button><button type="button" class="btn small" id="s-import">Importer</button></div><input type="file" id="s-file" accept=".json,application/json" hidden>
       <div class="row">${isOldHome() ? '<button type="button" class="btn small main" id="s-move">Déménager vers la nouvelle adresse</button>' : '<button type="button" class="btn small" id="s-receive">Récupérer avec un code</button>'}</div></div>
     <div class="card"><h3>Un souci, une idée ?</h3><p class="meta">Un bug, un lieu à ajouter, une remarque : ton message arrive directement à Dorian, avec ton prénom, la version de l'appli et le modèle de ton téléphone. N'y mets pas d'informations sensibles.</p>
@@ -623,17 +627,17 @@ function renderSettings() {
   $('#s-fb-send', p).onclick = async () => {
     const t = $('#s-fb', p).value.trim();
     if (t.length < 3) { toast('Écris quelques mots d\'abord.'); return; }
-    const info = { message: t, who: settings.get('pseudo', ''), version: VERSION, screen: 'réglages', device: navigator.userAgent.slice(0, 200) };
-    if (!scriptUrl()) { location.href = 'mailto:d@dlichtenauer.fr?subject=' + encodeURIComponent('Randodo ' + VERSION) + '&body=' + encodeURIComponent(t); return; }
+    const info = { message: t, who: settings.get('pseudo', ''), version: VERSION, screen: 'réglages', device: deviceLabel() };
+    if (!apiBase()) { location.href = 'mailto:d@dlichtenauer.fr?subject=' + encodeURIComponent('Randodo ' + VERSION) + '&body=' + encodeURIComponent(t); return; }
     try {
-      await barButton($('#s-fb-send', p), () => scriptPost({ action: 'feedback', owner: 'appli', ...info, version: 'v' + VERSION }), { done: 'Envoyé', fail: 'Pas envoyé' });
+      await barButton($('#s-fb-send', p), () => call('POST', '/messages', info, { auth: false }), { done: 'Envoyé', fail: 'Pas envoyé' });
       $('#s-fb', p).value = '';
     } catch (err) { toast('Envoi impossible : ' + err.message, 5000); }
   };
   $('#s-tuto', p).onclick = () => startTour();
   holdToConfirm($('#s-wipe', p), () => wipeAll(), { ms: 1500 });
   bindCommunityCard(p, () => renderSettings());
-  cachedMe().then(() => renderModeration($('#s-mod', p)));
+  cachedMe().then(() => { renderInbox($('#s-inbox', p)); renderModeration($('#s-mod', p)); });
   $('#s-pseudo', p).oninput = (e) => markField(e.target, '');
   $('#s-pseudo', p).onchange = async (e) => {
     const n = e.target.value.trim();
@@ -646,7 +650,16 @@ function renderSettings() {
   $('#s-ign', p).onchange = (e) => { settings.set('ignScanKey', e.target.value.trim()); toast(e.target.value.trim() ? 'Clé enregistrée : le fond « IGN 1:25 000 » est disponible sur la carte.' : 'Clé retirée.'); };
   $('#s-direct', p).onchange = (e) => settings.set('directLinks', e.target.checked);
   p.querySelectorAll('[data-unhide]').forEach((b) => { b.onclick = () => { const l = hiddenList(); l.splice(+b.dataset.unhide, 1); settings.set('hiddenMates', l); renderSettings(); }; });
-  $('#s-count', p).onchange = (e) => { settings.set('countOff', !e.target.checked); toast(e.target.checked ? 'Tu es de nouveau compté, de façon anonyme.' : 'Tu n\'es plus compté. Ton identifiant anonyme s\'efface du compteur d\'ici six mois.', 4500); };
+  $('#s-count', p).onchange = async (e) => {
+    const on = e.target.checked;
+    settings.set('countOff', !on);
+    if (on) { settings.set('pinged', 0); pingUsage(true); toast('Tu es de nouveau compté, de façon anonyme.'); return; }
+    // Coupé : l'identifiant est effacé du compteur tout de suite, puis remplacé par un nouveau si le compteur est rallumé.
+    const a = settings.get('anon', null);
+    settings.set('anon', null); settings.set('pinged', 0);
+    try { if (a && apiBase()) await call('DELETE', '/ping', { anon: a.id }, { auth: false }); toast('Tu n\'es plus compté. Ton identifiant anonyme est effacé du compteur.', 4500); }
+    catch { toast('Tu n\'es plus compté. Ton identifiant anonyme s\'effacera du compteur d\'ici 13 mois.', 4500); }
+  };
   $('#s-export', p).onclick = async () => {
     const blob = new Blob([await store.exportAll()], { type: 'application/json' });
     const a = document.createElement('a');

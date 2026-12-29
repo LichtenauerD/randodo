@@ -181,21 +181,21 @@ function placeCard(p, extra = '') {
   return `<button type="button" class="pcard" data-id="${esc(p.id)}">${thumb(p)}<span class="tx"><b>${esc(p.name)}</b><span class="sub">${t.one}${p.massif ? ', ' + esc(p.massif) : ''}${drive}</span>${p.desc ? `<span class="ds">${esc(p.desc)}</span>` : ''}<span class="lv" id="lv-${esc(p.id)}">${extra}</span></span></button>`;
 }
 
-// ---------- Idées repérées sur le web (onglet « Suggestions » de la feuille du groupe) ----------
+// ---------- Idées repérées sur le web ----------
+// Lues par le serveur de Randodo dans la feuille de veille : le téléphone ne contacte que randodo.dlichtenauer.fr.
+const ideasUrl = () => { const b = String(settings.get('apiBase', '') || CONFIG.api || '').replace(/\/$/, ''); return b ? b + '/idees' : ''; };
 async function webIdeas(refresh) {
   const cached = await kv.get('websugg');
-  if (!refresh || !communityUrl()) return cached ? cached.items : [];
+  if (!refresh || !ideasUrl()) return cached ? cached.items : [];
   if (cached && Date.now() - cached.t < 6 * 3600000) return cached.items;
   try {
-    const url = communityUrl();
-    const j = await fetchJson(url + (url.includes('?') ? '&' : '?') + 'action=list', { redirect: 'follow' }, 20000);
+    const j = await fetchJson(ideasUrl(), {}, 20000);
     const items = (j.suggestions || []).filter((x) => x && x.title);
     await kv.set('websugg', { t: Date.now(), items });
     return items;
   } catch { return cached ? cached.items : []; }
 }
-const communityUrl = () => (settings.get('communityUrl', '') || (CONFIG.mock ? '' : CONFIG.communityUrl) || '').trim();
-const safeUrl = (u) => (/^https?:\/\//i.test(u || '') ? u : '');
+const safeUrl = (u) => (/^https:\/\/[^\s"'<>]+$/i.test(u || '') ? u : '');
 
 function webHtml(items) {
   if (!items.length) return '';

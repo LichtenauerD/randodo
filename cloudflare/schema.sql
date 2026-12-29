@@ -97,3 +97,27 @@ CREATE TABLE IF NOT EXISTS usage (
   n INTEGER NOT NULL,
   PRIMARY KEY (member, day, what)
 );
+
+-- Messages envoyés depuis l'appli (« Un souci, une idée ? »), lus par l'administrateur dans l'appli.
+-- Ni adresse IP ni identifiant d'appareil : prénom facultatif, version, type d'appareil. Effacés au bout d'un an.
+CREATE TABLE IF NOT EXISTS messages (
+  id TEXT PRIMARY KEY,
+  created TEXT NOT NULL,
+  who TEXT NOT NULL DEFAULT '',
+  version TEXT NOT NULL DEFAULT '',
+  screen TEXT NOT NULL DEFAULT '',
+  device TEXT NOT NULL DEFAULT '',
+  message TEXT NOT NULL,
+  lu INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS msg_created ON messages(created);
+
+-- Compteur anonyme d'utilisateurs : empreinte d'un identifiant tiré au hasard par le téléphone (renouvelé chaque année).
+-- Ni adresse IP ni lien avec un profil. Effacé 13 mois après la dernière visite.
+CREATE TABLE IF NOT EXISTS pings (
+  anon TEXT PRIMARY KEY,
+  solo INTEGER NOT NULL DEFAULT 1,
+  first TEXT NOT NULL,
+  seen TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS ping_seen ON pings(seen);

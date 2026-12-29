@@ -725,6 +725,12 @@ details.adv-tools .sub h4 { font: 600 1rem var(--sign); color: var(--encre); mar
 #gear svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; }
 #gear.on { background: var(--sapin); color: #fff; transform: rotate(60deg); }
 body.guiding #gear { display: none; }
+#gear.dot::after { content: ''; position: absolute; top: 6px; right: 6px; width: 10px; height: 10px; border-radius: 50%; background: var(--difficile, #c23a2b); box-shadow: 0 0 0 2px #fff; }
+.msg-it { border-top: 1px solid var(--trait); padding: 10px 0 4px; }
+.msg-it.new .msg-meta b::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--difficile, #c23a2b); margin-right: 6px; vertical-align: 1px; }
+.msg-meta { font-size: .82rem; color: var(--gris); }
+.msg-txt { margin: 4px 0 8px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.badge { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: var(--difficile, #c23a2b); color: #fff; font-size: .75rem; vertical-align: 2px; }
 /* Sur la carte, la barre de recherche laisse la place à la roue */
 body[data-tab=carte] #top { right: 64px; }
 body[data-tab=carte] #gear { top: calc(var(--top) + 13px); }

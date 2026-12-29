@@ -67,8 +67,8 @@ export const CONFIG = {
 
   // Serveur de la communauté (profils, cordées, avis publics, photos) : Cloudflare, données dans l'UE.
   api: MOCK ? MOCK + '/api' : 'https://randodo.dlichtenauer.fr/api',
-  // Script Google : messages de retour, compteur anonyme d'utilisateurs et idées de la semaine (voir LISEZMOI).
-  communityUrl: 'https://script.google.com/macros/s/AKfycbzgXMrBThk3Be44ghM4cVm7zIMQ46oITVrC1TokuCUJFG1LuDqefuq27Ieu61rVTqIs/exec',
+  // Messages de retour, compteur anonyme d'utilisateurs et idées de la semaine passent aussi par ce serveur :
+  // le téléphone ne contacte jamais le script Google (seul le serveur le lit, sans donnée personnelle).
 
   // Liens vers les plateformes. {q} = nom du lieu, {lat} {lon} = coordonnées, {s} {w} {n} {e} = cadre autour du lieu.
   // Les deux premiers sont des liens directs à confirmer en conditions réelles ; « web » est une recherche qui marche toujours.

@@ -1,7 +1,7 @@
 # Génère les trois pages légales de randodo.dlichtenauer.fr avec un en-tête et un pied communs.
 import pathlib
 OUT = pathlib.Path(__file__).resolve().parent.parent / 'site'
-DATE = '25 décembre 2026'
+DATE = '29 décembre 2026'
 NAV = [('/mentions-legales', 'Mentions légales'), ('/confidentialite', 'Confidentialité'), ('/conditions', "Conditions d'utilisation")]
 
 def page(slug, title, desc, body):
@@ -45,7 +45,7 @@ MENTIONS = '''
 <div class="box"><address><b>Cloudflare, Inc.</b><br>101 Townsend Street, San Francisco, CA 94107, États-Unis<br>Téléphone : +1 650 319 8930<br><a href="https://www.cloudflare.com/" rel="noopener">cloudflare.com</a></address></div>
 <p>Cloudflare sert le site et l'application, conserve les codes de transfert, et héberge les données de la communauté (profils, cordées, sorties partagées, avis et photos) dans des bases de données créées dans la juridiction Union européenne. Les fichiers du site sont publiés depuis GitHub Pages :</p>
 <div class="box"><address><b>GitHub, Inc.</b><br>88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis<br>Téléphone : +1 877 448 4820<br><a href="https://pages.github.com/" rel="noopener">pages.github.com</a></address></div>
-<p>Les messages envoyés depuis l'appli et le compteur anonyme d'utilisateurs sont conservés dans une feuille Google Sheets :</p>
+<p>Depuis le 29 décembre 2026, les messages envoyés depuis l'appli et le compteur anonyme sont eux aussi conservés par Cloudflare, dans la juridiction Union européenne, et l'appli ne contacte plus aucun service Google. Les messages reçus avant cette date restent, deux ans au plus, dans une feuille Google Sheets de l'éditeur :</p>
 <div class="box"><address><b>Google Ireland Limited</b><br>Gordon House, Barrow Street, Dublin 4, Irlande<br>Téléphone : +353 1 543 1000</address></div>
 <p>Le nom de domaine dlichtenauer.fr est enregistré auprès d'Infomaniak Network SA, Genève, Suisse.</p>
 
@@ -92,7 +92,7 @@ PRIVACY = '''
 <p>Tu peux tout exporter (Réglages, Sauvegarde, Exporter) et tout effacer (Réglages, Supprimer mes données). Désinstaller l'appli ou effacer les données du navigateur efface ce qui est sur le téléphone, mais pas ce que tu as partagé en ligne : pour cela, quitte d'abord la communauté. Les membres que tu masques sont notés sur ton téléphone seulement. Le champ « Avec qui » d'une sortie n'est jamais envoyé.</p>
 
 <h2>Cookies et traceurs</h2>
-<p>Randodo ne dépose aucun cookie et n'utilise aucun outil de mesure d'audience, de publicité, d'enregistrement de session ni de pistage, ni sur le site ni dans l'appli : il n'y a donc pas de bandeau à accepter. Le stockage sur ton téléphone décrit plus haut sert uniquement au fonctionnement de l'appli, que tu as demandé (article 82 de la loi Informatique et Libertés). La police de caractères et les photos des lieux du catalogue sont servies par Randodo lui-même, pas par Google ou un autre service ; pour les lieux hors catalogue, les photos viennent de Wikimedia (voir plus bas), qui agit selon ses propres règles.</p>
+<p>Randodo ne dépose aucun cookie et n'utilise aucun outil tiers de mesure d'audience, de publicité, d'enregistrement de session ni de pistage, ni sur le site ni dans l'appli : il n'y a donc pas de bandeau à accepter. Le seul comptage est le compteur anonyme décrit plus bas, fait pour le seul compte de l'éditeur, dispensé de consentement et que tu peux couper. Le stockage sur ton téléphone décrit plus haut sert uniquement au fonctionnement de l'appli, que tu as demandé (article 82 de la loi Informatique et Libertés). La police de caractères et les photos des lieux du catalogue sont servies par Randodo lui-même, pas par Google ou un autre service ; pour les lieux hors catalogue, les photos viennent de Wikimedia (voir plus bas), qui agit selon ses propres règles.</p>
 
 <h2>Ce qui quitte ton téléphone</h2>
 <div class="box proc" id="communaute">
@@ -105,19 +105,19 @@ PRIVACY = '''
 </div>
 <div class="box proc">
 <h3><b>Signalements et modération</b></h3>
-<dl><dt>Données</dt><dd>Pour un signalement : le contenu ou le membre visé, le motif, tes précisions éventuelles, ton identifiant public et la date. Pour une décision : la décision prise, son motif et sa date. Un résumé du signalement (motif, contenu visé, pseudo de son auteur) est aussi envoyé à l'éditeur dans la feuille des messages, pour qu'il le voie vite.</dd><dt>Base légale</dt><dd>Obligations légales de l'hébergeur (loi pour la confiance dans l'économie numérique, règlement européen sur les services numériques) et intérêt légitime de l'éditeur : faire respecter les conditions d'utilisation.</dd><dt>Destinataires</dt><dd>L'éditeur. Le membre signalé ne sait pas qui l'a signalé ; il voit sur son contenu le motif d'un retrait. Les autorités, si la loi l'impose.</dd><dt>Durée</dt><dd>Un an au plus. Un contenu retiré reste visible de son seul auteur, avec le motif, jusqu'à ce qu'il le supprime.</dd></dl>
+<dl><dt>Données</dt><dd>Pour un signalement : le contenu ou le membre visé, le motif, tes précisions éventuelles, ton identifiant public et la date. Pour une décision : la décision prise, son motif et sa date. L'éditeur est prévenu par un simple avis qui ne contient aucune donnée personnelle : le détail reste sur le serveur de la communauté, dans l'Union européenne.</dd><dt>Base légale</dt><dd>Obligations légales de l'hébergeur (loi pour la confiance dans l'économie numérique, règlement européen sur les services numériques) et intérêt légitime de l'éditeur : faire respecter les conditions d'utilisation.</dd><dt>Destinataires</dt><dd>L'éditeur. Le membre signalé ne sait pas qui l'a signalé ; il voit sur son contenu le motif d'un retrait. Les autorités, si la loi l'impose.</dd><dt>Durée</dt><dd>Un an au plus. Un contenu retiré reste visible de son seul auteur, avec le motif, jusqu'à ce qu'il le supprime.</dd></dl>
 </div>
 <div class="box proc">
 <h3><b>Messages</b> « Un souci, une idée ? »</h3>
-<dl><dt>Données</dt><dd>Ton message, ton prénom, la version de l'appli, le modèle de navigateur et de téléphone, la date.</dd><dt>Base légale</dt><dd>Intérêt légitime de l'éditeur : corriger l'appli et te répondre.</dd><dt>Destinataires</dt><dd>L'éditeur. Google, qui héberge la feuille.</dd><dt>Durée</dt><dd>Deux ans au plus après réception.</dd></dl>
+<dl><dt>Données</dt><dd>Ton message, ton prénom s'il est renseigné, la version de l'appli, le type d'appareil (par exemple « iPhone, iOS 18.2 »), la date. Ni adresse IP, ni identifiant de ton téléphone.</dd><dt>Base légale</dt><dd>Intérêt légitime de l'éditeur : corriger l'appli et te répondre.</dd><dt>Destinataires</dt><dd>L'éditeur, qui les lit dans l'appli. Cloudflare, qui héberge la base dans l'Union européenne. L'éditeur reçoit aussi un simple avis « nouveau message », sans son contenu.</dd><dt>Durée</dt><dd>Un an après réception, puis effacement automatique. Les messages reçus avant le 29 décembre 2026 restent deux ans au plus dans la feuille Google de l'éditeur.</dd></dl>
 </div>
 <div class="box proc">
 <h3><b>Code de transfert</b>, seulement si tu en crées un</h3>
-<dl><dt>Données</dt><dd>Une copie de tes données de l'appli (historique, traces, lieux, envies, prénom, clé de ton profil communauté), liée au code.</dd><dt>Base légale</dt><dd>Ta demande : passer tes données d'une adresse ou d'un téléphone à l'autre.</dd><dt>Destinataires</dt><dd>Cloudflare, qui stocke la copie. Personne d'autre que qui connaît le code ne peut la lire.</dd><dt>Durée</dt><dd>Effacée dès que la nouvelle appli l'a récupérée, et sinon automatiquement au bout de 72 heures.</dd></dl>
+<dl><dt>Données</dt><dd>Une copie de tes données de l'appli (historique, traces, lieux, envies, prénom, clé de ton profil communauté), liée au code. Elle est chiffrée avec une clé tirée du code, et le code lui-même n'est pas conservé.</dd><dt>Base légale</dt><dd>Ta demande : passer tes données d'une adresse ou d'un téléphone à l'autre.</dd><dt>Destinataires</dt><dd>Cloudflare, qui stocke la copie chiffrée. Personne d'autre que qui connaît le code ne peut la lire, et les essais de codes à la chaîne sont bloqués.</dd><dt>Durée</dt><dd>Effacée dès que la nouvelle appli l'a récupérée, et sinon automatiquement au bout de 72 heures.</dd></dl>
 </div>
 <div class="box proc">
 <h3><b>Compteur anonyme</b></h3>
-<dl><dt>Données</dt><dd>Un identifiant tiré au hasard, sans lien avec ton prénom, ton téléphone ni ton profil communauté, l'indication « avec un profil » ou « en solo », et la date. Une fois par semaine au plus.</dd><dt>Base légale</dt><dd>Intérêt légitime de l'éditeur : savoir combien de personnes utilisent l'appli. Cette mesure strictement anonyme, faite pour le seul compte de l'éditeur, est dispensée de consentement (article 82 de la loi Informatique et Libertés). Tu peux t'y opposer : Réglages, Vie privée.</dd><dt>Destinataires</dt><dd>L'éditeur. Google, qui héberge la feuille.</dd><dt>Durée</dt><dd>L'identifiant est renouvelé chaque année. Une ligne sans signal depuis six mois est effacée.</dd></dl>
+<dl><dt>Données</dt><dd>L'empreinte d'un identifiant tiré au hasard, sans lien avec ton prénom, ton téléphone ni ton profil communauté, l'indication « avec un profil » ou « en solo », et le jour de la première et de la dernière visite. Une fois par semaine au plus. Ni adresse IP, ni autre information.</dd><dt>Base légale</dt><dd>Intérêt légitime de l'éditeur : savoir combien de personnes utilisent l'appli. Cette mesure strictement anonyme, faite pour le seul compte de l'éditeur, est dispensée de consentement (article 82 de la loi Informatique et Libertés). Tu peux t'y opposer : Réglages, Vie privée.</dd><dt>Destinataires</dt><dd>L'éditeur, qui ne voit que des totaux. Cloudflare, qui héberge la base dans l'Union européenne.</dd><dt>Durée</dt><dd>L'identifiant est renouvelé chaque année. Une ligne est effacée 13 mois après la dernière visite, et aussitôt si tu coupes le compteur.</dd></dl>
 </div>
 <div class="box proc">
 <h3><b>Journaux techniques</b></h3>
@@ -135,13 +135,12 @@ PRIVACY = '''
 <tr><td>OSRM, serveur public de la FOSSGIS</td><td>Temps de route depuis le point de départ que tu as choisi, arrondi à une centaine de mètres</td></tr>
 <tr><td>Photon (Komoot)</td><td>Recherche de communes et de lieux : reçoit le texte que tu tapes</td></tr>
 <tr><td>Wikimedia (Wikipédia, Wikidata, Commons)</td><td>Photos des lieux, avec leur auteur et leur licence</td></tr>
-<tr><td>Serveur de la communauté Randodo (Cloudflare, bases dans l'Union européenne)</td><td>Profil, cordées, sorties partagées, avis, photos, bravos, signalements, et vérification qu'un pseudo n'est pas déjà pris</td></tr>
-<tr><td>Google (Apps Script)</td><td>Messages, compteur anonyme, idées de randos de la semaine</td></tr>
+<tr><td>Serveur de Randodo (Cloudflare, bases dans l'Union européenne)</td><td>Profil, cordées, sorties partagées, avis, photos, bravos, signalements, vérification qu'un pseudo n'est pas déjà pris, messages, compteur anonyme, idées de randos de la semaine</td></tr>
 </table></div>
 <p>Les liens vers d'autres sites (Komoot, AllTrails, Waymarked Trails, Organic Maps, moteur de recherche) ne s'ouvrent que si tu les touches.</p>
 
 <h2>Transferts hors de l'Union européenne</h2>
-<p>Les bases de la communauté sont créées dans la juridiction Union européenne de Cloudflare : les données y sont stockées et traitées dans l'UE. Cloudflare, Inc. et GitHub, Inc. sont des sociétés américaines, et certains de leurs centres de données (pour le site, l'appli et les codes de transfert) sont situés hors de l'UE. Cloudflare indique s'appuyer sur sa certification au Data Privacy Framework UE–États-Unis et sur les clauses contractuelles types de la Commission européenne. Google héberge la feuille des messages depuis Google Ireland Limited et s'appuie sur les mêmes mécanismes pour ses transferts.</p>
+<p>Les bases de la communauté sont créées dans la juridiction Union européenne de Cloudflare : les données y sont stockées et traitées dans l'UE. Cloudflare, Inc. et GitHub, Inc. sont des sociétés américaines, et certains de leurs centres de données (pour le site, l'appli et les codes de transfert) sont situés hors de l'UE. Cloudflare indique s'appuyer sur sa certification au Data Privacy Framework UE–États-Unis et sur les clauses contractuelles types de la Commission européenne. Les idées de randos de la semaine sont lues par le serveur dans une feuille Google de l'éditeur : aucune donnée te concernant n'y part. Les anciens messages restés dans cette feuille sont hébergés par Google Ireland Limited, qui s'appuie sur les mêmes mécanismes pour ses transferts.</p>
 
 <h2>Tes droits</h2>
 <p>Tu peux demander l'accès à tes données, leur rectification, leur effacement, la limitation de leur traitement, leur portabilité, et t'opposer à leur traitement fondé sur l'intérêt légitime. Tu peux retirer ton consentement à tout moment, sans effet sur ce qui a été fait avant. La plupart de ces droits s'exercent directement dans l'appli : Exporter, Télécharger mes données en ligne, Supprimer mes données, Quitter la communauté, rendre une sortie privée, changer de pseudo, couper le compteur. Pour le reste, écris à <a href="mailto:d@dlichtenauer.fr">d@dlichtenauer.fr</a> : réponse sous un mois. Indique ton pseudo pour qu'on retrouve tes données.</p>
@@ -153,7 +152,7 @@ PRIVACY = '''
 <p>L'appli s'utilise sans rien partager, à tout âge. La communauté repose sur le consentement : avant 15 ans, il faut aussi l'accord d'un parent (article 45 de la loi Informatique et Libertés). Avant le premier partage, tu déclares en cochant une case avoir 15 ans ou plus, ou l'accord d'un parent ; l'appli ne demande ni ta date de naissance ni de pièce d'identité, pour ne pas collecter plus que nécessaire. Les photos d'enfants reconnaissables sont interdites dans les avis publics.</p>
 
 <h2>Sécurité</h2>
-<p>Les échanges passent par des connexions chiffrées (HTTPS). Le serveur de la communauté ne garde que des empreintes des clés des téléphones, vérifie à chaque demande qui la fait, ne montre une sortie de cordée qu'aux membres d'une cordée commune, et n'accepte qu'une sortie ou une photo soit modifiée ou retirée que par son auteur. Des limites par jour freinent les abus. Seul l'éditeur accède aux bases et à la feuille des messages, et aux outils de modération. Les messages et le compteur ne sont jamais renvoyés aux utilisateurs.</p>
+<p>Les échanges passent par des connexions chiffrées (HTTPS). Le serveur de la communauté ne garde que des empreintes des clés des téléphones, vérifie à chaque demande qui la fait, ne montre une sortie de cordée qu'aux membres d'une cordée commune, et n'accepte qu'une sortie ou une photo soit modifiée ou retirée que par son auteur. Des limites par jour et par minute freinent les abus. Le site n'exécute que ses propres scripts (politique de sécurité du contenu), refuse d'être affiché dans un autre site et impose les connexions chiffrées (HSTS). Les codes de transfert sont stockés chiffrés. Seul l'éditeur accède aux bases, aux messages et aux outils de modération. Les messages et le compteur ne sont jamais renvoyés aux utilisateurs. En cas de violation de données présentant un risque, l'éditeur prévient la CNIL dans les 72 heures et, si le risque est élevé, les personnes concernées.</p>
 
 <h2>Modifications</h2>
 <p>Cette politique peut évoluer avec l'appli. La date de mise à jour figure en haut de la page. Un changement important est signalé dans l'appli.</p>
@@ -227,7 +226,7 @@ DELETION = '''
 <li><b>Rendre une sortie privée ou la supprimer</b> (Historique, Mes randos, Modifier) : elle disparaît de tes cordées et des avis publics, avec ses photos.</li>
 <li><b>Télécharger mes données en ligne</b> (Réglages, Communauté) : une copie de tout ce que le serveur garde sur toi.</li>
 <li><b>Supprimer mes données</b> (Réglages) : tu quittes la communauté, puis tout ce qui est gardé sur ton téléphone est effacé (historique, traces, envies, réglages).</li>
-<li><b>Couper le compteur anonyme</b> (Réglages, Vie privée) : ton identifiant tiré au hasard s'efface du compteur d'ici six mois.</li>
+<li><b>Couper le compteur anonyme</b> (Réglages, Vie privée) : ton identifiant tiré au hasard est effacé du compteur aussitôt.</li>
 </ul>
 
 <h2>Sans l'appli</h2>

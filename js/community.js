@@ -97,9 +97,12 @@ export async function refreshMe() {
   const n = ++meSeq;
   const j = await call('GET', '/me', undefined, { auth: true });
   const fresh = { ...j, key: await myId(), t: Date.now() };
-  if (n === meSeq) { ME = fresh; await kv.set('cmMe', ME); }
+  if (n === meSeq) { ME = fresh; await kv.set('cmMe', ME); bus.emit('inbox', inboxCount()); }
   return n === meSeq ? ME : fresh;
 }
+// Administrateur : messages non lus + signalements en attente (pastille sur la roue des réglages).
+export const inboxCount = () => (ME && ME.admin && ME.inbox ? (ME.inbox.messages || 0) + (ME.inbox.signalements || 0) : 0);
+function setInbox(ib) { if (ME && ib) { ME = { ...ME, inbox: ib }; kv.set('cmMe', ME); bus.emit('inbox', inboxCount()); } }
 export const isAdmin = () => !!(ME && ME.admin);
 
 export function termsOk() { return settings.get('termsOk', '') === TERMS_V; }
@@ -786,13 +789,51 @@ export async function renderModeration(host) {
       if (img) fetch(apiBase() + '/admin/photo/' + g.target, { headers: { Authorization: 'Bearer ' + deviceKey() } }).then((r) => (r.ok ? r.blob() : null)).then((b) => { if (b) img.src = URL.createObjectURL(b); }).catch(() => {});
       it.querySelectorAll('[data-d]').forEach((b) => {
         const go = async () => {
-          try { paint(await call('POST', '/admin/decide', { kind: g.kind, target: g.target, action: b.dataset.d, reason: it.querySelector('.mod-why').value.trim() })); toast('Décision enregistrée.'); } catch (e) { toast(e.message); }
+          try { paint(await call('POST', '/admin/decide', { kind: g.kind, target: g.target, action: b.dataset.d, reason: it.querySelector('.mod-why').value.trim() })); toast('Décision enregistrée.'); refreshMe().catch(() => {}); } catch (e) { toast(e.message); }
         };
         if (b.dataset.d === 'exclure') holdToConfirm(b, go); else b.onclick = go;
       });
     });
   };
   paint(j);
+}
+
+// ---------- Réglages : messages reçus et fréquentation (Dorian seulement) ----------
+// Les messages « Un souci, une idée ? » sont gardés un an sur le serveur de Randodo, puis effacés.
+export async function renderInbox(host) {
+  if (!host) return;
+  if (!isAdmin()) { host.hidden = true; return; }
+  host.hidden = false;
+  host.innerHTML = '<h3>Messages reçus</h3><div class="loading small"><span class="spin"></span>Messages</div>';
+  let j, st = null;
+  try { [j, st] = await Promise.all([call('GET', '/admin/messages'), call('GET', '/admin/stats').catch(() => null)]); }
+  catch (e) { host.innerHTML = `<h3>Messages reçus</h3><p class="meta">Injoignable : ${esc(e.message)}.</p>`; return; }
+  let list = j.messages || [];
+  const when = (iso) => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }) + ', ' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }); };
+  const paint = () => {
+    const unread = list.filter((m) => !m.lu).length;
+    host.innerHTML = `<h3>Messages reçus${unread ? ` <span class="badge">${unread}</span>` : ''}</h3>
+      ${st ? `<p class="meta">Utilisateurs comptés (anonymes) : <b>${st.semaine}</b> cette semaine, <b>${st.mois}</b> sur 30 jours, dont ${st.solo} en solo. Profils communauté : ${st.profils}.</p>` : ''}
+      ${list.length ? '' : '<p class="meta">Aucun message pour l\'instant.</p>'}
+      ${list.map((m, i) => `<div class="msg-it${m.lu ? '' : ' new'}" data-i="${i}"><p class="msg-meta"><b>${esc(m.who || 'Anonyme')}</b> · ${esc(when(m.created))}${m.version ? ' · ' + esc(m.version) : ''}${m.device ? ' · ' + esc(m.device) : ''}</p>
+        <p class="msg-txt">${esc(m.message)}</p>
+        <div class="row">${m.lu ? '' : '<button type="button" class="btn small" data-m="lu">Marquer comme lu</button>'}<button type="button" class="btn small danger" data-m="del">Effacer</button></div></div>`).join('')}
+      <p class="meta" style="margin-top:8px">Effacés automatiquement au bout d'un an.</p>`;
+    host.querySelectorAll('.msg-it').forEach((it) => {
+      const m = list[+it.dataset.i];
+      it.querySelectorAll('[data-m]').forEach((b) => {
+        const go = async () => {
+          try {
+            const r = await call(b.dataset.m === 'del' ? 'DELETE' : 'POST', '/admin/messages/' + encodeURIComponent(m.id), b.dataset.m === 'del' ? undefined : { lu: true });
+            list = b.dataset.m === 'del' ? list.filter((x) => x.id !== m.id) : list.map((x) => (x.id === m.id ? { ...x, lu: true } : x));
+            setInbox(r.inbox); paint();
+          } catch (e) { toast(e.message); }
+        };
+        if (b.dataset.m === 'del') holdToConfirm(b, go, { ms: 900 }); else b.onclick = go;
+      });
+    });
+  };
+  paint();
 }
 
 // ---------- Invitation reçue par lien (?cordee=CODE) ----------

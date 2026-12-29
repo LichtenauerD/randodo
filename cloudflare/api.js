@@ -89,7 +89,8 @@ function checkName(who) {
 async function getMe(env, m) {
   if (!m) return { member: null, terms: TERMS };
   await touch(env, m);
-  return { member: { ...pubMember(m, true), terms: m.terms, banned: m.banned || null }, cordees: await myCordees(env, m.id), admin: isAdmin(env, m), terms: TERMS };
+  const admin = isAdmin(env, m);
+  return { member: { ...pubMember(m, true), terms: m.terms, banned: m.banned || null }, cordees: await myCordees(env, m.id), admin, ...(admin ? { inbox: await inbox(env) } : {}), terms: TERMS };
 }
 
 async function postMe(req, env, m) {
@@ -458,7 +459,7 @@ async function report(req, env, ctx, m) {
   const reason = REASONS[d.reason] ? d.reason : null;
   if (!kind || !reason) throw new E(400, 'Signalement incomplet');
   const target = String(d.target || '').slice(0, 40);
-  let author = null, label = '';
+  let author = null;
   if (kind === 'sortie') {
     const s = await visible(env, m, target);
     if (!s) throw new E(404, 'Contenu introuvable');
@@ -484,13 +485,103 @@ async function report(req, env, ctx, m) {
   if (kind === 'sortie' && (URGENT_SORTIE.has(reason) || n >= AUTO_HIDE)) {
     await env.DB.prepare('UPDATE sorties SET hidden = COALESCE(hidden, ?) WHERE id = ?').bind(PENDING, target).run(); hidden = true;
   }
-  const a = await env.DB.prepare('SELECT who FROM members WHERE id = ?').bind(author).first();
-  label = `${kind} ${target} de « ${a ? a.who : '?'} »`;
-  if (env.SCRIPT_URL) {
-    const message = `SIGNALEMENT : ${REASONS[reason]}. ${label}. ${n} signalement${n > 1 ? 's' : ''} ouvert${n > 1 ? 's' : ''}.${hidden ? ' Retiré automatiquement en attendant ton examen.' : ''} À traiter dans l'appli : Réglages, Modération.`;
-    ctx.waitUntil(fetch(env.SCRIPT_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'feedback', owner: 'serveur', who: 'Modération', version: 'serveur', screen: 'signalement', message, device: '' }) }).catch(() => {}));
-  }
+  // Avis sans aucune donnée personnelle (ni pseudo, ni contenu) : seulement quand c'est le premier signalement en attente.
+  const open = await env.DB.prepare('SELECT COUNT(DISTINCT kind || target) AS n FROM reports WHERE status = \'ouvert\'').first();
+  if (open && open.n === 1) notify(env, ctx, 'Nouveau signalement à examiner dans l\'appli : Réglages, Modération.');
   return { ok: true, hidden };
+}
+
+// ---------- Messages de retour, compteur anonyme, idées de la semaine ----------
+// Ces trois services passaient par un script Google appelé depuis le téléphone. Ils sont maintenant ici :
+// le téléphone ne parle plus qu'à ce serveur (données dans l'UE), et aucune donnée personnelle ne part chez Google.
+const MSG_DAY = 300; // messages par jour au plus, tous expéditeurs confondus
+async function limitIp(req, env, prefix) {
+  if (!env.RL_REG) return;
+  const ip = req.headers.get('CF-Connecting-IP') || 'local';
+  const { success } = await env.RL_REG.limit({ key: prefix + ':' + ip });
+  if (!success) throw new E(429, 'Trop de tentatives, réessaie dans une minute.');
+}
+// Avis à l'administrateur dans sa feuille Google : un texte fixe, sans aucune donnée personnelle.
+function notify(env, ctx, message) {
+  if (!env.SCRIPT_URL || !ctx) return;
+  ctx.waitUntil(fetch(env.SCRIPT_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ action: 'feedback', owner: 'serveur', who: 'Randodo', version: 'serveur', screen: 'avis', message, device: '' }) }).catch(() => {}));
+}
+async function postMessage(req, env, ctx) {
+  await limitIp(req, env, 'msg');
+  const d = await readJson(req);
+  const message = text(d.message, 4000);
+  if (message.length < 3) throw new E(400, 'Message trop court');
+  const day = await env.DB.prepare('SELECT COUNT(*) AS n FROM messages WHERE created >= ?').bind(today()).first();
+  if (day && day.n >= MSG_DAY) throw new E(429, 'Trop de messages aujourd\'hui, réessaie demain.');
+  const unread = await env.DB.prepare('SELECT COUNT(*) AS n FROM messages WHERE lu = 0').first();
+  await env.DB.prepare('INSERT INTO messages (id, created, who, version, screen, device, message) VALUES (?, ?, ?, ?, ?, ?, ?)')
+    .bind(rid(), now(), text(d.who, 40), text(d.version, 20), text(d.screen, 40), text(d.device, 80), message).run();
+  if (!unread || !unread.n) notify(env, ctx, 'Nouveau message reçu. À lire dans l\'appli : Réglages, Messages.');
+  return { ok: true };
+}
+// Compteur anonyme : on ne garde que l'empreinte d'un identifiant tiré au hasard par le téléphone (renouvelé chaque année),
+// le jour de la première et de la dernière visite, et « solo ou profil ». Ni adresse IP, ni lien avec un profil.
+async function ping(req, env) {
+  await limitIp(req, env, 'ping');
+  const d = await readJson(req);
+  const anon = String(d.anon || '');
+  if (!/^[a-z0-9]{8,40}$/i.test(anon)) throw new E(400, 'Identifiant invalide');
+  const h = (await sha('randodo-anon:' + anon)).slice(0, 24), t = today();
+  await env.DB.prepare('INSERT INTO pings (anon, solo, first, seen) VALUES (?1, ?2, ?3, ?3) ON CONFLICT(anon) DO UPDATE SET solo = ?2, seen = ?3')
+    .bind(h, d.solo === false ? 0 : 1, t).run();
+  return { ok: true };
+}
+// Compteur coupé dans les réglages : la ligne est effacée aussitôt.
+async function unping(req, env) {
+  await limitIp(req, env, 'ping');
+  const anon = String((await readJson(req)).anon || '');
+  if (!/^[a-z0-9]{8,40}$/i.test(anon)) throw new E(400, 'Identifiant invalide');
+  await env.DB.prepare('DELETE FROM pings WHERE anon = ?').bind((await sha('randodo-anon:' + anon)).slice(0, 24)).run();
+  return { ok: true };
+}
+// Idées repérées sur le web : lues par le serveur dans la feuille Google (aucune donnée du visiteur n'y part), gardées 6 h.
+const IDEA_KEY = 'https://randodo.dlichtenauer.fr/__cache/idees';
+const safeLink = (u) => (/^https:\/\/[^\s"'<>]+$/i.test(String(u || '')) ? String(u).slice(0, 500) : '');
+async function ideas(env, ctx) {
+  const cache = typeof caches !== 'undefined' ? caches.default : null;
+  const hit = cache ? await cache.match(IDEA_KEY) : null;
+  const out = (list, age) => new Response(JSON.stringify({ suggestions: list }), { headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=' + age } });
+  if (hit) return out((await hit.json()).suggestions || [], 1800);
+  let list = [];
+  try {
+    if (env.SCRIPT_URL) {
+      const r = await fetch(env.SCRIPT_URL + '?action=list', { redirect: 'follow' });
+      const j = await r.json();
+      list = (Array.isArray(j.suggestions) ? j.suggestions : []).filter((x) => x && x.title).slice(0, 60).map((x) => ({
+        title: text(x.title, 140), place: text(x.place, 80), level: ['facile', 'moyenne', 'difficile'].includes(x.level) ? x.level : '',
+        km: num(x.km, 0, 200), why: text(x.why, 400), url: safeLink(x.url), source: text(x.source, 60), week: text(x.week, 12),
+        lat: num(x.lat, -90, 90), lon: num(x.lon, -180, 180),
+      }));
+    }
+  } catch { list = []; }
+  if (cache && list.length) ctx.waitUntil(cache.put(IDEA_KEY, new Response(JSON.stringify({ suggestions: list }), { headers: { 'Cache-Control': 'max-age=21600' } })));
+  return out(list, list.length ? 1800 : 120);
+}
+async function adminMessages(env) {
+  const rs = (await env.DB.prepare('SELECT id, created, who, version, screen, device, message, lu FROM messages ORDER BY created DESC LIMIT 200').all()).results;
+  return { messages: rs.map((r) => ({ ...r, lu: !!r.lu })) };
+}
+async function adminStats(env) {
+  const d = (n) => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);
+  const q = (sql, ...b) => env.DB.prepare(sql).bind(...b).first();
+  const [w, m, s, p] = await Promise.all([
+    q('SELECT COUNT(*) AS n FROM pings WHERE seen >= ?', d(7)), q('SELECT COUNT(*) AS n FROM pings WHERE seen >= ?', d(30)),
+    q('SELECT COUNT(*) AS n FROM pings WHERE seen >= ? AND solo = 1', d(30)), q('SELECT COUNT(*) AS n FROM members WHERE banned IS NULL'),
+  ]);
+  return { semaine: w ? w.n : 0, mois: m ? m.n : 0, solo: s ? s.n : 0, profils: p ? p.n : 0 };
+}
+async function inbox(env) {
+  const [a, b] = await Promise.all([
+    env.DB.prepare('SELECT COUNT(*) AS n FROM messages WHERE lu = 0').first(),
+    env.DB.prepare('SELECT COUNT(DISTINCT kind || target) AS n FROM reports WHERE status = \'ouvert\'').first(),
+  ]);
+  return { messages: a ? a.n : 0, signalements: b ? b.n : 0 };
 }
 
 async function adminReports(env) {
@@ -551,7 +642,8 @@ async function adminPhoto(env, id, thumb) {
   return new Response(new Uint8Array(row.b), { headers: { 'Content-Type': 'image/jpeg', 'Cache-Control': 'private, no-store' } });
 }
 
-// Ménage quotidien : profils sans visite depuis deux ans, signalements de plus d'un an, compteurs.
+// Ménage quotidien : profils sans visite depuis deux ans, signalements et messages de plus d'un an,
+// compteur anonyme 13 mois après la dernière visite, compteurs d'abus au bout de deux jours.
 export async function purge(env) {
   const lim = new Date(Date.now() - 730 * 864e5).toISOString();
   const old = (await env.DB.prepare('SELECT id FROM members WHERE seen < ? LIMIT 4').bind(lim).all()).results;
@@ -560,6 +652,8 @@ export async function purge(env) {
     env.DB.prepare('DELETE FROM reports WHERE created < ?').bind(new Date(Date.now() - 365 * 864e5).toISOString()),
     env.DB.prepare('DELETE FROM usage WHERE day < ?').bind(new Date(Date.now() - 2 * 864e5).toISOString().slice(0, 10)),
     env.DB.prepare('DELETE FROM photos WHERE sortie NOT IN (SELECT id FROM sorties)'),
+    env.DB.prepare('DELETE FROM messages WHERE created < ?').bind(new Date(Date.now() - 365 * 864e5).toISOString()),
+    env.DB.prepare('DELETE FROM pings WHERE seen < ?').bind(new Date(Date.now() - 395 * 864e5).toISOString().slice(0, 10)),
   ]);
 }
 
@@ -573,6 +667,10 @@ async function route(req, env, ctx, url, p) {
     return { taken: who.length >= 2 && !(await nameFree(env, who, me ? me.id : null)) };
   }
   if (a === 'public' && M === 'GET') return publicFeed(env, await auth(req, env, false), url);
+  if (a === 'messages' && !b && M === 'POST') return postMessage(req, env, ctx);
+  if (a === 'ping' && !b && M === 'POST') return ping(req, env);
+  if (a === 'ping' && !b && M === 'DELETE') return unping(req, env);
+  if (a === 'idees' && !b && M === 'GET') return ideas(env, ctx);
   if (a === 'me' && !b) {
     if (M === 'GET') return getMe(env, await auth(req, env, false));
     if (M === 'POST') return postMe(req, env, await auth(req, env, false));
@@ -603,6 +701,10 @@ async function route(req, env, ctx, url, p) {
     if (b === 'reports' && M === 'GET') return adminReports(env);
     if (b === 'decide' && M === 'POST') return decide(req, env, m);
     if (b === 'photo' && c && M === 'GET') return adminPhoto(env, c.replace(/\.t$/, ''), c.endsWith('.t'));
+    if (b === 'messages' && !c && M === 'GET') return adminMessages(env);
+    if (b === 'messages' && c && M === 'POST') { await env.DB.prepare('UPDATE messages SET lu = 1 WHERE id = ?').bind(c).run(); return { ok: true, inbox: await inbox(env) }; }
+    if (b === 'messages' && c && M === 'DELETE') { await env.DB.prepare('DELETE FROM messages WHERE id = ?').bind(c).run(); return { ok: true, inbox: await inbox(env) }; }
+    if (b === 'stats' && M === 'GET') return adminStats(env);
   }
   throw new E(404, 'Adresse inconnue');
 }

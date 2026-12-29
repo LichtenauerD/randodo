@@ -148,6 +148,8 @@ async function boot() {
   map.on('click', () => { $('#results').hidden = true; $('#search').blur(); });
 
   $('#btn-layer').onclick = openLayers;
+  // Administrateur : pastille sur la roue quand des messages ou des signalements attendent.
+  bus.on('inbox', (n) => { $('#gear').classList.toggle('dot', n > 0); $('#gear').setAttribute('aria-label', n > 0 ? `Réglages, ${n} élément${n > 1 ? 's' : ''} à traiter` : 'Réglages'); });
   bus.on('layerfail', (label) => toast(`Le fond « ${label} » ne répond pas : retour au plan général.`, 5000));
   $('#btn-locate').onclick = () => {
     if (isGuiding()) { recenter(); return; }

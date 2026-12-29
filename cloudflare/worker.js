@@ -34,11 +34,36 @@ const cors = (req, env = {}) => {
   const allowed = o === OLD_SITE || o === HOST || dev.includes(o);
   return allowed ? { 'Access-Control-Allow-Origin': o, 'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type, Authorization', 'Access-Control-Max-Age': '86400', Vary: 'Origin' } : { Vary: 'Origin' };
 };
-const json = (req, data, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...cors(req) } });
+const json = (req, data, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', ...cors(req) } });
 
 function newCode() {
   const b = crypto.getRandomValues(new Uint8Array(6));
   return Array.from(b, (x) => ALPHABET[x % ALPHABET.length]).join('');
+}
+
+// Les copies de transfert sont chiffrées (AES-256-GCM) avec une clé tirée du code et d'un secret du serveur
+// (TRANSFER_SECRET), et rangées sous une autre empreinte du code : ni le code ni les données en clair ne sont stockés.
+const te = new TextEncoder();
+async function sealing(env, code) {
+  const k = await crypto.subtle.importKey('raw', te.encode(env.TRANSFER_SECRET || 'randodo-transfert'), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const mac = async (s) => new Uint8Array(await crypto.subtle.sign('HMAC', k, te.encode(s)));
+  const id = 't1:' + [...(await mac('id:' + code)).slice(0, 16)].map((b) => b.toString(16).padStart(2, '0')).join('');
+  const key = await crypto.subtle.importKey('raw', await mac('cle:' + code), 'AES-GCM', false, ['encrypt', 'decrypt']);
+  return { id, key };
+}
+async function seal(env, code, body) {
+  const { id, key } = await sealing(env, code);
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, te.encode(body)));
+  const out = new Uint8Array(12 + ct.length); out.set(iv); out.set(ct, 12);
+  await env.TRANSFER.put(id, out, { expirationTtl: TTL });
+}
+async function unseal(env, code) {
+  const { id, key } = await sealing(env, code);
+  const b = await env.TRANSFER.get(id, 'arrayBuffer');
+  if (!b) return { id, text: await env.TRANSFER.get(code), legacy: true }; // codes créés avant le chiffrement (effacés sous 72 h)
+  try { return { id, text: new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: new Uint8Array(b, 0, 12) }, key, new Uint8Array(b, 12))) }; }
+  catch { return { id, text: null }; }
 }
 
 async function transfer(req, env, url) {
@@ -51,35 +76,69 @@ async function transfer(req, env, url) {
     if (body.length > MAX_BYTES) return json(req, { error: 'Données trop volumineuses' }, 413);
     try { const d = JSON.parse(body); if (!d || d.app !== 'randodo') throw 0; } catch { return json(req, { error: 'Format inconnu' }, 400); }
     let c = newCode();
-    for (let i = 0; i < 4 && (await env.TRANSFER.get(c)); i++) c = newCode();
-    await env.TRANSFER.put(c, body, { expirationTtl: TTL });
+    for (let i = 0; i < 4 && (await env.TRANSFER.get((await sealing(env, c)).id)); i++) c = newCode();
+    await seal(env, c, body);
     return json(req, { code: c, expiresIn: TTL });
+  }
+  if (env.RL_REG) {
+    const { success } = await env.RL_REG.limit({ key: 'tr:' + (req.headers.get('CF-Connecting-IP') || 'local') });
+    if (!success) return json(req, { error: 'Trop de tentatives, réessaie dans une minute.' }, 429);
   }
   if (!/^[A-Z2-9]{6}$/.test(code)) return json(req, { error: 'Code invalide' }, 400);
   if (req.method === 'GET') {
-    const v = await env.TRANSFER.get(code);
+    const v = (await unseal(env, code)).text;
     if (!v) return json(req, { error: 'Code inconnu ou expiré' }, 404);
-    return new Response(v, { headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...cors(req) } });
+    return new Response(v, { headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', ...cors(req) } });
   }
-  if (req.method === 'DELETE') { await env.TRANSFER.delete(code); return json(req, { ok: true }); }
+  if (req.method === 'DELETE') { const { id } = await sealing(env, code); await Promise.all([env.TRANSFER.delete(id), env.TRANSFER.delete(code)]); return json(req, { ok: true }); }
   return json(req, { error: 'Méthode non permise' }, 405);
 }
 
-const redirect = (to, status = 302) => new Response(null, { status, headers: { Location: to, 'Cache-Control': 'no-store' } });
+const redirect = (to, status = 302) => new Response(null, { status, headers: { Location: to, 'Cache-Control': 'no-store', 'Strict-Transport-Security': HSTS } });
 
 const NOT_FOUND = `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Page introuvable, Randodo</title><link rel="stylesheet" href="/legal.css"></head>
 <body><main><h1>Page introuvable</h1><p>Cette adresse n'existe pas, ou plus.</p><p><a href="/">Découvrir Randodo</a> · <a href="/app/">Ouvrir l'appli</a></p></main></body></html>`;
 
-async function relay(req, path, search) {
-  const fresh = /\.(html|webmanifest)$|\/sw\.js$/.test(path);
-  const r = await fetch(ORIGIN + path + search, { cf: { cacheEverything: true, cacheTtl: fresh ? 0 : 300 } });
-  if (r.status === 404 && !path.startsWith('/site/')) return new Response(NOT_FOUND, { status: 404, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' } });
-  const h = new Headers(r.headers);
-  for (const k of ['x-github-request-id', 'x-served-by', 'x-cache', 'x-cache-hits', 'x-timer', 'x-fastly-request-id', 'via', 'x-proxy-cache', 'access-control-allow-origin']) h.delete(k);
+// En-têtes de sécurité, sur toutes les pages.
+// CSP : seuls les scripts de ce site s'exécutent. Les scripts écrits dans une page (page de présentation) sont autorisés
+// un par un par leur empreinte, calculée ici à chaque envoi : une modification de la page ne casse donc rien.
+const HSTS = 'max-age=31536000; includeSubDomains';
+function secure(h) {
+  h.set('Strict-Transport-Security', HSTS);
   h.set('X-Content-Type-Options', 'nosniff');
   h.set('Referrer-Policy', 'strict-origin-when-cross-origin');
-  h.set('Permissions-Policy', 'geolocation=(self), camera=(), microphone=(), interest-cohort=()');
+  h.set('Permissions-Policy', 'geolocation=(self), camera=(), microphone=(), payment=(), usb=(), interest-cohort=(), browsing-topics=()');
+  return h;
+}
+async function csp(html, env = {}) {
+  const dev = String(env.DEV_ORIGINS || '').split(',').map((x) => x.trim()).filter(Boolean).join(' ');
+  const hashes = [];
+  for (const m of html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)) {
+    const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(m[1]));
+    hashes.push(`'sha256-${btoa(String.fromCharCode(...new Uint8Array(d)))}'`);
+  }
+  return ["default-src 'self'", `script-src 'self'${hashes.length ? ' ' + hashes.join(' ') : ''}`, "style-src 'self' 'unsafe-inline'",
+    `img-src 'self' data: blob: https:${dev ? ' ' + dev : ''}`, `connect-src 'self' https:${dev ? ' ' + dev : ''}`, "font-src 'self'", "media-src 'self' blob:", "worker-src 'self'",
+    "manifest-src 'self'", "object-src 'none'", "base-uri 'self'", "form-action 'self'", "frame-ancestors 'none'", ...(dev ? [] : ['upgrade-insecure-requests'])].join('; ');
+}
+async function htmlResponse(req, html, status, h, env) {
+  h.set('Content-Security-Policy', await csp(html, env));
+  h.set('X-Frame-Options', 'DENY');
+  h.set('Cross-Origin-Opener-Policy', 'same-origin');
+  return new Response(req.method === 'HEAD' ? null : html, { status, headers: h });
+}
+const notFound = (req, env) => htmlResponse(req, NOT_FOUND, 404, secure(new Headers({ 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' })), env);
+
+// PAGES_ORIGIN : seulement pour les essais en local (sinon GitHub Pages).
+async function relay(req, env, path, search) {
+  const fresh = /\.(html|webmanifest)$|\/sw\.js$/.test(path);
+  const r = await fetch((env.PAGES_ORIGIN || ORIGIN) + path + search, { cf: { cacheEverything: true, cacheTtl: fresh ? 0 : 300 } });
+  if (r.status === 404 && !path.startsWith('/site/')) return notFound(req, env);
+  const h = new Headers(r.headers);
+  for (const k of ['x-github-request-id', 'x-served-by', 'x-cache', 'x-cache-hits', 'x-timer', 'x-fastly-request-id', 'via', 'x-proxy-cache', 'access-control-allow-origin']) h.delete(k);
+  secure(h);
   if (fresh) h.set('Cache-Control', 'no-cache');
+  if (/text\/html/.test(h.get('Content-Type') || '') && r.ok) { h.delete('Content-Length'); h.delete('Content-Encoding'); return htmlResponse(req, await r.text(), r.status, h, env); }
   return new Response(req.method === 'HEAD' ? null : r.body, { status: r.status, headers: h });
 }
 
@@ -94,16 +153,16 @@ export default {
     if (ph) return servePhoto(req, env, ctx, ph[1], !!ph[2]);
     // Liens partagés avant le déménagement de l'appli sous /app/ (?lieu=…, ?tab=…), et invitations de cordée (?cordee=…).
     if (path === '/' && /(^|[?&])(lieu|rando|tab|cordee)=/.test(url.search)) return redirect(HOST + '/app/' + url.search);
-    if (SITE[path]) return relay(req, SITE[path], '');
+    if (SITE[path]) return relay(req, env, SITE[path], '');
     if (/^\/(mentions-legales|confidentialite|conditions|suppression-des-donnees)\/$/.test(path)) return redirect(HOST + path.slice(0, -1), 301);
     if (path === '/app') return redirect(HOST + '/app/' + url.search, 301);
     if (path.startsWith('/app/')) {
       let p = path.slice(4);
       if (p.endsWith('/')) p += 'index.html';
-      return relay(req, p, url.search);
+      return relay(req, env, p, url.search);
     }
     if (OLD_APP.test(path)) return redirect(HOST + '/app' + path + url.search, 301);
-    return new Response(req.method === 'HEAD' ? null : NOT_FOUND, { status: 404, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' } });
+    return notFound(req, env);
   },
   // Ménage quotidien de la base communauté (durées de conservation annoncées dans la politique de confidentialité).
   async scheduled(event, env, ctx) { ctx.waitUntil(purge(env)); },
