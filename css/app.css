@@ -153,6 +153,8 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round
 .warns li::before { content: ""; position: absolute; left: 3px; top: 6px; width: 9px; height: 9px; border-radius: 50%; background: var(--balise); }
 .profile { width: 100%; height: 74px; display: block; margin-top: 6px; }
 .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.actions .btn:not(.wide) { padding-inline: 8px; gap: 6px; letter-spacing: -0.005em; }
+@media (min-width: 360px) { .actions .btn:not(.wide) { white-space: nowrap; } }
 .btn { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 8px 12px; border-radius: 12px; background: var(--papier); border: 1.5px solid var(--trait); font-weight: 600; font-size: 0.95rem; text-align: center; }
 .btn svg { width: 18px; height: 18px; flex: none; }
 .btn.main { background: var(--sapin); border-color: var(--sapin); color: #fff; }

@@ -554,7 +554,7 @@ async function ideas(env, ctx) {
       const r = await fetch(env.SCRIPT_URL + '?action=list', { redirect: 'follow' });
       const j = await r.json();
       list = (Array.isArray(j.suggestions) ? j.suggestions : []).filter((x) => x && x.title).slice(0, 60).map((x) => ({
-        title: text(x.title, 140), place: text(x.place, 80), level: ['facile', 'moyenne', 'difficile'].includes(x.level) ? x.level : '',
+        title: text(x.title, 140), place: text(x.place, 80), type: /^[a-z]{2,12}$/.test(String(x.type || '')) ? x.type : '', level: ['facile', 'moyenne', 'difficile'].includes(x.level) ? x.level : '',
         km: num(x.km, 0, 200), why: text(x.why, 400), url: safeLink(x.url), source: text(x.source, 60), week: text(x.week, 12),
         lat: num(x.lat, -90, 90), lon: num(x.lon, -180, 180),
       }));
