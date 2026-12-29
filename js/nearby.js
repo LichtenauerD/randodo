@@ -3,7 +3,7 @@
 import { TYPES } from './config.js';
 import { thumbOf } from './places.js';
 import { store, bus } from './state.js';
-import { glyph, highlight } from './map.js';
+import { glyph, highlight, mapState } from './map.js';
 import { openPlace, sheetOpen } from './sheet.js';
 import { esc } from './util.js';
 import { morph } from './motion.js';
@@ -28,7 +28,8 @@ export function initNearby() {
     const p = b && items.find((x) => x.id === b.dataset.id);
     if (p) morph(b.querySelector('.nb-ph'), () => openPlace(p), () => document.querySelector('#sheet .place-head.has-hero .photo'));
   });
-  sync();
+  // La carte a déjà pu se dessiner avant ce module : on part de ce qu'elle affiche.
+  render(mapState.near);
 }
 
 function card(p) {

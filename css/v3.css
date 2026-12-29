@@ -424,3 +424,4 @@ body[data-tab=carte].has-nearby:not(.guiding) #map .leaflet-bottom { bottom: cal
 .tile .ph:not([data-bg]) svg { width: 58px; height: 58px; stroke-width: 1.3; }
 @media (prefers-reduced-motion: reduce) { .quick.acts .act.heart.fill-now::after { animation: none; display: none; } }
 .vt-on .sheet.enter, .vt-on .page.slide-l, .vt-on .page.slide-r { animation: none; }
+.wx-sun, .wx-sun span { text-align: left; }

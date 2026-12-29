@@ -27,7 +27,7 @@ export let map;
 let base, markers, traceLayer, corridorLayer, meMarker, meCircle, extra;
 const shown = new Map(); // id -> { marker, sig }
 let onPick = () => {};
-export const mapState = { visible: [], hint: '' };
+export const mapState = { visible: [], near: [], hint: '' };
 
 export function initMap(pick) {
   onPick = pick;
@@ -176,6 +176,7 @@ function draw(list, zoom) {
   const c = map.getCenter(), vb = map.getBounds();
   const near = items.filter((p) => big.has(p.id) && vb.contains([p.lat, p.lon]))
     .map((p) => [map.distance(c, [p.lat, p.lon]), p]).sort((a, b) => a[0] - b[0]).slice(0, 12).map((x) => x[1]);
+  mapState.near = near;
   bus.emit('mapdrawn', near);
   fetchImages(items.filter((p) => big.has(p.id)), () => refresh());
 }
