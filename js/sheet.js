@@ -4,6 +4,7 @@ import { idealHike, idealLabel, isHidden } from './ideal.js';
 import { weatherHtml, bindWeather } from './weather.js';
 import { CONFIG, TYPES, seasonNote } from './config.js';
 import { hikesFor, loadCircuit, ensureCorridor } from './hikes.js';
+import { overpass } from './overpass.js';
 import { imageOf, fillCredits } from './places.js';
 import { store, want, fits, wantActive, bus } from './state.js';
 import { showTrace, clearTrace, glyph, focus, map, wakeTiles } from './map.js';
@@ -112,7 +113,7 @@ function liftHtml(h) {
   const l = h.start.lift;
   const of = LIFT_OF[l.type] || 'de la remontée';
   const url = `https://www.google.com/maps/dir/?api=1&destination=${l.lat.toFixed(5)},${l.lon.toFixed(5)}`;
-  return `<div class="start-box lift"><p><b>Montée en ${esc(l.type)}</b>${l.name ? ` : ${esc(l.name)}` : ''}. La rando part de l'arrivée en haut. <span class="note">Remontée payante, ouverte selon la saison et la météo : vérifie les horaires avant de partir, et l'heure de la dernière descente.</span></p><a class="btn small wide" href="${url}" target="_blank" rel="noopener">Itinéraire jusqu'à la station ${of}</a></div>`;
+  return `<div class="start-box lift"><p><b>Montée en ${esc(l.type)}</b>${l.name ? ` : ${esc(l.name)}` : ''}. La rando part de l'arrivée en haut. <span class="note">Remontée payante, ouverte selon la saison et la météo : vérifie les horaires avant de partir, et l'heure de la dernière descente.</span></p><a class="btn small wide" href="${url}" target="_blank" rel="noopener">Itinéraire jusqu'à la station ${of}</a>${transitHtml(l)}</div>`;
 }
 function startHtml(h) {
   if (!h.start || h.start.kind === 'import') return '';
@@ -120,7 +121,46 @@ function startHtml(h) {
   const [what, btn, tip] = START[h.start.kind] || START.route;
   const name = h.start.name ? ` : ${esc(h.start.name)}` : '';
   const url = `https://www.google.com/maps/dir/?api=1&destination=${h.start.lat.toFixed(5)},${h.start.lon.toFixed(5)}`;
-  return `<div class="start-box"><p><b>${what}</b>${name}.${tip ? ` <span class="note">${tip}</span>` : ''}</p><a class="btn small wide" href="${url}" target="_blank" rel="noopener">${btn}</a></div>`;
+  return `<div class="start-box"><p><b>${what}</b>${name}.${tip ? ` <span class="note">${tip}</span>` : ''}</p><a class="btn small wide" href="${url}" target="_blank" rel="noopener">${btn}</a>${transitHtml(h.start)}</div>`;
+}
+// Sans voiture : arrêts de bus, gares et remontées proches du départ (OpenStreetMap, à la demande),
+// puis l'itinéraire en transports en commun jusqu'au départ.
+const transitHtml = (pt) => `<button type="button" class="btn small wide" id="a-transit" data-lat="${pt.lat.toFixed(5)}" data-lon="${pt.lon.toFixed(5)}">En train ou en bus</button><div class="transit" id="transit-box" hidden></div>`;
+const STOP_KIND = { gare: 'Gare', bus: 'Arrêt de bus', tram: 'Arrêt de tram', remontee: 'Remontée' };
+function distM(a, b) {
+  const r = Math.PI / 180, x = (b[1] - a[1]) * r * Math.cos(((a[0] + b[0]) / 2) * r), y = (b[0] - a[0]) * r;
+  return Math.sqrt(x * x + y * y) * 6371000;
+}
+export async function showTransit(btn) {
+  const box = btn.nextElementSibling;
+  const lat = +btn.dataset.lat, lon = +btn.dataset.lon;
+  const dir = `https://www.google.com/maps/dir/?api=1&destination=${lat.toFixed(5)},${lon.toFixed(5)}&travelmode=transit`;
+  btn.hidden = true; box.hidden = false;
+  box.innerHTML = '<div class="loading small" role="status"><span class="spin"></span>Arrêts proches du départ</div>';
+  let stops = [];
+  try {
+    const q = `[out:json][timeout:20];(node(around:1600,${lat},${lon})[railway~"^(station|halt)$"];node(around:1000,${lat},${lon})[highway=bus_stop];node(around:1000,${lat},${lon})[public_transport=platform][bus=yes];node(around:1000,${lat},${lon})[railway=tram_stop];node(around:1600,${lat},${lon})[aerialway=station];);out body 80;`;
+    const els = await overpass(q, 25000);
+    const seen = new Map();
+    for (const e of els || []) {
+      if (e.lat == null) continue;
+      const t = e.tags || {};
+      const kind = t.railway === 'station' || t.railway === 'halt' ? 'gare' : t.railway === 'tram_stop' ? 'tram' : t.aerialway ? 'remontee' : 'bus';
+      const name = String(t.name || '').trim() || (kind === 'bus' ? 'Arrêt sans nom' : STOP_KIND[kind]);
+      const d = Math.round(distM([lat, lon], [e.lat, e.lon]) * 1.25);
+      const k = kind + '|' + name.toLowerCase();
+      if (!seen.has(k) || seen.get(k).d > d) seen.set(k, { kind, name, d });
+    }
+    const rank = (x) => (x.kind === 'gare' && x.d < 1800 ? 0 : 1); // une gare à distance de marche passe devant
+    let all = [...seen.values()];
+    if (all.some((x) => x.name !== 'Arrêt sans nom')) all = all.filter((x) => x.name !== 'Arrêt sans nom');
+    stops = all.sort((a, b) => rank(a) - rank(b) || a.d - b.d).slice(0, 3);
+  } catch { stops = null; }
+  const walk = (d) => `${d < 1000 ? Math.round(d / 10) * 10 + ' m' : fmtKm(d)}, ${Math.max(1, Math.round(d / 75))} min à pied`;
+  box.innerHTML = (stops === null ? '<p class="note">Arrêts introuvables pour le moment (réseau ?). L\'itinéraire en transports te proposera les plus proches.</p>'
+    : stops.length ? `<ul class="stops">${stops.map((x) => `<li><b>${esc(STOP_KIND[x.kind])}</b> ${esc(x.name)}<span class="note">${walk(x.d)}</span></li>`).join('')}</ul>`
+    : '<p class="note">Aucun arrêt repéré à moins d\'un quart d\'heure à pied du départ : l\'itinéraire en transports te proposera le plus proche.</p>')
+    + `<a class="btn small wide" href="${dir}" target="_blank" rel="noopener">Itinéraire en transports en commun</a><p class="note">Vérifie les horaires : en montagne, bien des lignes ne roulent qu'en saison ou le week-end.</p>`;
 }
 
 export function closeSheet() {
@@ -450,6 +490,7 @@ export function openHike(h, ctx = {}) {
   el().classList.add('half');
   // Le tracé tient en entier dans la partie de carte visible au-dessus de la fiche (hauteur réelle de la fiche).
   showTrace(h, { corridor: true, pad: { top: 84, bottom: Math.max(el().offsetHeight, Math.round(window.innerHeight * 0.5)) + 14 } });
+  if ($('#a-transit')) $('#a-transit').onclick = (e) => showTransit(e.currentTarget);
   if ($('#back')) $('#back').onclick = (e) => {
     const back = () => { clearTrace(); reopenPlace(); };
     if (e && e.detail === -1) return back(); // retour glissé : la fiche est déjà partie sur le côté
