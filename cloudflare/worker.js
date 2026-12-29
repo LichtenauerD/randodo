@@ -145,7 +145,8 @@ async function preview(env, html, search) {
   if (!d || !Array.isArray(d.hikes) || !d.hikes.length || !d.hikes[0].place) return html;
   const place = d.hikes[0].place, n = parseInt(q.get('rando') || '', 10);
   const h = n > 0 ? d.hikes.find((x) => x.id === `${slug}-${n}`) : null;
-  const dur = (m) => (m >= 60 ? `${Math.floor(m / 60)} h ${String(Math.round(m % 60)).padStart(2, '0')}` : `${Math.round(m)} min`);
+  // Même arrondi que dans l'appli (5 minutes).
+  const dur = (min) => { const hh = Math.floor(min / 60), mm = Math.round((min % 60) / 5) * 5; return mm === 60 ? `${hh + 1} h` : !hh ? `${mm} min` : `${hh} h${mm ? ' ' + String(mm).padStart(2, '0') : ''}`; };
   const title = h ? (h.title.toLowerCase().includes(String(place.name).toLowerCase()) ? h.title : `${h.title}, ${place.name}`) : `${place.name}, ${d.hikes.length} randonnées`;
   let desc = h ? `${(h.meters / 1000).toFixed(1).replace('.', ',')} km, ${Math.round(h.up || 0)} m de montée, ${dur(h.minutes || 0)} de marche, niveau ${LV_FR[h.level] || h.level}. À suivre même sans réseau avec Randodo.`
     : `${d.hikes.length} randonnées sur place, de la plus facile à la plus sportive, à suivre même sans réseau avec Randodo.`;
