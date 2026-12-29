@@ -35,7 +35,8 @@ export function initMap(pick) {
   map = L.map('map', { zoomControl: false, attributionControl: true, preferCanvas: true, zoomSnap: 0.5, maxBoundsViscosity: 0.6 })
     .setView([view.lat, view.lon], view.zoom);
   map.attributionControl.setPrefix(false);
-  setLayer(settings.get('layerId', 'rando'), true);
+  // Le fond de carte ne se charge qu'à la première ouverture de la carte (wakeTiles) : l'accueil n'en télécharge aucune tuile.
+  layerId = settings.get('layerId', 'rando');
   corridorLayer = L.layerGroup().addTo(map);
   traceLayer = L.layerGroup().addTo(map);
   markers = L.layerGroup().addTo(map);
@@ -63,6 +64,9 @@ export const currentLayer = () => layerId;
 export const trailsOn = () => !!CONFIG.trailsOverlay && settings.get('trails', true);
 let layerId = '', overlay = null, tileOk = 0, tileKo = 0;
 
+export function wakeTiles() {
+  if (!base && map) setLayer(layerId || settings.get('layerId', 'rando'), true);
+}
 export function setLayer(id, auto = false) {
   const list = layers();
   const t = list.find((x) => x.id === id) || list[0];

@@ -1,7 +1,7 @@
 // Démarrage, onglets, recherche.
 import { CONFIG } from './config.js';
 import { store, bus, wantActive } from './state.js';
-import { initMap, map, layers, currentLayer, setLayer, trailsOn, setTrails, showMe, mapState, focus } from './map.js';
+import { initMap, map, layers, currentLayer, setLayer, trailsOn, setTrails, showMe, mapState, focus, wakeTiles } from './map.js';
 import { openPlace, closeSheet, sheetOpen, openShared } from './sheet.js';
 import { incoming, inviteBanner } from './share.js';
 import { handleInvite } from './community.js';
@@ -35,6 +35,7 @@ function go(tab, dir) {
   if (tab !== 'reglages') lastTab = tab;
   $('#gear').classList.toggle('on', tab === 'reglages');
   const onMap = tab === 'carte';
+  if (onMap) wakeTiles();
   $('#top').hidden = !onMap;
   $('#fabs').hidden = !onMap;
   if (!onMap && sheetOpen()) closeSheet();

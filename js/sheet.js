@@ -6,7 +6,7 @@ import { CONFIG, TYPES, seasonNote } from './config.js';
 import { hikesFor, loadCircuit, ensureCorridor } from './hikes.js';
 import { imageOf, fillCredits } from './places.js';
 import { store, want, fits, wantActive, bus } from './state.js';
-import { showTrace, clearTrace, glyph, focus, map } from './map.js';
+import { showTrace, clearTrace, glyph, focus, map, wakeTiles } from './map.js';
 import { shareGpx } from './gpx.js';
 import { startGuide } from './guide.js';
 import { shareHike } from './share.js';
@@ -233,6 +233,7 @@ export function symHtml(symbol) {
 
 // Lien partagé : ouvre le lieu puis la rando demandée (numéro dans la liste du lieu).
 export async function openShared(place, n) {
+  wakeTiles();
   await openPlace(place);
   const list = current.data && current.data.hikes;
   if (!n || !list || !list.length) return;
@@ -242,6 +243,7 @@ export async function openShared(place, n) {
 
 // ---------- Fiche d'un lieu ----------
 export async function openPlace(place, opts = {}) {
+  wakeTiles();
   const my = ++token;
   current = { place, data: null, hike: null, more: false, back: null };
   bus.emit('sheet', true);
@@ -407,6 +409,7 @@ export function warnsOf(h) {
 }
 
 export function openHike(h, ctx = {}) {
+  wakeTiles();
   if (!h) return;
   initBackSwipe();
   token++;

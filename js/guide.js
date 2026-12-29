@@ -1,7 +1,7 @@
 // Guidage le long d'une trace : position, progression, alerte de sortie de tracé. Fonctionne sans réseau.
 import { CONFIG } from './config.js';
 import { holdToConfirm, swapContent } from './motion.js';
-import { map, showTrace, clearTrace, showMe, hideMe, setMarkersVisible } from './map.js';
+import { map, showTrace, clearTrace, showMe, hideMe, setMarkersVisible, wakeTiles } from './map.js';
 import { closeSheet } from './sheet.js';
 import { openLogForm, openModal } from './pages.js';
 import { upAfter } from './elev.js';
@@ -287,6 +287,7 @@ function glance() {
 function onVisible() { if (g && document.visibilityState === 'visible') { tickClock(); wake(); glance(); } }
 
 export function startGuide(h, opts = {}) {
+  wakeTiles();
   if (g) stopGuide(false);
   closeSheet();
   document.querySelector('#page').hidden = true;
