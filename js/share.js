@@ -54,7 +54,7 @@ export function shareApp() {
 // Lien reçu : ?lieu=slug&rando=n. Renvoie le lieu et le numéro, ou null.
 export function incoming() {
   const q = new URLSearchParams(location.search);
-  const slug = q.get('lieu');
+  const slug = slugOf(q.get('lieu') || '');
   if (!slug) return null;
   const place = SITES.find((s) => slugOf(s.name) === slug);
   if (!place) return null;

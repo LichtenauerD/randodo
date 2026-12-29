@@ -184,6 +184,11 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round
 .hud-alert.info { background: #7a4b00; }
 .hud-bottom { position: absolute; left: 10px; right: 66px; bottom: calc(18px + env(safe-area-inset-bottom)); display: flex; gap: 8px; }
 .hud-bottom .btn { flex: 1; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25); }
+.hud-bottom .btn.sos { flex: none; width: 58px; padding: 0; background: #fff; color: var(--difficile); border: 2px solid var(--difficile); font-family: var(--sign); font-weight: 700; letter-spacing: .04em; }
+.sos-box .sos-call { margin: 14px 0 10px; font-size: 1.15rem; min-height: 54px; }
+.sos-pos { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; align-items: center; margin: 12px 0; padding: 10px 12px; border-radius: 12px; background: var(--brume); }
+.sos-pos span { grid-column: 1 / -1; font-size: .85rem; color: var(--gris); }
+.sos-pos b { font-size: 1.15rem; font-variant-numeric: tabular-nums; letter-spacing: .01em; }
 body.guiding #tabs, body.guiding #top { display: none; }
 body.guiding #map { bottom: 0; }
 body.guiding #fabs { bottom: calc(18px + env(safe-area-inset-bottom)); }
@@ -1022,3 +1027,4 @@ body[data-tab=carte] #ctitle { display: none; }
 .mod-it .row { display: flex; gap: 6px; flex-wrap: wrap; }
 .mod-ph img { max-width: 100%; max-height: 220px; border-radius: 10px; }
 .mod-s { font-size: .88rem; background: #f6f7f4; border-radius: 10px; padding: 7px 10px; white-space: pre-line; }
+.sos-box a:not(.btn) { color: var(--difficile); font-weight: 600; }

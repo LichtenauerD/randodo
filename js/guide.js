@@ -3,7 +3,7 @@ import { CONFIG } from './config.js';
 import { holdToConfirm, swapContent } from './motion.js';
 import { map, showTrace, clearTrace, showMe, hideMe, setMarkersVisible } from './map.js';
 import { closeSheet } from './sheet.js';
-import { openLogForm } from './pages.js';
+import { openLogForm, openModal } from './pages.js';
 import { upAfter } from './elev.js';
 import { cumulative, dist, projector, fmtKm, fmtM, fmtDur, esc, toast, settings } from './util.js';
 import { slopeRuns, slopeProfileSvg, upcoming, SLOPE } from './slope.js';
@@ -116,6 +116,7 @@ document.addEventListener('click', (e) => {
 });
 
 function onPos(lat, lon, acc) {
+  if (g) g.fix = { lat, lon, acc: acc || null, t: Date.now() };
   if (!g || g.paused) return;
   const p = [lat, lon];
   showMe(lat, lon, acc);
@@ -167,6 +168,21 @@ function onPos(lat, lon, acc) {
   if (g.zoomNext) { g.zoomNext = false; g.follow = true; map.setView(p, Math.max(map.getZoom(), 17), { animate: false }); }
   else if (g.follow) map.panTo(p, { animate: true, duration: 0.5 });
   saveRun();
+}
+
+// Urgence : numéro des secours et position à leur donner, lisible et copiable.
+function openSos() {
+  const f = g && g.fix;
+  const pos = f ? `${f.lat.toFixed(5)}, ${f.lon.toFixed(5)}` : '';
+  const ago = f ? Math.round((Date.now() - f.t) / 60000) : 0;
+  const box = openModal(`<div class="sos-box"><h2>En cas d'urgence</h2>
+    <a class="btn go wide sos-call" href="tel:112">Appeler le 112</a>
+    <p class="note">Le 112 répond dans toute l'Europe et passe par n'importe quel réseau mobile disponible, même s'il n'est pas le tien. En Suisse, la Rega répond aussi au <a href="tel:1414">1414</a>.</p>
+    ${f ? `<div class="sos-pos"><span>Ma position${f.acc ? ` (à ${Math.round(f.acc)} m près)` : ''}${ago >= 2 ? `, il y a ${ago} min` : ''}</span><b>${pos}</b><button type="button" class="btn small" id="sos-copy">Copier</button></div>`
+      : '<p class="note">Position pas encore connue : attends que le téléphone la trouve, ou décris le dernier lieu passé.</p>'}
+    <p class="note">À dire : où tu es, ce qui s'est passé, combien vous êtes, et l'état de la personne. Reste joignable, et économise la batterie.</p></div>`);
+  const c = box.querySelector('#sos-copy');
+  if (c) c.onclick = async () => { try { await navigator.clipboard.writeText(pos); toast('Position copiée.'); } catch { prompt('Ta position :', pos); } };
 }
 
 // La nuit approche et il reste trop à marcher : on prévient, sans masquer une autre alerte,
@@ -312,6 +328,7 @@ export function startGuide(h, opts = {}) {
       <p id="hud-next" class="hud-run soft"></p>
     </div>
     <div class="hud-bottom">
+      <button type="button" class="btn sos" id="hud-sos" aria-label="Urgence : appeler les secours et donner ma position">SOS</button>
       <button type="button" class="btn" id="hud-pause">${g.paused ? 'Reprendre' : 'Pause'}</button>
       <button type="button" class="btn go" id="hud-stop">Terminer</button>
     </div>`;
@@ -322,6 +339,7 @@ export function startGuide(h, opts = {}) {
     swapContent(document.getElementById('hud-pause'), g.paused ? 'Reprendre' : 'Pause');
     alertBox(g.paused ? 'Guidage en pause.' : '', 'info');
   };
+  document.getElementById('hud-sos').onclick = () => openSos();
   holdToConfirm(document.getElementById('hud-stop'), () => finish(), { ms: 800, hint: 'Maintiens « Terminer » pour arrêter la rando. Un appui bref ne coupe rien.' });
   document.getElementById('hud-ptog').onclick = () => {
     const panel = document.querySelector('.hud-panel');
