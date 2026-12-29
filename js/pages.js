@@ -437,8 +437,10 @@ export function showTab(t) {
   if (t === 'carte') { p.hidden = true; p.innerHTML = ''; foldTitle(); return; }
   p.hidden = false;
   p.scrollTop = 0;
-  render();
+  const r = render();
   foldTitle();
+  // L'accueil se dessine un instant plus tard : la barre de titre se recale alors sur la nouvelle page.
+  if (r && r.then) r.then(() => { if (tab === t) foldTitle(); }).catch(() => {});
 }
 
 // Grand titre de page : une fois sorti de l'écran, il réapparaît en petit dans une barre de verre en haut.
@@ -453,7 +455,7 @@ function foldTitle() {
 }
 function render() {
   page().dataset.view = tab;
-  if (tab === 'accueil') renderHome(page());
+  if (tab === 'accueil') return renderHome(page());
   else if (tab === 'objectifs') renderObjectifs(page());
   else if (tab === 'traces') renderTraces();
   else if (tab === 'historique') renderHistory();
