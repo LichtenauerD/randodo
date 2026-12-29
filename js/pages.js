@@ -155,6 +155,9 @@ export function openModal(html, opts = {}) {
   const m = document.getElementById('modal');
   m.innerHTML = `<div class="box" role="dialog" aria-modal="true">${html}</div>`;
   m.hidden = false;
+  // Nom de la fenêtre pour les lecteurs d'écran : son premier titre.
+  const ttl = m.firstChild.querySelector('h2, h3');
+  if (ttl) { ttl.id = ttl.id || 'modal-title'; m.firstChild.setAttribute('aria-labelledby', ttl.id); }
   m.onclick = (e) => { if (e.target === m) closeModal(); };
   if (opts.close !== false) modalChrome(m.firstChild, () => { m.classList.remove('over'); closeModal(); });
   return m.firstChild;

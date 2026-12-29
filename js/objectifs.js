@@ -69,7 +69,7 @@ export function checkGradeUp() {
   if (last == null || g.i <= last || document.getElementById('tour')) return;
   const box = document.createElement('div');
   box.className = 'gradeup';
-  box.innerHTML = `<div class="gu-card" role="dialog" aria-live="polite">
+  box.innerHTML = `<div class="gu-card" role="dialog" aria-live="polite" aria-label="Nouveau grade">
     <div class="gu-art">${dodoSvg(g.dodo, 110)}</div>
     <h2>${MASCOT} a évolué !</h2>
     <p>Tu es maintenant <b>${esc(g.name)}</b>. ${esc(DODO_STAGES[g.dodo])}, et ${MASCOT} le dodo n'en revient pas.</p>
@@ -234,7 +234,7 @@ async function downloadSector(btn) {
 
 function openHelp() {
   const m = document.getElementById('modal');
-  m.innerHTML = `<div class="box" role="dialog" aria-modal="true"><h2>Les grades</h2>
+  m.innerHTML = `<div class="box" role="dialog" aria-modal="true" aria-labelledby="gr-t"><h2 id="gr-t">Les grades</h2>
     <p class="note">Chaque lieu fait compte, qu'il soit coché ici ou noté dans ton historique. Le dodo grandit avec toi.</p>
     <ol class="grades">${GRADES.map((g, i) => `<li>${dodoSvg(g.dodo, 40)}<span><b>${esc(g.name)}</b><small>${g.at === 0 ? 'Au départ' : `À partir de ${g.at} lieu${g.at > 1 ? 'x' : ''}`} · ${DODO_STAGES[i]}</small></span></li>`).join('')}</ol>
     <div class="help-climb">${climbSvg(0, 220, 154)}</div>

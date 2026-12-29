@@ -148,7 +148,7 @@ function build() {
   root.id = 'tour';
   root.innerHTML = `<div class="tb tb-t"></div><div class="tb tb-b"></div><div class="tb tb-l"></div><div class="tb tb-r"></div><div class="tb tb-h"></div>
     <div class="tour-hole"></div>
-    <div class="tour-card" role="dialog" aria-live="polite">
+    <div class="tour-card" role="dialog" aria-live="polite" aria-label="Tutoriel">
       <div class="tour-dodo">${walkerSvg(58)}</div>
       <p class="tour-say"></p>
       <p class="tour-text"></p>

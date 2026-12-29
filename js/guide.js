@@ -8,6 +8,7 @@ import { upAfter } from './elev.js';
 import { cumulative, dist, projector, fmtKm, fmtM, fmtDur, esc, toast, settings } from './util.js';
 import { slopeRuns, slopeProfileSvg, upcoming, SLOPE } from './slope.js';
 import { symHtml, symName, turnText } from './sheet.js';
+import { sunTimes, hhmm } from './sun.js';
 
 // Flèche de direction : angle par consigne.
 const ARROW = { G: -90, D: 90, LG: -45, LD: 45, TD: 0, DG: -150, DD: 150 };
@@ -156,6 +157,7 @@ function onPos(lat, lon, acc) {
   }
   g.maxAlong = Math.max(g.maxAlong || 0, g.along);
   const left = stats();
+  nightCheck(p, left, total);
   live();
   if (left < 40 && g.walked > total * 0.5 && !g.arrived) {
     g.arrived = true;
@@ -165,6 +167,22 @@ function onPos(lat, lon, acc) {
   if (g.zoomNext) { g.zoomNext = false; g.follow = true; map.setView(p, Math.max(map.getZoom(), 17), { animate: false }); }
   else if (g.follow) map.panTo(p, { animate: true, duration: 0.5 });
   saveRun();
+}
+
+// La nuit approche et il reste trop à marcher : on prévient, sans masquer une autre alerte,
+// au plus toutes les dix minutes et trois fois par rando.
+function nightCheck(p, left, total) {
+  if (!g.started || g.arrived || (g.nightN || 0) >= 3 || (g.nightAt && Date.now() - g.nightAt < 10 * 60000)) return;
+  const a = document.getElementById('hud-alert');
+  if (a && !a.hidden) return;
+  const st = sunTimes(new Date(), p[0], p[1]);
+  if (!st) return;
+  const toSet = (st.set.getTime() - Date.now()) / 60000, need = (g.hike.minutes || 0) * (left / total) * 1.1;
+  if (need < 15 || need < toSet - 10) return;
+  g.nightAt = Date.now(); g.nightN = (g.nightN || 0) + 1;
+  alertBox(toSet > 0
+    ? `La nuit tombe à ${hhmm(st.set)}, dans ${fmtDur(toSet)}, et il te reste environ ${fmtDur(need)} de marche. Sors la lampe frontale, ou prends le plus court.`
+    : `Le soleil s'est couché à ${hhmm(st.set)} et il te reste environ ${fmtDur(need)} de marche. Lampe frontale, et prudence.`, 'info');
 }
 
 // Chiffres du bandeau : reste à parcourir, à monter, temps restant, barre de progression.

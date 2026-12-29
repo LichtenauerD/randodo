@@ -200,6 +200,11 @@ export function fillCredits(root = document) {
 }
 const fileUrl = (name, w = 360) => CONFIG.commonsFile + encodeURIComponent(name.replace(/ /g, '_')) + '?width=' + w;
 
+// Vignette légère (WebP, 360 px) pour les petites images : cartes, grille, bulles de la carte.
+export function thumbOf(p) {
+  if (p.local && /^photos\/[^/]+\.jpg$/.test(p.local.file)) return p.local.file.replace(/^photos\/(.+)\.jpg$/, 'photos/t/$1.webp');
+  return imageOf(p);
+}
 export function imageOf(p) {
   if (p.local) return p.local.file;
   if (p.img) return p.img;

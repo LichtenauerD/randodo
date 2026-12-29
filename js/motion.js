@@ -58,6 +58,25 @@ export function initPhotoReveal() {
   ['page', 'sheet'].forEach((id) => { const el = document.getElementById(id); if (el) { obs.observe(el, { childList: true, subtree: true }); scan(el); } });
 }
 
+// Photos des listes : chargées quand elles approchent de l'écran (attribut data-bg), pas toutes d'un coup.
+export function initLazyPhotos() {
+  const load = (el) => {
+    const u = el.dataset.bg; if (!u) return;
+    el.style.backgroundImage = `url('${u.replace(/'/g, '%27')}')`;
+    el.removeAttribute('data-bg');
+    if (!calm()) veil(el);
+  };
+  const io = 'IntersectionObserver' in window ? new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { io.unobserve(e.target); load(e.target); } }, { rootMargin: '500px 400px' }) : null;
+  const scan = (n) => {
+    if (n.nodeType !== 1) return;
+    const list = n.matches('[data-bg]') ? [n] : [];
+    n.querySelectorAll('[data-bg]').forEach((x) => list.push(x));
+    list.forEach((x) => (io ? io.observe(x) : load(x)));
+  };
+  const obs = new MutationObserver((ls) => { for (const r of ls) r.addedNodes.forEach(scan); });
+  ['page', 'sheet', 'results', 'modal'].forEach((id) => { const el = document.getElementById(id); if (el) { obs.observe(el, { childList: true, subtree: true }); scan(el); } });
+}
+
 // Maintenir pour confirmer : pour les actions qu'on ne peut pas défaire. Un appui bref ne fait rien
 // (utile téléphone en poche ou avec des gants) et rappelle le geste.
 export function holdToConfirm(btn, onDone, { ms = 900, hint } = {}) {

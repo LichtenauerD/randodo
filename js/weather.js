@@ -1,6 +1,7 @@
 // Météo d'une rando : trois modèles de prévision (Open-Meteo), au départ et au point haut, de J à J+7.
 import { CONFIG } from './config.js';
-import { fetchJson, cumulative, esc } from './util.js';
+import { fetchJson, cumulative, esc, fmtDur } from './util.js';
+import { sunTimes, hhmm, latestStart } from './sun.js';
 
 // Modèles interrogés : centre européen, service allemand, Météo-France (qui couvre aussi la Suisse).
 const MODELS = [['ecmwf_ifs025', 'ECMWF'], ['icon_seamless', 'DWD'], ['meteofrance_seamless', 'Météo-France']];
@@ -97,6 +98,7 @@ export function dayLabels() {
 export function weatherHtml() {
   return `<section class="wx" id="wx"><div class="wx-head"><h3>Météo</h3><span class="wx-src">3 modèles, <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a></span></div>
     <div class="wx-days" role="tablist">${dayLabels().map((d) => `<button type="button" role="tab" data-d="${d.i}"><span>${d.top}</span><b>${d.num}</b></button>`).join('')}</div>
+    <p class="wx-sun" id="wx-sun"></p>
     <div class="wx-body" id="wx-body"><div class="loading"><span class="spin"></span>Prévisions…</div></div></section>`;
 }
 
@@ -107,6 +109,24 @@ export async function bindWeather(h, root, storeDay) {
   const pts = top ? [start, top] : [start];
   let day = Math.max(0, Math.min(7, storeDay.get()));
   const days = [...box.querySelectorAll('.wx-days button')];
+  // Durée du jour et heure de départ la plus tardive : calculées sur place, même sans réseau.
+  const paintSun = () => {
+    const el = box.querySelector('#wx-sun');
+    const d0 = new Date(), date = new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() + day);
+    const st = sunTimes(date, start.lat, start.lon);
+    if (!el || !st) { if (el) el.hidden = true; return; }
+    const need = (h.minutes || 0) * 1.1, late = latestStart(st.set, h.minutes || 0), now = Date.now();
+    const sun = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/></svg>';
+    let txt;
+    if (day === 0 && now > st.set.getTime()) txt = `Le soleil s'est couché à ${hhmm(st.set)}.`;
+    else if (late < st.rise) txt = `Soleil de ${hhmm(st.rise)} à ${hhmm(st.set)} : cette rando est plus longue que la journée. Pars à l'aube, avec une lampe frontale.`;
+    else if (day === 0 && now > late.getTime()) txt = `Soleil couché à ${hhmm(st.set)} : trop tard aujourd'hui pour cette rando (environ ${fmtDur(need)} avec les pauses). Vise une plus courte, ou demain.`;
+    else txt = `Soleil de ${hhmm(st.rise)} à ${hhmm(st.set)}. Pour rentrer de jour, <b>pars au plus tard à ${hhmm(late)}</b>.`;
+    el.hidden = false;
+    el.className = 'wx-sun' + (day === 0 && now > late.getTime() ? ' late' : '');
+    el.innerHTML = sun + `<span>${txt}</span>`;
+  };
+  paintSun();
   const paint = (data) => {
     days.forEach((b) => b.classList.toggle('on', +b.dataset.d === day));
     const s0 = summary(data[0], day), s1 = data[1] ? summary(data[1], day) : null;
@@ -128,9 +148,11 @@ export async function bindWeather(h, root, storeDay) {
   };
   try {
     const data = await forecast(pts);
-    days.forEach((b) => { b.onclick = () => { day = +b.dataset.d; storeDay.set(day); paint(data); }; });
+    days.forEach((b) => { b.onclick = () => { day = +b.dataset.d; storeDay.set(day); paintSun(); paint(data); }; });
     paint(data);
   } catch {
+    days.forEach((b) => { b.onclick = () => { day = +b.dataset.d; storeDay.set(day); days.forEach((x) => x.classList.toggle('on', x === b)); paintSun(); }; });
+    days.forEach((b) => b.classList.toggle('on', +b.dataset.d === day));
     box.querySelector('#wx-body').innerHTML = '<p class="note">Météo indisponible pour le moment (pas de réseau ?).</p>';
   }
 }

@@ -1,6 +1,6 @@
 // Accueil : suggestions de la semaine, idées repérées sur le web, recherche guidée par temps de route.
 import { CONFIG, TYPES, HIGH } from './config.js';
-import { SITES, imageOf, fetchImages, searchRemote } from './places.js';
+import { SITES, imageOf, thumbOf, fetchImages, searchRemote } from './places.js';
 import { store, want, saveWant } from './state.js';
 import { openPlace } from './sheet.js';
 import { prefetchPlace, hikesFor } from './hikes.js';
@@ -171,9 +171,9 @@ async function warmPicks(picks) {
 }
 
 function thumb(p) {
-  const img = imageOf(p);
+  const img = thumbOf(p);
   const t = TYPES[p.type] || TYPES.lieu;
-  return img ? `<span class="th" style="background-image:url('${img.replace(/'/g, '%27')}')"></span>` : `<span class="th" style="color:${t.color}">${glyph(p.type)}</span>`;
+  return img ? `<span class="th" data-bg="${esc(img)}"></span>` : `<span class="th" style="color:${t.color}">${glyph(p.type)}</span>`;
 }
 function placeCard(p, extra = '') {
   const t = TYPES[p.type] || TYPES.lieu;
@@ -313,7 +313,7 @@ async function countPreview() {
 // Choix du point de départ : une commune.
 function openOrigin() {
   const m = document.getElementById('modal');
-  m.innerHTML = `<div class="box" role="dialog" aria-modal="true"><h2>D'où pars-tu ?</h2>
+  m.innerHTML = `<div class="box" role="dialog" aria-modal="true" aria-labelledby="sr-t"><h2 id="sr-t">D'où pars-tu ?</h2>
     <input type="text" id="sr-q" placeholder="Nom de la commune" autocomplete="off"><ul id="sr-list" class="townlist"></ul>
     <div class="foot"><button type="button" class="btn" id="sr-cancel">Annuler</button></div></div>`;
   m.hidden = false;
@@ -354,10 +354,10 @@ function heroHtml(p) {
     ${p.local && p.local.credit ? `<p class="hero-credit">Photo : ${esc(p.local.credit)}</p>` : ''}${p.desc ? `<p class="hero-desc">${esc(p.desc)}</p>` : ''}`;
 }
 function tileHtml(p) {
-  const img = imageOf(p);
+  const img = thumbOf(p);
   const t = TYPES[p.type] || TYPES.lieu;
   const done = store.isDone(p);
-  return `<button type="button" class="tile pcard-like${done ? ' done' : ''}" data-id="${esc(p.id)}"><span class="ph" style="${img ? `background-image:url('${img.replace(/'/g, '%27')}')` : `color:${t.color}`}">${img ? '' : glyph(p.type)}${done ? `<span class="done-tick">${tick}</span>` : ''}</span><b>${esc(p.name)}</b><span>${done ? '<em class="done-txt">Déjà faite</em>' : t.one + (p._min != null ? ', ' + fmtDrive(p._min) : '')}</span></button>`;
+  return `<button type="button" class="tile pcard-like${done ? ' done' : ''}" data-id="${esc(p.id)}"><span class="ph"${img ? ` data-bg="${esc(img)}"` : ` style="color:${t.color}"`}>${img ? '' : glyph(p.type)}${done ? `<span class="done-tick">${tick}</span>` : ''}</span><b>${esc(p.name)}</b><span>${done ? '<em class="done-txt">Déjà faite</em>' : t.one + (p._min != null ? ', ' + fmtDrive(p._min) : '')}</span></button>`;
 }
 function picksHtml(picks) {
   if (!picks.length) return '<p class="note">Tu as fait tous les sites proches. Allonge le temps de route dans la recherche du haut.</p>';
@@ -402,9 +402,9 @@ export async function renderHome(el) {
   if ($('#hm-hist', el)) $('#hm-hist', el).onclick = () => goTab('historique');
   bindPlaces($('#hm-picks', el), picks);
   el.querySelectorAll('.past-l').forEach((b) => { b.onclick = () => { const p = SITES.find((x) => x.id === b.dataset.id); if (p) openPlace(p); }; });
-  // Idées de la semaine rangées sur le téléphone dès l'accueil : randos précalculées si elles existent,
-  // sinon calculées en arrière-plan une fois pour toutes. La fiche s'ouvre ensuite sans attente.
-  warmPicks(picks);
+  // Idées de la semaine rangées sur le téléphone dès l'accueil, une fois l'écran affiché : randos précalculées
+  // si elles existent, sinon calculées en arrière-plan une fois pour toutes. La fiche s'ouvre ensuite sans attente.
+  (window.requestIdleCallback || ((f) => setTimeout(f, 1500)))(() => warmPicks(picks), { timeout: 4000 });
   startWalker($('.hello', el));
   bindWeb(web);
   if (lastSearch) paintResults();

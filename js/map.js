@@ -1,7 +1,7 @@
 // Carte : fonds, bulles de lieux, tracés.
 /* global L */
 import { CONFIG, TYPES } from './config.js';
-import { loadPlaces, sitesIn, imageOf, fetchImages, placeState } from './places.js';
+import { loadPlaces, sitesIn, imageOf, thumbOf, fetchImages, placeState } from './places.js';
 import { store, want, bus } from './state.js';
 import { settings, debounce, esc } from './util.js';
 
@@ -93,7 +93,7 @@ export function setTrails(on) {
 }
 
 function iconFor(p, big) {
-  const img = imageOf(p);
+  const img = thumbOf(p);
   const color = (TYPES[p.type] || TYPES.lieu).color;
   const done = store.isDone(p), wish = store.isWished(p);
   const size = p.curated ? 54 : 46;

@@ -163,14 +163,23 @@ function headHtml(p) {
   const t = TYPES[p.type] || TYPES.lieu;
   const meta = [t.one, p.ele ? p.ele + ' m' : '', p.massif || p.where || ''].filter(Boolean).join(', ');
   const done = store.doneEntry(p);
-  return `<div class="place-head">
-    <div class="photo" style="${img ? `background-image:url('${img.replace(/'/g, '%27')}')` : `color:${t.color}`}">${img ? '' : glyph(p.type)}</div>
-    <div><h2>${esc(p.name)}</h2><p class="meta">${esc(meta)}</p>${p.desc ? `<p class="desc">${esc(p.desc)}</p>` : ''}${seasonNote(p) ? `<p class="caution"><span aria-hidden="true">⚠️</span> ${esc(seasonNote(p))}</p>` : ''}${photoCredit(p, img)}</div>
-  </div>
-  <div class="quick">
+  const caution = seasonNote(p) ? `<p class="caution"><span aria-hidden="true">⚠️</span> ${esc(seasonNote(p))}</p>` : '';
+  const quick = `<div class="quick">
     <button type="button" class="chip heart${store.isWished(p) ? ' on' : ''}" id="q-wish" aria-pressed="${store.isWished(p)}">${LHEART}<span>${store.isWished(p) ? 'Dans mes envies' : 'Ajouter à mes envies'}</span></button>
     <button type="button" class="chip${done ? ' on' : ''}" id="q-done">${IC.check}${done ? 'Faite le ' + frDate(done.date) : 'Déjà faite'}</button>
   </div>`;
+  // Avec une photo : grande image en tête de fiche, nom par-dessus. Les photos Wikimedia sont demandées plus grandes.
+  if (img) {
+    const big = String(img).replace(/([?&]width=)\d+/, '$1900');
+    return `<div class="place-head has-hero">
+    <div class="photo" role="img" aria-label="${esc('Photo : ' + p.name)}" style="background-image:url('${big.replace(/'/g, '%27')}')"><div class="ph-tx"><h2>${esc(p.name)}</h2><p class="meta">${esc(meta)}</p></div></div>
+    ${photoCredit(p, img)}${p.desc ? `<p class="desc">${esc(p.desc)}</p>` : ''}${caution}
+  </div>${quick}`;
+  }
+  return `<div class="place-head">
+    <div class="photo" style="color:${t.color}">${glyph(p.type)}</div>
+    <div><h2>${esc(p.name)}</h2><p class="meta">${esc(meta)}</p>${p.desc ? `<p class="desc">${esc(p.desc)}</p>` : ''}${caution}</div>
+  </div>${quick}`;
 }
 export const frDate = (iso) => {
   let s = String(iso || '');
@@ -436,7 +445,8 @@ export function openHike(h, ctx = {}) {
     <p class="note" style="margin-top:12px">Le bouton « Trace GPX » ouvre le partage de l'iPhone : choisis Organic Maps pour l'y importer.</p>`);
   el().classList.remove('peek');
   el().classList.add('half');
-  showTrace(h, { corridor: true, pad: { top: 84, bottom: Math.round((window.innerHeight - 58) * 0.54) + 10 } });
+  // Le tracé tient en entier dans la partie de carte visible au-dessus de la fiche (hauteur réelle de la fiche).
+  showTrace(h, { corridor: true, pad: { top: 84, bottom: Math.max(el().offsetHeight, Math.round(window.innerHeight * 0.5)) + 14 } });
   if ($('#back')) $('#back').onclick = (e) => {
     const back = () => { clearTrace(); reopenPlace(); };
     if (e && e.detail === -1) return back(); // retour glissé : la fiche est déjà partie sur le côté

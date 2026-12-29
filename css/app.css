@@ -32,6 +32,7 @@ body { background: var(--brume); }
 html, body { height: 100%; margin: 0; overflow: hidden; color: var(--encre); font: 16px/1.4 var(--text); overscroll-behavior: none; }
 button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; border: 0; background: none; padding: 0; }
+button, a, label, .chip { touch-action: manipulation; }
 h1, h2, h3 { font-family: var(--sign); font-weight: 700; margin: 0; line-height: 1.12; letter-spacing: 0.005em; }
 h2 { font-size: 1.5rem; }
 h3 { font-size: 1.12rem; font-weight: 600; }
@@ -96,6 +97,16 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round
 .place-head .photo svg { width: 38px; height: 38px; stroke-width: 1.5; }
 .place-head .meta { color: var(--gris); font-size: 0.9rem; margin-top: 4px; }
 .place-head .desc { margin-top: 6px; font-size: 0.93rem; }
+/* Fiche avec photo : grande image en tête, nom par-dessus */
+.place-head.has-hero { display: block; padding-right: 0; }
+.place-head.has-hero .photo { width: auto; height: clamp(150px, 24vh, 210px); border-radius: 18px; position: relative; display: flex; align-items: flex-end; overflow: hidden; }
+.place-head.has-hero .photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10, 20, 15, 0) 40%, rgba(10, 20, 15, 0.72) 100%); pointer-events: none; }
+.place-head.has-hero .ph-tx { position: relative; z-index: 1; padding: 0 16px 13px; color: #fff; }
+.place-head.has-hero .ph-tx h2 { color: #fff; font-size: 1.75rem; line-height: 1.05; text-shadow: 0 1px 10px rgba(0, 0, 0, 0.35); }
+.place-head.has-hero .ph-tx .meta { color: rgba(255, 255, 255, 0.9); margin-top: 3px; }
+.place-head.has-hero .credit { text-align: right; margin: 5px 2px 0; }
+.place-head.has-hero .desc { margin-top: 8px; }
+.sheet .close { background: rgba(255, 255, 255, 0.94); box-shadow: 0 1px 6px rgba(20, 33, 27, 0.18); }
 .quick { display: flex; gap: 8px; margin: 12px 0 4px; flex-wrap: wrap; }
 .chip { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border-radius: 17px; border: 1.5px solid var(--trait); background: var(--papier); font-size: 0.88rem; white-space: nowrap; }
 .chip svg { width: 15px; height: 15px; }
@@ -419,6 +430,11 @@ button:active:not(:disabled) { transform: scale(.97); }
 .wx-t i { font-style: normal; color: #2769b3; font-weight: 600; } .wx-t b { color: #c2531f; }
 .wx-bar { width: 46px; height: 5px; border-radius: 3px; background: linear-gradient(90deg, #2769b3, #f5b700, #c2531f); }
 .wx-tips { margin: 8px 0 0; font-size: .88rem; }
+.wx-sun { display: flex; gap: 8px; align-items: flex-start; margin: 10px 0 2px; padding: 9px 11px; border-radius: 12px; background: #fff8e1; color: #5a4300; font-size: .88rem; line-height: 1.35; }
+.wx-sun svg { flex: none; width: 18px; height: 18px; fill: none; stroke: #c98a00; stroke-width: 1.8; stroke-linecap: round; margin-top: 1px; }
+.wx-sun.late { background: #fdecea; color: #7a1d12; }
+.wx-sun.late svg { stroke: var(--difficile); }
+.wx-sun b { font-weight: 700; }
 .wx-agree { margin: 6px 0 0; font-size: .8rem; color: var(--gris); }
 .wx-agree.warn { color: #9a5b00; }
 
