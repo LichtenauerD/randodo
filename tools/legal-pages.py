@@ -1,5 +1,7 @@
 # Génère les trois pages légales de randodo.dlichtenauer.fr avec un en-tête et un pied communs.
-import pathlib
+import pathlib, sys
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from frtypo import frtypo
 OUT = pathlib.Path(__file__).resolve().parent.parent / 'site'
 DATE = '29 décembre 2026'
 NAV = [('/mentions-legales', 'Mentions légales'), ('/confidentialite', 'Confidentialité'), ('/conditions', "Conditions d'utilisation")]
@@ -242,5 +244,5 @@ for slug, title, desc, body in [
     ('/conditions', "Conditions d'utilisation", "Conditions d'utilisation de Randodo : le service, la sécurité en montagne, les cordées, les avis publics et la modération.", TERMS),
     ('/suppression-des-donnees', 'Suppression des données', "Comment effacer tes données Randodo, dans l'appli ou sans l'appli.", DELETION),
 ]:
-    (OUT / (slug.strip('/') + '.html')).write_text(page(slug, title, desc, body), encoding='utf-8')
+    (OUT / (slug.strip('/') + '.html')).write_text(frtypo(page(slug, title, desc, body)), encoding='utf-8')
 print('ok')
