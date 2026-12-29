@@ -6,6 +6,7 @@ import { store, bus } from './state.js';
 import { glyph, highlight } from './map.js';
 import { openPlace, sheetOpen } from './sheet.js';
 import { esc } from './util.js';
+import { morph } from './motion.js';
 
 let box, strip, items = [], raf = 0;
 
@@ -25,7 +26,7 @@ export function initNearby() {
   strip.addEventListener('click', (e) => {
     const b = e.target.closest('[data-id]');
     const p = b && items.find((x) => x.id === b.dataset.id);
-    if (p) openPlace(p);
+    if (p) morph(b.querySelector('.nb-ph'), () => openPlace(p), () => document.querySelector('#sheet .place-head.has-hero .photo'));
   });
   sync();
 }

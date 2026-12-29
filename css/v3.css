@@ -403,3 +403,24 @@ body[data-tab=carte].has-nearby:not(.guiding) #map .leaflet-bottom { bottom: cal
 @media (prefers-reduced-motion: reduce) { .gc-ring { animation: none; } }
 /* Sous les montagnes, le pied du massif continue jusqu'à la carte de recherche */
 .hello.sky::after { content: ""; position: absolute; z-index: -1; left: 0; right: 0; bottom: 0; height: 64px; background: var(--m4); }
+
+/* Transition de vue : la photo garde ses proportions pendant qu'elle grandit jusqu'à la fiche */
+::view-transition-group(vt-morph) { animation-duration: .52s; animation-timing-function: var(--ressort); }
+::view-transition-old(vt-morph), ::view-transition-new(vt-morph) { height: 100%; object-fit: cover; overflow: clip; }
+::view-transition-image-pair(vt-morph) { border-radius: 24px; overflow: hidden; }
+::view-transition-old(root) { animation-duration: .22s; } ::view-transition-new(root) { animation-duration: .32s; }
+
+/* Cœur : petite gerbe de points quand le lieu rejoint les envies */
+.quick.acts .act.heart { position: relative; overflow: visible; }
+.quick.acts .act.heart.fill-now::after { content: ""; position: absolute; left: 50%; top: 22px; width: 54px; height: 54px; margin: -27px 0 0 -27px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, var(--rouge) 2.5px, transparent 3px) 50% 0 / 9px 9px no-repeat, radial-gradient(circle, var(--balise) 2.5px, transparent 3px) 100% 50% / 9px 9px no-repeat,
+    radial-gradient(circle, var(--rouge) 2.5px, transparent 3px) 50% 100% / 9px 9px no-repeat, radial-gradient(circle, var(--balise) 2.5px, transparent 3px) 0 50% / 9px 9px no-repeat,
+    radial-gradient(circle, #ff8a73 2px, transparent 2.5px) 85% 15% / 8px 8px no-repeat, radial-gradient(circle, #ff8a73 2px, transparent 2.5px) 15% 85% / 8px 8px no-repeat,
+    radial-gradient(circle, var(--balise) 2px, transparent 2.5px) 85% 85% / 8px 8px no-repeat, radial-gradient(circle, var(--rouge) 2px, transparent 2.5px) 15% 15% / 8px 8px no-repeat;
+  animation: burst .7s .5s var(--ressort) both; }
+@keyframes burst { 0% { transform: scale(.3); opacity: 0; } 30% { opacity: 1; } 100% { transform: scale(1.35); opacity: 0; } }
+/* Vignettes sans photo : teintées de la couleur du type de lieu */
+.tile .ph:not([data-bg]), .pcard .th:not([data-bg]), .nb-ph:not([style*="background-image"]) { background-color: color-mix(in srgb, currentColor 13%, #fff); }
+.tile .ph:not([data-bg]) svg { width: 58px; height: 58px; stroke-width: 1.3; }
+@media (prefers-reduced-motion: reduce) { .quick.acts .act.heart.fill-now::after { animation: none; display: none; } }
+.vt-on .sheet.enter, .vt-on .page.slide-l, .vt-on .page.slide-r { animation: none; }

@@ -105,7 +105,7 @@ const STEPS = [
   },
   {
     id: 'map', before: () => navigate('carte'), target: '#map', pad: -40,
-    text: 'La carte se parcourt librement. Un appui long n\'importe où : des boucles autour.',
+    text: 'La carte se parcourt librement : les lieux visibles défilent en bas. Un appui long n\'importe où : des boucles autour.',
     dodo: 'Je me suis perdu une fois sur cette carte. C\'était formidable.',
   },
   {

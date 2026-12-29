@@ -94,6 +94,17 @@ Lieux, sentiers et balisage : © contributeurs OpenStreetMap (ODbL). Photos : Wi
 Les photos locales vont dans le dossier `photos/`, avec une ligne par lieu dans `data/photos.js`. Elles remplacent les photos trouvées automatiquement, et leur crédit s'affiche sur la fiche du lieu. Le détail des règles est dans `photos/LISEZMOI.txt`.
 
 
+## Version 3.0 (29 décembre 2026) : nouvelle interface
+
+Même appli, mêmes données, nouvelle peau. La couche visuelle est dans `css/v3.css`, chargée après `css/app.css`, avec quelques gabarits revus (accueil, fiche, météo). L'interface 2.0 est gardée telle quelle dans la branche `sauvegarde-v2.0.1` : `git checkout main && git reset --hard sauvegarde-v2.0.1 && git push -f origin main` la remet en ligne.
+
+- **Accueil** : ciel vivant (aube, jour, soir, nuit) calculé d'après le lever et le coucher du soleil au point de départ, date et heure utile du soleil, montagnes en plans, Didou sur le sentier jaune balise. La recherche chevauche le ciel ; l'idée de la semaine devient une grande carte façon App Store.
+- **Verre** : barre d'onglets claire et translucide avec pastille sapin, recherche, boutons de carte et roue en verre, bulle d'info en haut façon Dynamic Island.
+- **Carte** : bandeau des lieux visibles en bas, façon AllTrails (`js/nearby.js`) ; la bulle du lieu s'allume quand on fait défiler.
+- **Fiche d'un lieu** : rangée d'actions façon Plans (Envie, Déjà faite, Partager, Y aller), gerbe de points sur le cœur.
+- **Fiche de rando** : chiffres en tuiles, plaque allégée, bouton « Lancer la rando » jaune balise toujours sous le pouce, météo en dégradé selon le temps et arc du soleil (point jaune : départ au plus tard).
+- **Mouvements** : la photo d'une carte s'envole jusqu'en tête de la fiche (transition de vue), feuilles à ressort, anneau de progression autour de Didou dans Conquête, petit retour tactile aux moments clés (`js/haptic.js`).
+
 ## Version 2.0 (29 décembre 2026)
 
 - **Fiche d'un lieu** : grande photo en tête, nom par-dessus. **Tracé** toujours entier au-dessus de la fiche.

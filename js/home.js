@@ -10,6 +10,7 @@ import { AUDIENCES, idealPlace, idealLabel } from './ideal.js';
 import { walkerSvg } from './grades.js';
 import { checkGradeUp } from './objectifs.js';
 import { sunTimes, hhmm } from './sun.js';
+import { morph } from './motion.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const LVC = { facile: 'var(--facile)', moyenne: 'var(--moyenne)', difficile: 'var(--difficile)' };
@@ -446,8 +447,8 @@ function bindPlaces(box, list, levels) {
       const p = list.find((x) => x.id === b.dataset.id);
       if (!p) return;
       if (levels && levels.length) { want.levels = levels.slice(); saveWant(); }
-      goTab('carte');
-      openPlace(p);
+      const ph = b.matches('.hero') ? b : b.querySelector('.ph, .th');
+      morph(ph, () => { goTab('carte'); openPlace(p); }, () => document.querySelector('#sheet .place-head.has-hero .photo'));
     };
   });
 }

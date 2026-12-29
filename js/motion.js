@@ -24,11 +24,13 @@ export function morph(fromEl, update, findTo) {
   fromEl.style.viewTransitionName = 'vt-morph';
   const t = document.startViewTransition(() => {
     fromEl.style.viewTransitionName = '';
+    document.documentElement.classList.add('vt-on'); // la fiche ne glisse pas en plus : la photo fait le chemin
     update();
+    document.querySelectorAll('.sheet.enter, .page.slide-l, .page.slide-r').forEach((e) => e.classList.remove('enter', 'slide-l', 'slide-r'));
     const to = findTo && findTo();
     if (to) to.style.viewTransitionName = 'vt-morph';
   });
-  t.finished.catch(() => {}).finally(() => { document.querySelectorAll('.sign, .sheet *').forEach((e) => { if (e.style.viewTransitionName) e.style.viewTransitionName = ''; }); });
+  t.finished.catch(() => {}).finally(() => { document.documentElement.classList.remove('vt-on'); document.querySelectorAll('.sign, .sheet *').forEach((e) => { if (e.style.viewTransitionName) e.style.viewTransitionName = ''; }); });
 }
 
 // Photos : la première fois qu'une photo apparaît dans la session, un voile se retire de bas en haut une fois l'image chargée.
