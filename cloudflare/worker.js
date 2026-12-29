@@ -129,6 +129,41 @@ async function htmlResponse(req, html, status, h, env) {
 }
 const notFound = (req, env) => htmlResponse(req, NOT_FOUND, 404, secure(new Headers({ 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' })), env);
 
+// Aperçu des liens partagés (Messages, WhatsApp…) : titre, description et photo du lieu ou de la rando,
+// tirés des fichiers publiés de l'appli. Le crédit de la photo accompagne la description (licences Creative Commons).
+const escH = (v) => String(v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const LV_FR = { facile: 'facile', moyenne: 'moyen', difficile: 'difficile' };
+async function preview(env, html, search) {
+  const q = new URLSearchParams(search);
+  const slug = String(q.get('lieu') || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 80);
+  if (!slug) return html;
+  const src = env.PAGES_ORIGIN || ORIGIN;
+  const get = async (path, ttl) => { try { const r = await fetch(src + path, { cf: { cacheEverything: true, cacheTtl: ttl } }); return r.ok ? r : null; } catch { return null; } };
+  const hr = await get(`/data/hikes/${slug}.json`, 3600);
+  let d = null;
+  try { d = hr ? await hr.json() : null; } catch { d = null; }
+  if (!d || !Array.isArray(d.hikes) || !d.hikes.length || !d.hikes[0].place) return html;
+  const place = d.hikes[0].place, n = parseInt(q.get('rando') || '', 10);
+  const h = n > 0 ? d.hikes.find((x) => x.id === `${slug}-${n}`) : null;
+  const dur = (m) => (m >= 60 ? `${Math.floor(m / 60)} h ${String(Math.round(m % 60)).padStart(2, '0')}` : `${Math.round(m)} min`);
+  const title = h ? (h.title.toLowerCase().includes(String(place.name).toLowerCase()) ? h.title : `${h.title}, ${place.name}`) : `${place.name}, ${d.hikes.length} randonnées`;
+  let desc = h ? `${(h.meters / 1000).toFixed(1).replace('.', ',')} km, ${Math.round(h.up || 0)} m de montée, ${dur(h.minutes || 0)} de marche, niveau ${LV_FR[h.level] || h.level}. À suivre même sans réseau avec Randodo.`
+    : `${d.hikes.length} randonnées sur place, de la plus facile à la plus sportive, à suivre même sans réseau avec Randodo.`;
+  let img = `${HOST}/app/icons/icon-512.png`;
+  const ph = await get('/data/photos.js', 3600);
+  if (ph) {
+    const m = new RegExp(`file: 'photos/${slug}\\.jpg', credit: '((?:[^'\\\\]|\\\\.)*)'`).exec(await ph.text());
+    if (m) { img = `${HOST}/app/photos/${slug}.jpg`; desc += ` Photo : ${m[1].replace(/\\'/g, "'")}.`; }
+  }
+  const url = `${HOST}/app/?lieu=${slug}${h ? '&rando=' + n : ''}`;
+  const tags = `<meta property="og:type" content="website"><meta property="og:site_name" content="Randodo"><meta property="og:locale" content="fr_FR">`
+    + `<meta property="og:title" content="${escH(title)}"><meta property="og:description" content="${escH(desc)}"><meta property="og:image" content="${escH(img)}">`
+    + `<meta property="og:url" content="${escH(url)}"><meta name="twitter:card" content="summary_large_image">`;
+  return html.replace(/<title>[^<]*<\/title>/, `<title>${escH(title)}, Randodo</title>`)
+    .replace(/<meta name="description" content="[^"]*">/, `<meta name="description" content="${escH(desc)}">`)
+    .replace('</head>', tags + '\n</head>');
+}
+
 // PAGES_ORIGIN : seulement pour les essais en local (sinon GitHub Pages).
 async function relay(req, env, path, search) {
   const fresh = /\.(html|webmanifest)$|\/sw\.js$/.test(path);
@@ -138,7 +173,12 @@ async function relay(req, env, path, search) {
   for (const k of ['x-github-request-id', 'x-served-by', 'x-cache', 'x-cache-hits', 'x-timer', 'x-fastly-request-id', 'via', 'x-proxy-cache', 'access-control-allow-origin']) h.delete(k);
   secure(h);
   if (fresh) h.set('Cache-Control', 'no-cache');
-  if (/text\/html/.test(h.get('Content-Type') || '') && r.ok) { h.delete('Content-Length'); h.delete('Content-Encoding'); return htmlResponse(req, await r.text(), r.status, h, env); }
+  if (/text\/html/.test(h.get('Content-Type') || '') && r.ok) {
+    h.delete('Content-Length'); h.delete('Content-Encoding');
+    let html = await r.text();
+    if (path === '/index.html' && /(^|[?&])lieu=/.test(search)) html = await preview(env, html, search);
+    return htmlResponse(req, html, r.status, h, env);
+  }
   return new Response(req.method === 'HEAD' ? null : r.body, { status: r.status, headers: h });
 }
 
