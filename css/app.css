@@ -472,6 +472,9 @@ button:active:not(:disabled) { transform: scale(.97); }
 .lg.mid { border-radius: 2px; background: rgba(201,106,43,.6); } .lg.high { border-radius: 2px; background: rgba(107,63,34,.75); }
 .town-lab { font: 600 10px var(--text); color: #5e6b64; white-space: nowrap; text-shadow: 0 0 2px #fff, 0 0 2px #fff; }
 .valley-lab { font: italic 600 10px var(--text); color: #8a6a00; white-space: nowrap; text-shadow: 0 0 2px #fff, 0 0 3px #fff; }
+.town-lab span, .valley-lab span { display: inline-block; }
+.town-lab.flip span { transform: translateX(calc(-100% - 11px)); }
+.town-lab.gone, .valley-lab.gone { visibility: hidden; }
 .geo-pop { display: flex; flex-direction: column; gap: 6px; min-width: 160px; } .geo-pop small { color: var(--gris); margin-top: -4px; }
 .geo-list { margin-top: 16px; }
 .geo-list .seg { display: grid; grid-template-columns: repeat(3, 1fr); background: var(--brume); border-radius: 12px; padding: 3px; margin-bottom: 10px; }

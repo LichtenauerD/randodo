@@ -137,7 +137,7 @@ PRIVACY = '''
 <tr><td>Wikimedia (Wikipédia, Wikidata, Commons)</td><td>Photos des lieux, avec leur auteur et leur licence</td></tr>
 <tr><td>Serveur de Randodo (Cloudflare, bases dans l'Union européenne)</td><td>Profil, cordées, sorties partagées, avis, photos, bravos, signalements, vérification qu'un pseudo n'est pas déjà pris, messages, compteur anonyme, idées de randos de la semaine</td></tr>
 </table></div>
-<p>Les liens vers d'autres sites (Komoot, AllTrails, Waymarked Trails, Organic Maps, moteur de recherche) ne s'ouvrent que si tu les touches.</p>
+<p>Les liens vers d'autres sites (Komoot, AllTrails, Visorando, Waymarked Trails, Organic Maps, Google Maps ou Plans pour l'itinéraire jusqu'au départ, moteur de recherche) ne s'ouvrent que si tu les touches. Le bouton SOS du guidage compose le 112 sur ton téléphone : rien ne passe par Randodo.</p>
 
 <h2>Transferts hors de l'Union européenne</h2>
 <p>Les bases de la communauté sont créées dans la juridiction Union européenne de Cloudflare : les données y sont stockées et traitées dans l'UE. Cloudflare, Inc. et GitHub, Inc. sont des sociétés américaines, et certains de leurs centres de données (pour le site, l'appli et les codes de transfert) sont situés hors de l'UE. Cloudflare indique s'appuyer sur sa certification au Data Privacy Framework UE–États-Unis et sur les clauses contractuelles types de la Commission européenne. Les idées de randos de la semaine sont lues par le serveur dans une feuille Google de l'éditeur : aucune donnée te concernant n'y part. Les anciens messages restés dans cette feuille sont hébergés par Google Ireland Limited, qui s'appuie sur les mêmes mécanismes pour ses transferts.</p>

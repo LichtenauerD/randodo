@@ -187,13 +187,36 @@ async function drawMap(root) {
       poly(p, { fill: false, color: '#fff', weight: 6, opacity: 0.9 });
       poly(p, { fill: false, color: '#24463a', weight: 2.4, opacity: 1, dashArray: '9 5' });
     }
-    for (const v of data.valleys) { const l = v.lines[Math.floor(v.lines.length / 2)]; const m = l[Math.floor(l.length / 2)]; L.marker([m[1], m[0]], { icon: L.divIcon({ className: 'valley-lab', html: esc(v.name), iconSize: null }), interactive: false }).addTo(gmap); }
+    for (const v of data.valleys) { const l = v.lines[Math.floor(v.lines.length / 2)]; const m = l[Math.floor(l.length / 2)]; L.marker([m[1], m[0]], { icon: L.divIcon({ className: 'valley-lab', html: `<span>${esc(v.name)}</span>`, iconSize: null }), interactive: false }).addTo(gmap); }
   }
   for (const [name, la, lo] of TOWNS) {
     if (!bounds.contains([la, lo])) continue;
     L.circleMarker([la, lo], { renderer: svg, radius: 3, color: '#fff', weight: 1, fillColor: '#7b8580', fillOpacity: 1, interactive: false }).addTo(gmap);
-    L.marker([la, lo], { icon: L.divIcon({ className: 'town-lab', html: esc(name), iconSize: null, iconAnchor: [-5, 7] }), interactive: false }).addTo(gmap);
+    L.marker([la, lo], { icon: L.divIcon({ className: 'town-lab', html: `<span>${esc(name)}</span>`, iconSize: null, iconAnchor: [-5, 7] }), interactive: false }).addTo(gmap);
   }
+  // Noms lisibles : un nom qui déborderait du cadre passe de l'autre côté du point, et un nom qui en chevauche
+  // un autre s'efface (les villes d'abord, dans l'ordre de la liste, puis les vallées).
+  const declutter = () => {
+    const box = el.getBoundingClientRect(), kept = [], later = [];
+    const hit = (r) => kept.some((k) => r.left < k.right + 3 && r.right > k.left - 3 && r.top < k.bottom + 1 && r.bottom > k.top - 1);
+    const inside = (r) => r.left >= box.left + 2 && r.right <= box.right - 2;
+    const labs = [...el.querySelectorAll('.town-lab'), ...el.querySelectorAll('.valley-lab')];
+    labs.forEach((lab) => lab.classList.remove('flip', 'gone'));
+    // D'abord les noms qui tiennent tels quels, puis ceux qu'il faut passer de l'autre côté du point.
+    for (const lab of labs) {
+      const r = lab.getBoundingClientRect();
+      if (inside(r) && !hit(r)) kept.push(r);
+      else if (!inside(r) && lab.classList.contains('town-lab')) later.push(lab);
+      else lab.classList.add('gone');
+    }
+    for (const lab of later) {
+      lab.classList.add('flip');
+      const r = lab.querySelector('span').getBoundingClientRect();
+      if (inside(r) && !hit(r)) kept.push(r); else lab.classList.add('gone');
+    }
+  };
+  gmap.on('zoomend moveend', () => requestAnimationFrame(declutter));
+  requestAnimationFrame(() => requestAnimationFrame(declutter));
   for (const p of places) {
     const done = store.isDone(p), t = TYPES[p.type] || TYPES.lieu;
     const m = L.circleMarker([p.lat, p.lon], { renderer: svg, radius: done ? 6 : 5, color: done ? '#fff' : t.color, weight: done ? 2 : 2.2, fillColor: done ? '#8a1fd1' : '#fff', fillOpacity: 1 }).addTo(gmap);

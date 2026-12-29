@@ -15,13 +15,16 @@ L'appli a été testée sur des services simulés, pas sur les vrais serveurs. A
 
 ## La communauté (serveur Randodo)
 
-Depuis la version 1.19, la communauté tourne sur le Worker Cloudflare `randodo` (`cloudflare/worker.js` et `cloudflare/api.js`), avec deux bases D1 créées dans la juridiction UE : `randodo` (profils, cordées, sorties partagées, avis, bravos, signalements ; schéma dans `cloudflare/schema.sql`) et `randodo-photos` (fichiers des photos ; `cloudflare/schema-photos.sql`). Variables du Worker : `ADMINS` (identifiant public du modérateur) et `SCRIPT_URL` (feuille des messages). Ménage quotidien à 3 h 17 UTC (profils sans visite depuis deux ans, signalements de plus d'un an).
+Depuis la version 1.19, la communauté tourne sur le Worker Cloudflare `randodo` (`cloudflare/worker.js` et `cloudflare/api.js`), avec deux bases D1 créées dans la juridiction UE : `randodo` (profils, cordées, sorties partagées, avis, bravos, signalements ; schéma dans `cloudflare/schema.sql`) et `randodo-photos` (fichiers des photos ; `cloudflare/schema-photos.sql`). Variables du Worker : `ADMINS` (identifiant public du modérateur), `SCRIPT_URL` (feuille de veille) et le secret `TRANSFER_SECRET` (chiffrement des codes de transfert). Ménage quotidien à 3 h 17 UTC (profils sans visite depuis deux ans, signalements et messages de plus d'un an, compteur anonyme 13 mois après la dernière visite).
 
 - **Cordées** : groupes privés, rejoints avec un code de 6 caractères ou le lien `https://randodo.dlichtenauer.fr/?cordee=CODE`. 50 membres au plus, 10 cordées au plus par personne.
 - **Avis publics** : une sortie publiée pour tout le monde, avec état du sentier et jusqu'à 3 photos, visible sur la fiche du lieu et dans l'onglet Communauté.
-- **Modération** : Réglages, Modération (visible du seul modérateur). Chaque signalement arrive aussi dans l'onglet Retours de la feuille.
+- **Modération** : Réglages, Modération (visible du seul modérateur). Une pastille rouge sur la roue signale ce qui attend.
+- **Messages** « Un souci, une idée ? » : Réglages, Messages reçus (visible du seul modérateur), avec la fréquentation anonyme. Gardés un an sur le serveur, dans l'UE. La feuille Google ne reçoit qu'un avis « nouveau message » ou « nouveau signalement », sans contenu ni pseudo.
 
-La feuille Google (`apps-script/Code.gs`) ne sert plus qu'aux messages de retour, au compteur anonyme et aux idées de la semaine.
+Depuis la version 2.0, le téléphone ne contacte plus du tout Google : messages, compteur anonyme et idées de la semaine passent par le serveur Randodo (`/api/messages`, `/api/ping`, `/api/idees`). La feuille Google (`apps-script/Code.gs`) sert encore à la veille (onglet Suggestions, lu par le serveur) et reçoit les avis sans donnée personnelle. Registre des traitements et procédure en cas de violation : `docs/rgpd/`.
+
+En-têtes de sécurité posés par le Worker sur toutes les pages : CSP stricte (les scripts écrits dans une page sont autorisés par leur empreinte, calculée à chaque envoi), HSTS, X-Frame-Options, Referrer-Policy, Permissions-Policy.
 
 ## Les cinq onglets
 
