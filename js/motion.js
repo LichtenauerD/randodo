@@ -58,6 +58,22 @@ export function initPhotoReveal() {
   ['page', 'sheet'].forEach((id) => { const el = document.getElementById(id); if (el) { obs.observe(el, { childList: true, subtree: true }); scan(el); } });
 }
 
+// Typographie française : espace insécable avant « : ; ! ? » et à l'intérieur des guillemets,
+// pour qu'aucun signe ne se retrouve seul en début de ligne. Appliquée au texte affiché, au fil des rendus.
+const SKIP = /^(SCRIPT|STYLE|TEXTAREA|INPUT|CODE|PRE)$/;
+function frSpaces(root) {
+  const fix = (t) => { const v = t.nodeValue; if (/ [:;!?»]|« /.test(v)) t.nodeValue = v.replace(/ ([:;!?»])/g, '\u00a0$1').replace(/« /g, '«\u00a0'); };
+  if (root.nodeType === 3) { if (!root.parentElement || !SKIP.test(root.parentElement.tagName)) fix(root); return; }
+  if (root.nodeType !== 1 || SKIP.test(root.tagName)) return;
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (n.parentElement && SKIP.test(n.parentElement.tagName) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT) });
+  for (let n = w.nextNode(); n; n = w.nextNode()) fix(n);
+}
+export function initFrenchSpacing() {
+  if (!window.MutationObserver) return;
+  const obs = new MutationObserver((ls) => { for (const r of ls) r.addedNodes.forEach(frSpaces); });
+  ['page', 'sheet', 'modal', 'hud', 'results', 'toast', 'status'].forEach((id) => { const el = document.getElementById(id); if (el) { obs.observe(el, { childList: true, subtree: true }); frSpaces(el); } });
+}
+
 // Photos des listes : chargées quand elles approchent de l'écran (attribut data-bg), pas toutes d'un coup.
 export function initLazyPhotos() {
   const load = (el) => {

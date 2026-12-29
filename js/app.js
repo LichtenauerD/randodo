@@ -8,7 +8,7 @@ import { handleInvite } from './community.js';
 import { showTab, setNavigator, openWant, wantLabel, importGpxFile, openModal, closeModal, askName, TAB_ORDER, slideIn, openMoveNotice } from './pages.js';
 import { isGuiding, recenter, savedGuide, startGuide } from './guide.js';
 import { searchLocal, searchRemote } from './places.js';
-import { foldIntoGear, initPhotoReveal, initLazyPhotos } from './motion.js';
+import { foldIntoGear, initPhotoReveal, initLazyPhotos, initFrenchSpacing } from './motion.js';
 import { isOldHome } from './move.js';
 import { TYPES } from './config.js';
 import { debounce, esc, toast, settings } from './util.js';
@@ -134,6 +134,7 @@ async function boot() {
   await store.load();
   initPhotoReveal();
   initLazyPhotos();
+  initFrenchSpacing();
   initMap((p) => { $('#results').hidden = true; openPlace(p, { focus: true }); });
   setNavigator(go);
   document.querySelectorAll('#tabs button').forEach((b) => { b.onclick = () => go(b.dataset.tab); });
