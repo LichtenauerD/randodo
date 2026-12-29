@@ -94,6 +94,19 @@ Lieux, sentiers et balisage : © contributeurs OpenStreetMap (ODbL). Photos : Wi
 Les photos locales vont dans le dossier `photos/`, avec une ligne par lieu dans `data/photos.js`. Elles remplacent les photos trouvées automatiquement, et leur crédit s'affiche sur la fiche du lieu. Le détail des règles est dans `photos/LISEZMOI.txt`.
 
 
+## Version 2.0 (29 décembre 2026)
+
+- **Fiche d'un lieu** : grande photo en tête, nom par-dessus. **Tracé** toujours entier au-dessus de la fiche.
+- **Heure limite de départ** : lever et coucher du soleil calculés sur le téléphone (`js/sun.js`), « pars au plus tard à… » pour rentrer de jour, et alerte de nuit pendant le guidage.
+- **SOS** pendant le guidage : appel du 112 (Rega 1414 en Suisse) et position à donner aux secours.
+- **Sans voiture** : arrêts de bus et gares proches du départ (OpenStreetMap, à la demande) et itinéraire en transports en commun.
+- **Liens partagés** : aperçu avec le titre de la rando, ses chiffres, la photo du lieu et son crédit (le Worker complète l'en-tête de `/app/?lieu=…`).
+- **Vie privée** : le téléphone ne contacte plus Google ; messages, compteur et idées passent par le serveur (UE). Codes de transfert chiffrés, CSP stricte, HSTS, limites de débit. Registre et procédure de violation dans `docs/rgpd/`.
+- **Rapidité** : vignettes WebP (`tools/thumbs.py`), photos chargées à l'approche, fond de carte téléchargé seulement à l'ouverture de la carte.
+- **Accessibilité** : 0 violation axe sur tous les écrans, fenêtres nommées, zoom autorisé, typographie française (espaces insécables, `tools/frtypo.py` pour les pages du site).
+- **Administrateur** : Réglages, Messages reçus et fréquentation anonyme ; pastille rouge sur la roue quand quelque chose attend.
+- Déploiement du Worker par l'API : garder `keep_bindings: ["secret_text"]` pour conserver `TRANSFER_SECRET`.
+
 ## Version 1.6
 
 - **Conquête** (nouvel onglet) : grade de randonneur (10 paliers, de 0 à 200 lieux) avec un dodo qui évolue, progression par secteur (Vosges, Forêt-Noire, Jura, Suisse), carte peinte façon carte de jeu (forêts, prés, cultures, villes, ombrage du relief, lacs, rivières, vallées, contour de la zone) où chaque intercommunalité explorée passe en rouge pastel, lieux à cocher, téléchargement d'un secteur pour le hors ligne. Bouton « ? » : la liste des grades.
