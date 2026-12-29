@@ -813,7 +813,7 @@ export async function renderInbox(host) {
   const paint = () => {
     const unread = list.filter((m) => !m.lu).length;
     host.innerHTML = `<h3>Messages reçus${unread ? ` <span class="badge">${unread}</span>` : ''}</h3>
-      ${st ? `<p class="meta">Utilisateurs comptés (anonymes) : <b>${st.semaine}</b> cette semaine, <b>${st.mois}</b> sur 30 jours, dont ${st.solo} en solo. Profils communauté : ${st.profils}.</p>` : ''}
+      ${st ? `<p class="meta">Utilisateurs comptés (anonymes)&nbsp;: <b>${st.semaine}</b> cette semaine, <b>${st.mois}</b> sur 30&nbsp;jours, dont ${st.solo} en solo. Profils communauté&nbsp;: ${st.profils}.</p>` : ''}
       ${list.length ? '' : '<p class="meta">Aucun message pour l\'instant.</p>'}
       ${list.map((m, i) => `<div class="msg-it${m.lu ? '' : ' new'}" data-i="${i}"><p class="msg-meta"><b>${esc(m.who || 'Anonyme')}</b> · ${esc(when(m.created))}${m.version ? ' · ' + esc(m.version) : ''}${m.device ? ' · ' + esc(m.device) : ''}</p>
         <p class="msg-txt">${esc(m.message)}</p>
