@@ -47,6 +47,11 @@ export function shareHike(place, hike, list) {
   return send(url, hike.title, `On y va ? ${hike.title} (${bits}), vers ${place.name}. Sur Randodo :`);
 }
 
+export function sharePlace(place) {
+  const url = linkFor(place);
+  return send(url, place.name, `On y va ? ${place.name}, et ses randos sur Randodo :`);
+}
+
 export function shareApp() {
   return send(local() ? base() : SITE_URL, 'Randodo', 'Le dodo ne vole pas. Il marche. Et toi ? Des randos près de chez toi, même sans réseau :');
 }

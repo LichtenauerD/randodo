@@ -10,6 +10,7 @@ import { isGuiding, recenter, savedGuide, startGuide } from './guide.js';
 import { searchLocal, searchRemote } from './places.js';
 import { foldIntoGear, initPhotoReveal, initLazyPhotos, initFrenchSpacing } from './motion.js';
 import { isOldHome } from './move.js';
+import { initNearby } from './nearby.js';
 import { TYPES } from './config.js';
 import { debounce, esc, toast, settings } from './util.js';
 
@@ -136,6 +137,7 @@ async function boot() {
   initLazyPhotos();
   initFrenchSpacing();
   initMap((p) => { $('#results').hidden = true; openPlace(p, { focus: true }); });
+  initNearby();
   setNavigator(go);
   document.querySelectorAll('#tabs button').forEach((b) => { b.onclick = () => go(b.dataset.tab); });
   // La roue ouvre les réglages ; touchée à nouveau, elle ramène à l'onglet d'avant.

@@ -1,5 +1,6 @@
 // Gestes et animations d'interface partagés : maintenir pour confirmer, bouton qui devient une barre,
 // pastille qui glisse sous les onglets segmentés.
+import { haptic } from './haptic.js';
 import { toast } from './util.js';
 
 const calm = () => !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -110,6 +111,7 @@ export function holdToConfirm(btn, onDone, { ms = 900, hint } = {}) {
       t = null;
       btn.classList.remove('holding');
       btn.classList.add('held');
+      haptic();
       if (navigator.vibrate) navigator.vibrate(15);
       onDone();
     }, ms);

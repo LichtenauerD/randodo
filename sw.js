@@ -4,7 +4,7 @@
 const VERSION = 'randodo-2.0.1';
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css',
-  'js/app.js', 'js/config.js', 'js/util.js', 'js/state.js', 'js/overpass.js', 'js/places.js', 'js/router.js',
+  'css/v3.css', 'js/app.js', 'js/config.js', 'js/nearby.js', 'js/haptic.js', 'js/util.js', 'js/state.js', 'js/overpass.js', 'js/places.js', 'js/router.js',
   'js/elev.js', 'js/gpx.js', 'js/hikes.js', 'js/map.js', 'js/sheet.js', 'js/guide.js', 'js/pages.js', 'js/home.js', 'js/weather.js', 'js/grades.js', 'js/objectifs.js', 'js/onboard.js', 'js/ideal.js', 'js/slope.js', 'js/share.js', 'js/tour.js', 'js/motion.js', 'js/move.js', 'js/community.js', 'js/sun.js', 'data/sites.js', 'data/photos.js', 'data/popularity.js',
   'vendor/leaflet/leaflet.js', 'vendor/leaflet/leaflet.css',
   'vendor/leaflet/images/marker-icon.png', 'vendor/leaflet/images/marker-icon-2x.png', 'vendor/leaflet/images/marker-shadow.png',

@@ -10,11 +10,12 @@ import { store, want, fits, wantActive, bus } from './state.js';
 import { showTrace, clearTrace, glyph, focus, map, wakeTiles } from './map.js';
 import { shareGpx } from './gpx.js';
 import { startGuide } from './guide.js';
-import { shareHike } from './share.js';
+import { shareHike, sharePlace } from './share.js';
 import { openLogForm } from './pages.js';
 import { fillAvis } from './community.js';
 import { esc, fmtKm, fmtM, fmtDur, toast, settings, slugOf } from './util.js';
 import { barButton, morph, swapContent } from './motion.js';
+import { haptic } from './haptic.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const el = () => document.getElementById('sheet');
@@ -204,9 +205,13 @@ function headHtml(p) {
   const meta = [t.one, p.ele ? p.ele + ' m' : '', p.massif || p.where || ''].filter(Boolean).join(', ');
   const done = store.doneEntry(p);
   const caution = seasonNote(p) ? `<p class="caution"><span aria-hidden="true">⚠️</span> ${esc(seasonNote(p))}</p>` : '';
-  const quick = `<div class="quick">
-    <button type="button" class="chip heart${store.isWished(p) ? ' on' : ''}" id="q-wish" aria-pressed="${store.isWished(p)}">${LHEART}<span>${store.isWished(p) ? 'Dans mes envies' : 'Ajouter à mes envies'}</span></button>
-    <button type="button" class="chip${done ? ' on' : ''}" id="q-done">${IC.check}${done ? 'Faite le ' + frDate(done.date) : 'Déjà faite'}</button>
+  // Rangée d'actions façon Plans : quatre gros boutons, icône au-dessus du libellé.
+  const go = `https://www.google.com/maps/dir/?api=1&destination=${p.lat.toFixed(5)},${p.lon.toFixed(5)}`;
+  const quick = `<div class="quick acts">
+    <button type="button" class="chip heart act${store.isWished(p) ? ' on' : ''}" id="q-wish" aria-pressed="${store.isWished(p)}">${LHEART}<span>${store.isWished(p) ? 'Mon envie' : 'Envie'}</span></button>
+    <button type="button" class="chip act${done ? ' on' : ''}" id="q-done"${done ? ` aria-label="${esc('Faite le ' + frDate(done.date))}"` : ''}>${IC.check}<span>${done ? 'Faite' : 'Déjà faite'}</span></button>
+    <button type="button" class="chip act" id="q-share">${IC.share}<span>Partager</span></button>
+    <a class="chip act" id="q-go" href="${go}" target="_blank" rel="noopener">${IC.go}<span>Y aller</span></a>
   </div>`;
   // Avec une photo : grande image en tête de fiche, nom par-dessus. Les photos Wikimedia sont demandées plus grandes.
   if (img) {
@@ -319,14 +324,16 @@ function bindHead(place) {
   $('#q-wish').onclick = async () => {
     await store.toggleWish(place);
     const b = $('#q-wish'), on = store.isWished(place);
+    if (on) haptic();
     if (!b) return;
     b.classList.toggle('on', on);
     b.setAttribute('aria-pressed', on);
-    swapContent(b.querySelector(':scope > span'), on ? 'Dans mes envies' : 'Ajouter à mes envies');
+    swapContent(b.querySelector(':scope > span'), on ? 'Mon envie' : 'Envie');
     b.classList.remove('fill-now');
     if (on) { void b.offsetWidth; b.classList.add('fill-now'); }
   };
   $('#q-done').onclick = () => openLogForm({ place, onSaved: refreshHead });
+  if ($('#q-share')) $('#q-share').onclick = () => sharePlace(place);
 }
 // Avis de la communauté et état récent du sentier, chargés sans retarder la fiche.
 function avis(place) {
@@ -457,7 +464,7 @@ export function openHike(h, ctx = {}) {
   if (ctx.place) current.place = ctx.place;
   bus.emit('sheet', true);
   const saved = store.isSaved(h.id);
-  const back = ctx.place ? `<button type="button" class="more" id="back" style="margin:0 0 10px">Retour à ${esc(ctx.place.name)}</button>` : '';
+  const back = ctx.place ? `<button type="button" class="back" id="back" aria-label="Retour à ${esc(ctx.place.name)}"><span class="chev" aria-hidden="true"></span>${esc(ctx.place.name)}</button>` : '';
   const warns = warnsOf(h);
   const startTxt = startHtml(h);
   const wmt = h.relId ? `<a class="btn small wide" href="${CONFIG.waymarkedGpx.replace('{id}', h.relId)}" target="_blank" rel="noopener">Fiche officielle du circuit (Waymarked Trails)</a>` : '';
@@ -477,7 +484,6 @@ export function openHike(h, ctx = {}) {
       ${startTxt}
       ${warns.length ? `<ul class="warns">${warns.map((w) => `<li>${esc(w)}</li>`).join('')}</ul>` : ''}
       <div class="actions">
-        <button type="button" class="btn go wide" id="a-go">${IC.go}Lancer la rando</button>
         <button type="button" class="btn main" id="a-gpx">${IC.down}Trace GPX</button>
         <button type="button" class="btn" id="a-save">${IC.save}${saved ? 'Gardée hors ligne' : 'Garder hors ligne'}</button>
         <button type="button" class="btn wide" id="a-done">${IC.check}Je l'ai faite</button>
@@ -485,7 +491,8 @@ export function openHike(h, ctx = {}) {
         ${site}${wmt}
       </div>
     </div>
-    <p class="note" style="margin-top:12px">Le bouton « Trace GPX » ouvre le partage de l'iPhone : choisis Organic Maps pour l'y importer.</p>`);
+    <p class="note" style="margin-top:12px">Le bouton « Trace GPX » ouvre le partage de l'iPhone : choisis Organic Maps pour l'y importer.</p>
+    <div class="cta-bar"><button type="button" class="btn go" id="a-go">${IC.go}Lancer la rando</button></div>`);
   el().classList.remove('peek');
   el().classList.add('half');
   // Le tracé tient en entier dans la partie de carte visible au-dessus de la fiche (hauteur réelle de la fiche).
@@ -518,6 +525,7 @@ export function openHike(h, ctx = {}) {
     toast(trails ? 'Rando gardée dans l\'onglet Hors ligne, utilisable sans réseau.' : 'Rando gardée dans l\'onglet Hors ligne. Les sentiers autour n\'ont pas pu se charger : réessaie avec du réseau.', trails ? 3200 : 5000);
   };
   $('#a-go').onclick = async () => {
+    haptic();
     await store.saveHike(h);
     startGuide(h);
     corridorLater();

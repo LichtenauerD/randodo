@@ -90,7 +90,7 @@ export function renderObjectifs(root) {
   root.innerHTML = `<div class="obj">
     <h2>Conquête</h2>
     <section class="grade-card">
-      <figure class="gc-dodo">${dodoSvg(g.dodo, 76)}<figcaption>${MASCOT} le dodo</figcaption></figure>
+      <figure class="gc-dodo"><span class="gc-ring" style="--p:${Math.round(g.pct * 100)}" role="img" aria-label="${Math.round(g.pct * 100)} % du chemin vers le grade suivant">${dodoSvg(g.dodo, 70)}</span><figcaption>${MASCOT} le dodo</figcaption></figure>
       <div class="gc-text"><span class="gc-lab">Ton grade</span><h2>${esc(g.name)}</h2>
         <p class="gc-n"><b>${n}</b> lieu${n > 1 ? 'x' : ''} fait${n > 1 ? 's' : ''} sur ${all.length}</p>
         <div class="gc-bar"><i style="width:${Math.round(g.pct * 100)}%"></i></div>

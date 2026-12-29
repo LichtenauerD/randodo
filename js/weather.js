@@ -94,6 +94,18 @@ export function dayLabels() {
   return out;
 }
 
+// Petit arc du soleil, du lever au coucher : point jaune pour l'heure de départ la plus tardive,
+// soleil à sa place du moment si c'est aujourd'hui et qu'il fait jour.
+function arc(st, late, now) {
+  const r = st.rise.getTime(), span = st.set.getTime() - r;
+  const pt = (t) => { const k = Math.max(0, Math.min(1, (t - r) / span)), a = (1 - k) * (1 - k), b = 2 * (1 - k) * k, c = k * k; return [a * 4 + b * 33 + c * 62, a * 28 + b * -6 + c * 28]; };
+  const [lx, ly] = pt(late.getTime());
+  const sun = now != null && now > r && now < r + span ? pt(now) : null;
+  return `<svg class="sun-arc" viewBox="0 0 66 32" aria-hidden="true"><line class="hz" x1="0" y1="28" x2="66" y2="28"/><path class="arc" d="M4 28 Q33 -6 62 28"/>`
+    + (late.getTime() > r ? `<circle class="late-dot" cx="${lx.toFixed(1)}" cy="${ly.toFixed(1)}" r="2.6"/>` : '')
+    + (sun ? `<circle class="sun-dot" cx="${sun[0].toFixed(1)}" cy="${sun[1].toFixed(1)}" r="4.2"/>` : '') + '</svg>';
+}
+
 // Bloc météo de la fiche ; le jour choisi est gardé d'une fiche à l'autre (remis à aujourd'hui chaque jour).
 export function weatherHtml() {
   return `<section class="wx" id="wx"><div class="wx-head"><h3>Météo</h3><span class="wx-src">3 modèles, <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a></span></div>
@@ -116,7 +128,6 @@ export async function bindWeather(h, root, storeDay) {
     const st = sunTimes(date, start.lat, start.lon);
     if (!el || !st) { if (el) el.hidden = true; return; }
     const need = (h.minutes || 0) * 1.1, late = latestStart(st.set, h.minutes || 0), now = Date.now();
-    const sun = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/></svg>';
     let txt;
     if (day === 0 && now > st.set.getTime()) txt = `Le soleil s'est couché à ${hhmm(st.set)}.`;
     else if (late < st.rise) txt = `Soleil de ${hhmm(st.rise)} à ${hhmm(st.set)} : cette rando est plus longue que la journée. Pars à l'aube, avec une lampe frontale.`;
@@ -124,13 +135,13 @@ export async function bindWeather(h, root, storeDay) {
     else txt = `Soleil de ${hhmm(st.rise)} à ${hhmm(st.set)}. Pour rentrer de jour, <b>pars au plus tard à ${hhmm(late)}</b>.`;
     el.hidden = false;
     el.className = 'wx-sun' + (day === 0 && now > late.getTime() ? ' late' : '');
-    el.innerHTML = sun + `<span>${txt}</span>`;
+    el.innerHTML = arc(st, late, day === 0 ? now : null) + `<span>${txt}</span>`;
   };
   paintSun();
   const paint = (data) => {
     days.forEach((b) => b.classList.toggle('on', +b.dataset.d === day));
     const s0 = summary(data[0], day), s1 = data[1] ? summary(data[1], day) : null;
-    if (!s0) { box.querySelector('#wx-body').innerHTML = '<p class="note">Pas de prévision pour ce jour.</p>'; return; }
+    if (!s0) { delete box.dataset.f; box.querySelector('#wx-body').innerHTML = '<p class="note">Pas de prévision pour ce jour.</p>'; return; }
     const avg = (xs) => Math.round(xs.reduce((a, b) => a + b, 0) / xs.length);
     const line = (label, s, ele) => `<div class="wx-row"><span class="wx-where">${label}${ele != null ? ` <small>${Math.round(ele)} m</small>` : ''}</span><span class="wx-t"><i>${avg(s.tmin)}°</i><span class="wx-bar"></span><b>${avg(s.tmax)}°</b></span></div>`;
     const rainMax = Math.max(...s0.rain, ...(s1 ? s1.rain : []));
@@ -141,6 +152,7 @@ export async function bindWeather(h, root, storeDay) {
     if (windMax >= 40) tips.push(`vent jusqu'à ${Math.round(windMax)} km/h${s1 ? ' en hauteur' : ''}`);
     if (s1 && Math.min(...s1.tmin) <= 0) tips.push('gel possible en haut');
     const agree = s0.agree && (!s1 || s1.agree);
+    box.dataset.f = fam;
     box.querySelector('#wx-body').innerHTML = `<div class="wx-main f${fam}"><span class="wx-ic">${icon(fam)}</span><b>${LABELS[fam]}</b></div>
       ${line('Au départ', s0, pts[0].ele)}${s1 ? line('Au point haut', s1, pts[1].ele) : ''}
       ${tips.length ? `<p class="wx-tips">${esc(tips.join(' · ').replace(/^./, (c) => c.toUpperCase()))}</p>` : ''}

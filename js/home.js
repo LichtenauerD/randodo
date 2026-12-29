@@ -9,6 +9,7 @@ import { kv, settings, dist, esc, fetchJson, toast, fmtKm, slugOf } from './util
 import { AUDIENCES, idealPlace, idealLabel } from './ideal.js';
 import { walkerSvg } from './grades.js';
 import { checkGradeUp } from './objectifs.js';
+import { sunTimes, hhmm } from './sun.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const LVC = { facile: 'var(--facile)', moyenne: 'var(--moyenne)', difficile: 'var(--difficile)' };
@@ -197,13 +198,14 @@ async function webIdeas(refresh) {
 }
 const safeUrl = (u) => (/^https:\/\/[^\s"'<>]+$/i.test(u || '') ? u : '');
 
+const plain = (t) => String(t == null ? '' : t).replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
 function webHtml(items) {
   if (!items.length) return '';
   const latest = items.slice().sort((a, b) => String(b.week || '').localeCompare(String(a.week || ''))).slice(0, 5);
   return '<h3>Lu ailleurs</h3>' + latest.map((x, i) => {
     const meta = [x.place, LVL[x.level] || '', x.km ? String(x.km).replace('.', ',') + ' km' : ''].filter(Boolean).join(', ');
     const src = safeUrl(x.url);
-    return `<article class="read" data-i="${i}"><b>${esc(x.title)}</b>${meta ? `<span class="meta">${esc(meta)}</span>` : ''}${x.why ? `<p>${esc(x.why)}</p>` : ''}
+    return `<article class="read" data-i="${i}"><b>${esc(plain(x.title))}</b>${meta ? `<span class="meta">${esc(plain(meta))}</span>` : ''}${x.why ? `<p>${esc(plain(x.why))}</p>` : ''}
       <span class="acts">${x.lat != null && x.lon != null ? '<button type="button" class="more" data-a="map">Voir les randos sur place</button>' : ''}${src ? `<a class="more" href="${esc(src)}" target="_blank" rel="noopener">${esc(x.source || new URL(src).hostname.replace(/^www\./, ''))}</a>` : ''}</span></article>`;
   }).join('');
 }
@@ -354,14 +356,14 @@ function heroHtml(p) {
     ${p.local && p.local.credit ? `<p class="hero-credit">Photo : ${esc(p.local.credit)}</p>` : ''}${p.desc ? `<p class="hero-desc">${esc(p.desc)}</p>` : ''}`;
 }
 function tileHtml(p) {
-  const img = thumbOf(p);
+  const img = imageOf(p) || thumbOf(p);
   const t = TYPES[p.type] || TYPES.lieu;
   const done = store.isDone(p);
   return `<button type="button" class="tile pcard-like${done ? ' done' : ''}" data-id="${esc(p.id)}"><span class="ph"${img ? ` data-bg="${esc(img)}"` : ` style="color:${t.color}"`}>${img ? '' : glyph(p.type)}${done ? `<span class="done-tick">${tick}</span>` : ''}</span><b>${esc(p.name)}</b><span>${done ? '<em class="done-txt">Déjà faite</em>' : t.one + (p._min != null ? ', ' + fmtDrive(p._min) : '')}</span></button>`;
 }
 function picksHtml(picks) {
   if (!picks.length) return '<p class="note">Tu as fait tous les sites proches. Allonge le temps de route dans la recherche du haut.</p>';
-  return `<h3>L'idée de la semaine</h3><p class="note season">${SEASON[new Date().getMonth()]}</p>${heroHtml(picks[0])}${picks.length > 1 ? `<h3 class="sub-h">Et ${picks.length - 1 === 3 ? 'trois' : picks.length - 1 === 2 ? 'deux' : 'une'} autre${picks.length > 2 ? 's' : ''}</h3><div class="strip">${picks.slice(1).map(tileHtml).join('')}</div>` : ''}`;
+  return `<h3>Cette semaine</h3><p class="note season">${SEASON[new Date().getMonth()]}</p>${heroHtml(picks[0])}${picks.length > 1 ? `<h3 class="sub-h">Et ${picks.length - 1 === 3 ? 'trois' : picks.length - 1 === 2 ? 'deux' : 'une'} autre${picks.length > 2 ? 's' : ''}</h3><div class="strip">${picks.slice(1).map(tileHtml).join('')}</div>` : ''}`;
 }
 function mineHtml() {
   const lines = [];
@@ -374,6 +376,24 @@ function mineHtml() {
   return lines.length ? `<div class="mine">${lines.map((l) => `<p>${l}</p>`).join('')}<button type="button" class="more" id="hm-hist">Ouvrir l'historique</button></div>` : '';
 }
 
+// Ciel de l'accueil : aube, jour, soir ou nuit, d'après le lever et le coucher du soleil au point de départ
+// (calculés sur le téléphone, sans réseau). La ligne du haut donne la date et l'heure utile du soleil.
+let introDone = false;
+function skyNow(origin) {
+  const now = new Date(), H = 3600e3;
+  const at = origin && isFinite(origin.lat) ? origin : { lat: 48.4, lon: 7.3 };
+  const st = sunTimes(now, at.lat, at.lon);
+  const day = now.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }).replace(/^./, (c) => c.toUpperCase());
+  if (!st) return { phase: 'jour', line: esc(day) };
+  const t = now.getTime(), r = st.rise.getTime(), s = st.set.getTime();
+  const phase = t < r - 0.75 * H || t > s + 0.75 * H ? 'nuit' : t < r + 0.75 * H ? 'aube' : t > s - 1.25 * H ? 'soir' : 'jour';
+  let sun;
+  if (t < r) sun = `lever du soleil à ${hhmm(st.rise)}`;
+  else if (t < s) sun = `coucher du soleil à ${hhmm(st.set)}`;
+  else { const nx = sunTimes(new Date(t + 24 * H), at.lat, at.lon); sun = nx ? `lever demain à ${hhmm(nx.rise)}` : ''; }
+  return { phase, line: esc(day) + (sun ? `, <span class="nw">${sun}</span>` : '') };
+}
+
 export async function renderHome(el) {
   checkGradeUp();
   host = el;
@@ -383,13 +403,18 @@ export async function renderHome(el) {
   // Un autre onglet a pu s'ouvrir pendant l'attente : on n'écrase pas sa page.
   if (el.dataset.view && el.dataset.view !== 'accueil') return;
   const name = settings.get('pseudo', '').trim();
-  el.innerHTML = `<div class="home">
-    <header class="hello"><img src="icons/icon-192.png" alt="" width="56" height="56"><h1>Salut${name ? ' ' + esc(name) : ''}</h1><p class="slogan">Le dodo ne vole pas. Il marche. Et toi ?</p>
-      <svg class="mts" viewBox="0 0 400 110" preserveAspectRatio="none" aria-hidden="true">
-        <path fill="#9fb8a6" d="M0 70 L30 52 L58 62 L92 30 L120 50 L150 38 L178 56 L214 18 L246 46 L270 36 L300 58 L336 24 L368 48 L400 34 V110 H0Z"/>
-        <path fill="#2c5a47" d="M0 84 L40 58 L72 72 L112 40 L150 66 L196 34 L236 70 L270 54 L308 78 L348 46 L400 68 V110 H0Z"/>
-        <path fill="#e9efe9" d="M112 40 L122 50 L116 49 L110 54 L104 48Z M196 34 L207 45 L200 44 L193 49 L188 43Z M348 46 L357 55 L351 54 L345 58 L341 53Z"/>
-        <path fill="#173b2f" d="M0 98 L52 80 L96 90 L150 72 L204 92 L256 78 L314 96 L360 82 L400 92 V110 H0Z"/>
+  const sky = skyNow(origin);
+  const intro = !introDone; introDone = true;
+  el.innerHTML = `<div class="home${intro ? ' intro' : ''}">
+    <header class="hello sky" data-sky="${sky.phase}">
+      <div class="sky-bg" aria-hidden="true"><i class="stars"></i><i class="orb"></i></div>
+      <div class="hello-tx"><p class="date">${sky.line}</p><h1>Salut${name ? ' ' + esc(name) : ''}</h1><p class="slogan">Le dodo ne vole pas. Il marche. Et toi ?</p></div>
+      <svg class="mts" viewBox="0 0 400 150" preserveAspectRatio="none" aria-hidden="true">
+        <path class="m1" d="M0 82 L34 60 L62 70 L96 36 L124 56 L154 44 L182 62 L218 22 L250 52 L274 42 L304 64 L340 28 L372 54 L400 40 V150 H0Z"/>
+        <path class="m2" d="M0 100 L40 72 L72 86 L112 52 L150 80 L196 46 L236 84 L270 66 L308 92 L348 58 L400 82 V150 H0Z"/>
+        <path class="snow" d="M112 52 L122 62 L116 61 L110 66 L104 60Z M196 46 L207 57 L200 56 L193 61 L188 55Z M348 58 L357 67 L351 66 L345 70 L341 65Z"/>
+        <path class="m3" d="M0 114 L46 94 L92 104 L140 86 L190 104 L238 90 L290 108 L336 94 L400 106 V150 H0Z"/>
+        <path class="m4" d="M0 130 L52 116 L104 124 L156 112 L210 126 L262 116 L318 128 L366 118 L400 124 V150 H0Z"/>
       </svg><svg class="walk" viewBox="0 0 320 34" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M3 27 C 40 27, 52 9, 92 12 S 142 31, 182 21 S 240 5, 272 10 S 300 20, 312 9"/><path class="ants" pathLength="100" d="M3 27 C 40 27, 52 9, 92 12 S 142 31, 182 21 S 240 5, 272 10 S 300 20, 312 9"/><circle class="halo" cx="312" cy="9" r="5"/><circle cx="312" cy="9" r="5"/></svg></header>
     <section class="finder" id="hm-finder"></section>
     <div id="hm-results"></div>

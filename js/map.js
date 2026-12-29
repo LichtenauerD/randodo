@@ -163,14 +163,32 @@ function draw(list, zoom) {
     const cur = shown.get(p.id);
     if (cur && cur.sig === sig && cur.lat === p.lat) continue;
     if (cur) markers.removeLayer(cur.marker);
-    const m = L.marker([p.lat, p.lon], { icon, keyboard: false, zIndexOffset: big.has(p.id) ? Math.round(p.score * 10) : -500, title: p.name });
+    const z = big.has(p.id) ? Math.round(p.score * 10) : -500;
+    const m = L.marker([p.lat, p.lon], { icon, keyboard: false, zIndexOffset: p.id === hotId ? 100000 : z, title: p.name });
     m.on('click', () => onPick(p));
     m.addTo(markers);
-    shown.set(p.id, { marker: m, sig, lat: p.lat });
+    shown.set(p.id, { marker: m, sig, lat: p.lat, z });
+    if (p.id === hotId) { const e = m.getElement(); if (e) e.classList.add('hot'); }
   }
   for (const [id, cur] of shown) if (!keep.has(id)) { markers.removeLayer(cur.marker); shown.delete(id); }
   mapState.visible = visible;
+  // Bandeau du bas : les bulles visibles à l'écran, de la plus proche du centre à la plus lointaine.
+  const c = map.getCenter(), vb = map.getBounds();
+  const near = items.filter((p) => big.has(p.id) && vb.contains([p.lat, p.lon]))
+    .map((p) => [map.distance(c, [p.lat, p.lon]), p]).sort((a, b) => a[0] - b[0]).slice(0, 12).map((x) => x[1]);
+  bus.emit('mapdrawn', near);
   fetchImages(items.filter((p) => big.has(p.id)), () => refresh());
+}
+
+// Bulle mise en avant pendant qu'on fait défiler le bandeau des lieux.
+let hotId = null;
+export function highlight(id) {
+  if (hotId === id) return;
+  const prev = hotId && shown.get(hotId);
+  if (prev) { const e = prev.marker.getElement(); if (e) e.classList.remove('hot'); prev.marker.setZIndexOffset(prev.z); }
+  hotId = id || null;
+  const cur = hotId && shown.get(hotId);
+  if (cur) { const e = cur.marker.getElement(); if (e) e.classList.add('hot'); cur.marker.setZIndexOffset(100000); }
 }
 
 // ---------- Tracés ----------
