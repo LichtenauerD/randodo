@@ -39,7 +39,10 @@ export const CONFIG = {
   wikidataSparql: MOCK ? MOCK + '/sparql' : 'https://randodo.dlichtenauer.fr/api/wm/wd',
   commonsFile: MOCK ? MOCK + '/photo/' : 'https://randodo.dlichtenauer.fr/api/wm/file/',
   // Adresse relayée d'une image de upload.wikimedia.org (anciennes réponses gardées sur le téléphone comprises).
-  wmImage: (u) => (MOCK || !/^https:\/\/upload\.wikimedia\.org\/wikipedia\//.test(String(u || '')) ? u : 'https://randodo.dlichtenauer.fr/api/wm/up/' + String(u).slice('https://upload.wikimedia.org/'.length)),
+  wmImage: (u) => {
+    const m = /^https:\/\/(upload|thumb)\.wikimedia\.org\/(wikipedia\/.+)$/.exec(String(u || ''));
+    return MOCK || !m ? u : 'https://randodo.dlichtenauer.fr/api/wm/' + (m[1] === 'thumb' ? 'th/' : 'up/') + m[2];
+  },
 
   // Fonds de carte. Les tuiles ne sont jamais téléchargées d'avance : seules celles déjà vues restent en cache.
   // « probe » : tuile d'essai utilisée par le diagnostic (zoom, colonne, ligne).

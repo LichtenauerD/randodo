@@ -171,7 +171,7 @@ export async function remoteCredit(u) {
   if (saved) { creditMem.set(u, saved); return saved; }
   let file = null, api = CONFIG.wikiApi('commons'), m;
   if ((m = /(?:Special:FilePath|\/api\/wm\/file)\/([^?#]+)/.exec(u))) { file = decodeURIComponent(m[1]).replace(/_/g, ' '); m = null; }
-  else if ((m = /(?:upload\.wikimedia\.org|\/api\/wm\/up)\/wikipedia\/([a-z-]+)\/(?:thumb\/)?[0-9a-f]\/[0-9a-f]{2}\/([^/?#]+)/.exec(u))) {
+  else if ((m = /(?:(?:upload|thumb)\.wikimedia\.org|\/api\/wm\/(?:up|th))\/wikipedia\/([a-z-]+)\/(?:thumb\/)?[0-9a-f]\/[0-9a-f]{2}\/([^/?#]+)/.exec(u))) {
     file = decodeURIComponent(m[2]).replace(/_/g, ' ');
     if (m[1] !== 'commons') { if (!['fr', 'de', 'en'].includes(m[1])) return null; api = CONFIG.wikiApi(m[1]); }
   }

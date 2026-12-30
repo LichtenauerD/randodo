@@ -187,8 +187,8 @@ async function wikimedia(req, env, ctx, url) {
   } else if (/^file\/[^/]{1,240}$/.test(rest)) {
     const w = Math.min(1280, Math.max(60, parseInt(url.searchParams.get('width') || '360', 10) || 360));
     target = 'https://commons.wikimedia.org/wiki/Special:FilePath/' + rest.slice(5) + '?width=' + w; image = true;
-  } else if (/^up\/wikipedia\/[a-z-]+\/[a-zA-Z0-9%_.,()'~!/+-]{3,400}$/.test(rest)) {
-    target = 'https://upload.wikimedia.org/' + rest.slice(3); image = true;
+  } else if (/^(up|th)\/wikipedia\/[a-z-]+\/[a-zA-Z0-9%_.,()'~!/+-]{3,400}$/.test(rest)) {
+    target = (rest.startsWith('th/') ? 'https://thumb.wikimedia.org/' : 'https://upload.wikimedia.org/') + rest.slice(3); image = true;
   } else return new Response('Adresse inconnue', { status: 404 });
   const cache = caches.default, key = new Request(url.toString());
   const hit = await cache.match(key);
@@ -202,7 +202,7 @@ async function wikimedia(req, env, ctx, url) {
   try { r = await fetch(target, { headers: { 'User-Agent': WM_UA, Accept: image ? 'image/*' : 'application/json, application/sparql-results+json' }, redirect: 'follow', cf: { cacheEverything: true, cacheTtl: 86400 } }); }
   catch { return new Response('Wikimedia injoignable', { status: 502 }); }
   const final = new URL(r.url || target);
-  const okHost = /^(upload|commons)\.wikimedia\.org$|^(fr|de|en)\.wikipedia\.org$|^query\.wikidata\.org$/.test(final.hostname);
+  const okHost = /^(upload|commons|thumb)\.wikimedia\.org$|^(fr|de|en)\.wikipedia\.org$|^query\.wikidata\.org$/.test(final.hostname);
   const type = r.headers.get('Content-Type') || '';
   if (!r.ok || !okHost || (image ? !/^image\/(jpeg|png|webp|gif)/.test(type) : !/json/.test(type))) return new Response('Introuvable', { status: r.ok ? 502 : r.status, headers: { 'Cache-Control': 'no-store' } });
   const len = Number(r.headers.get('Content-Length') || 0);
