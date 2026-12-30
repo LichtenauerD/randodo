@@ -4,7 +4,7 @@
 // Le serveur ne garde que son empreinte ; l'identifiant public d'un membre est une autre empreinte, courte.
 
 // Version des conditions d'utilisation à avoir acceptée pour publier (la même que dans l'appli).
-export const TERMS = '2026-12-25.2';
+export const TERMS = '2026-12-30.1';
 const TAGS = new Set(['bon', 'boue', 'neige', 'arbres', 'balisage', 'ferme', 'monde', 'parking']);
 export const REASONS = {
   insulte: 'Contenu insultant, haineux ou harcèlement',
@@ -19,7 +19,7 @@ export const REASONS = {
 const URGENT_PHOTO = new Set(['sexuel', 'perso']);
 const URGENT_SORTIE = new Set(['sexuel']);
 const AUTO_HIDE = 3; // signalements distincts qui retirent un contenu en attendant l'examen
-const PENDING = 'Retiré en attendant l\'examen d\'un signalement';
+const PENDING = 'Retiré en attendant l\'examen d\'un signalement par l\'éditeur. Pour donner ta version, écris depuis Réglages, « Un souci, une idée ? ».';
 const LIMITS = { cordees: 10, membres: 50, photos: 3, jour: { sortie: 60, photo: 12, report: 20, cordee: 5, join: 20, bravo: 200, nom: 10 } };
 const PHOTO_CAP = 450e6;   // la base des photos fait 500 Mo au plus en offre gratuite
 const MAX_FULL = 600000, MAX_THUMB = 120000;
@@ -60,10 +60,28 @@ async function auth(req, env, required = true) {
   return row || null;
 }
 const writer = (m) => {
-  if (m.banned) throw new E(403, 'Ton profil a été exclu de la communauté : ' + m.banned);
+  if (m.banned) throw new E(403, String(m.banned).startsWith('Profil exclu') ? m.banned : 'Ton profil a été exclu de la communauté : ' + m.banned);
   if (m.terms !== TERMS) throw new E(428, 'Accepte les conditions d\'utilisation pour continuer', 'conditions');
 };
 const isAdmin = (env, m) => !!m && String(env.ADMINS || '').split(',').map((s) => s.trim()).filter(Boolean).includes(m.id);
+
+// Journal d'identification des contributions (art. 6 LCEN et décret n° 2021-1362) : pour chaque création,
+// modification ou suppression d'un contenu, l'identifiant du contenu, l'opération, la date, l'identifiant public
+// et le pseudo de l'auteur, l'adresse IP de connexion et le protocole. Gardé 1 an (purge), lu seulement sur
+// réquisition judiciaire, jamais montré dans l'appli. Voir docs/rgpd/registre.md.
+async function idlog(env, req, m, op, kind, target, who) {
+  try {
+    const ip = (req && req.headers.get('CF-Connecting-IP')) || '';
+    const proto = (req && req.cf && req.cf.httpProtocol) || 'HTTP';
+    await env.DB.prepare('INSERT INTO idlog (at, op, kind, target, member, who, ip, proto) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
+      .bind(now(), op, kind, String(target || ''), m ? m.id : '', String(who ?? (m ? m.who : '')), ip.slice(0, 64), String(proto).slice(0, 16) + '+TLS').run();
+  } catch (err) { console.error('idlog', String(err)); }
+}
+// Interrupteur de l'espace public (avis et photos visibles de tous). Variable ESPACE_PUBLIC = "off" pour le couper :
+// rien n'est effacé, les avis publics et leurs photos sont simplement cachés et plus rien ne peut être publié.
+// Les cordées ne sont pas touchées.
+export const publicOn = (env) => String(env.ESPACE_PUBLIC || 'on').toLowerCase() !== 'off';
+const CLOSED = 'L\'espace public est fermé pour l\'instant : partage ta sortie avec tes cordées.';
 
 async function bump(env, mid, what) {
   const r = await env.DB.prepare('INSERT INTO usage (member, day, what, n) VALUES (?1, ?2, ?3, 1) ON CONFLICT(member, day, what) DO UPDATE SET n = n + 1 RETURNING n')
@@ -87,10 +105,10 @@ function checkName(who) {
 }
 
 async function getMe(env, m) {
-  if (!m) return { member: null, terms: TERMS };
+  if (!m) return { member: null, terms: TERMS, espacePublic: publicOn(env) };
   await touch(env, m);
   const admin = isAdmin(env, m);
-  return { member: { ...pubMember(m, true), terms: m.terms, banned: m.banned || null }, cordees: await myCordees(env, m.id), admin, ...(admin ? { inbox: await inbox(env) } : {}), terms: TERMS };
+  return { member: { ...pubMember(m, true), terms: m.terms, banned: m.banned || null }, cordees: await myCordees(env, m.id), admin, ...(admin ? { inbox: await inbox(env) } : {}), terms: TERMS, espacePublic: publicOn(env), signalements: await myReports(env, m.id) };
 }
 
 async function postMe(req, env, m) {
@@ -103,6 +121,7 @@ async function postMe(req, env, m) {
       await bump(env, m.id, 'nom');
       if (!(await nameFree(env, who, m.id))) throw new E(409, 'Nom déjà pris, veuillez en choisir un autre.', 'pris');
       await env.DB.prepare('UPDATE members SET who = ?, who_norm = ? WHERE id = ?').bind(who, norm(who), m.id).run();
+      await idlog(env, req, m, 'modification', 'profil', m.id, who);
     }
     if (d.terms === TERMS && m.terms !== TERMS) await env.DB.prepare('UPDATE members SET terms = ? WHERE id = ?').bind(TERMS, m.id).run();
     return getMe(env, await env.DB.prepare('SELECT * FROM members WHERE id = ?').bind(m.id).first());
@@ -127,6 +146,7 @@ async function postMe(req, env, m) {
     if (/UNIQUE/.test(String(err))) throw new E(409, 'Nom déjà pris, veuillez en choisir un autre.', 'pris');
     throw err;
   }
+  await idlog(env, req, { id, who }, 'creation', 'profil', id, who);
   return getMe(env, await env.DB.prepare('SELECT * FROM members WHERE id = ?').bind(id).first());
 }
 
@@ -160,12 +180,13 @@ export async function deleteMember(env, id) {
 
 async function exportMe(env, m) {
   const DB = env.DB;
-  const [cordees, sorties, photos, bravos, reports] = await DB.batch([
+  const [cordees, sorties, photos, bravos, reports, ids] = await DB.batch([
     DB.prepare('SELECT c.name, c.owner = ?1 AS chef, cm.joined FROM cordee_members cm JOIN cordees c ON c.id = cm.cordee WHERE cm.member = ?1').bind(m.id),
     DB.prepare('SELECT date, place_name, lat, lon, title, km, up, minutes, level, rating, note, tags, share, bravos, created, updated, hidden FROM sorties WHERE member = ?1').bind(m.id),
     DB.prepare('SELECT id, sortie, w, h, bytes, created, hidden FROM photos WHERE member = ?1').bind(m.id),
     DB.prepare('SELECT sortie, created FROM bravos WHERE member = ?1').bind(m.id),
     DB.prepare('SELECT kind, target, reason, text, created, status FROM reports WHERE reporter = ?1').bind(m.id),
+    DB.prepare('SELECT at, op, kind, target, who, ip, proto FROM idlog WHERE member = ?1 ORDER BY at').bind(m.id),
   ]);
   return {
     app: 'randodo', exportedAt: now(),
@@ -173,6 +194,7 @@ async function exportMe(env, m) {
     cordees: cordees.results, sorties: sorties.results,
     photos: photos.results.map((p) => ({ ...p, adresse: 'https://randodo.dlichtenauer.fr/photo/' + p.id + '.jpg' })),
     bravosDonnes: bravos.results, signalementsEnvoyes: reports.results,
+    journalIdentification: { explication: 'Conservé un an au titre de l\'article 6 de la loi pour la confiance dans l\'économie numérique, communiqué seulement sur réquisition judiciaire.', lignes: ids.results },
   };
 }
 
@@ -217,6 +239,7 @@ async function createCordee(req, env, m) {
     env.DB.prepare('INSERT INTO cordees (id, name, code, owner, created) VALUES (?, ?, ?, ?, ?)').bind(id, name, await uniqueCode(env), m.id, t),
     env.DB.prepare('INSERT INTO cordee_members (cordee, member, joined) VALUES (?, ?, ?)').bind(id, m.id, t),
   ]);
+  await idlog(env, req, m, 'creation', 'cordee', id);
   return { cordees: await myCordees(env, m.id), id };
 }
 async function joinCordee(req, env, m) {
@@ -224,6 +247,7 @@ async function joinCordee(req, env, m) {
   const d = await readJson(req);
   const code = String(d.code || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
   if (!/^[A-Z2-9]{6}$/.test(code)) throw new E(400, 'Le code fait 6 lettres et chiffres.');
+  await limitIp(req, env, 'join');
   await bump(env, m.id, 'join');
   const c = await env.DB.prepare('SELECT * FROM cordees WHERE code = ?').bind(code).first();
   if (!c) throw new E(404, 'Aucune cordée avec ce code. Vérifie-le, ou demande un nouveau code.');
@@ -243,6 +267,7 @@ async function editCordee(req, env, m, id) {
     const name = text(d.name, 40);
     if (name.length < 2) throw new E(400, 'Donne un nom à ta cordée.');
     await env.DB.prepare('UPDATE cordees SET name = ? WHERE id = ?').bind(name, id).run();
+    await idlog(env, req, m, 'modification', 'cordee', id);
   }
   if (d.newCode) await env.DB.prepare('UPDATE cordees SET code = ? WHERE id = ?').bind(await uniqueCode(env), id).run();
   return { cordees: await myCordees(env, m.id) };
@@ -303,6 +328,7 @@ async function putSortie(req, env, m) {
   const local = text(d.localId, 40);
   if (!/^[A-Za-z0-9_-]{1,40}$/.test(local)) throw new E(400, 'Sortie sans identifiant');
   const share = d.share === 'public' ? 'public' : 'cordees';
+  if (share === 'public' && !publicOn(env)) throw new E(403, CLOSED, 'ferme');
   const placeName = text(d.placeName, 80);
   if (!placeName) throw new E(400, 'Indique le lieu.');
   await bump(env, m.id, 'sortie');
@@ -322,6 +348,7 @@ async function putSortie(req, env, m) {
       num(d.km, 0, 1000), num(d.up, 0, 20000), num(d.minutes, 0, 100000) === null ? null : Math.round(num(d.minutes, 0, 100000)), ['facile', 'moyenne', 'difficile', 'expert'].includes(d.level) ? d.level : null,
       rating ? Math.round(rating) : null, text(d.note, 1000), tags, share, t).first();
   // Une sortie qui n'est plus publique perd ses photos (elles ne sont montrées qu'avec un avis public).
+  await idlog(env, req, m, before ? 'modification' : 'creation', 'sortie', r.id);
   let removed = 0;
   if (before && before.share === 'public' && share !== 'public') removed = await dropPhotos(env, 'sortie = ?1', before.id);
   return { id: r.id, photosRemoved: removed };
@@ -334,9 +361,10 @@ async function dropPhotos(env, where, arg) {
   await env.PHOTOS.prepare('DELETE FROM blobs WHERE id IN (SELECT value FROM json_each(?1))').bind(j).run();
   return ids.length;
 }
-async function deleteSortie(env, m, local) {
+async function deleteSortie(req, env, m, local) {
   const s = await env.DB.prepare('SELECT id FROM sorties WHERE member = ? AND local_id = ?').bind(m.id, local).first();
   if (!s) return { ok: true };
+  await idlog(env, req, m, 'suppression', 'sortie', s.id);
   await dropPhotos(env, 'sortie = ?1', s.id);
   await env.DB.batch([
     env.DB.prepare('DELETE FROM bravos WHERE sortie = ?').bind(s.id),
@@ -349,12 +377,13 @@ async function deleteSortie(env, m, local) {
 // JPEG sans métadonnées : on refuse tout bloc EXIF ou XMP (APP1) et IPTC (APP13).
 function cleanJpeg(b) {
   if (b.length < 4 || b[0] !== 0xFF || b[1] !== 0xD8 || b[2] !== 0xFF) return false;
+  if (b[b.length - 2] !== 0xFF || b[b.length - 1] !== 0xD9) return false; // rien de caché après la fin de l'image
   let i = 2;
   while (i + 4 <= b.length) {
     if (b[i] !== 0xFF) return false;
     const mk = b[i + 1];
     if (mk === 0xD9 || mk === 0xDA) return true; // fin ou début de l'image : plus d'en-têtes après
-    if (mk === 0xE1 || mk === 0xED) return false;
+    if (mk === 0xE1 || mk === 0xED || mk === 0xFE) return false; // EXIF/XMP, IPTC, commentaire
     const len = (b[i + 2] << 8) | b[i + 3];
     if (len < 2) return false;
     i += 2 + len;
@@ -366,6 +395,7 @@ async function addPhoto(req, env, m, local) {
   const s = await env.DB.prepare('SELECT id, share, hidden FROM sorties WHERE member = ? AND local_id = ?').bind(m.id, local).first();
   if (!s) throw new E(404, 'Sortie introuvable');
   if (s.share !== 'public') throw new E(400, 'Les photos accompagnent seulement les avis publics.');
+  if (!publicOn(env)) throw new E(403, CLOSED, 'ferme');
   if (s.hidden) throw new E(403, 'Cette sortie a été retirée par la modération.');
   if ((await env.DB.prepare('SELECT COUNT(*) AS n FROM photos WHERE sortie = ?').bind(s.id).first()).n >= LIMITS.photos) throw new E(409, `${LIMITS.photos} photos au plus par sortie.`);
   const len = Number(req.headers.get('Content-Length') || 0);
@@ -385,15 +415,17 @@ async function addPhoto(req, env, m, local) {
   const id = rid(16);
   await env.PHOTOS.prepare('INSERT INTO blobs (id, full, thumb) VALUES (?, ?, ?)').bind(id, fb, tb).run();
   await env.DB.prepare('INSERT INTO photos (id, sortie, member, w, h, bytes, created) VALUES (?, ?, ?, ?, ?, ?, ?)').bind(id, s.id, m.id, Math.round(w), Math.round(h), fb.length + tb.length, now()).run();
+  await idlog(env, req, m, 'creation', 'photo', id);
   return { id, w: Math.round(w), h: Math.round(h) };
 }
-async function deletePhoto(env, m, id) {
+async function deletePhoto(req, env, m, id) {
   const p = await env.DB.prepare('SELECT id FROM photos WHERE id = ? AND member = ?').bind(id, m.id).first();
-  if (p) await dropPhotos(env, 'id = ?1', id);
+  if (p) { await idlog(env, req, m, 'suppression', 'photo', id); await dropPhotos(env, 'id = ?1', id); }
   return { ok: true };
 }
 // Photo publique : seulement si elle n'est pas retirée et accompagne un avis public visible.
 export async function servePhoto(req, env, ctx, id, thumb) {
+  if (!publicOn(env)) return new Response('Photo introuvable', { status: 404, headers: { 'Cache-Control': 'no-store' } });
   const cache = caches.default;
   const hit = await cache.match(req);
   if (hit) return hit;
@@ -413,6 +445,7 @@ async function forget(url) {
 
 // ---------- Avis publics ----------
 async function publicFeed(env, viewer, url) {
+  if (!publicOn(env)) return { items: [], next: null, closed: true };
   const q = url.searchParams;
   const lieu = String(q.get('lieu') || ''), lat = num(q.get('lat'), -90, 90), lon = num(q.get('lon'), -180, 180), membre = String(q.get('membre') || '');
   const base = `SELECT ${SORTIE_COLS} FROM sorties s JOIN members m ON m.id = s.member WHERE s.share = 'public' AND s.hidden IS NULL AND m.banned IS NULL`;
@@ -505,7 +538,7 @@ async function limitIp(req, env, prefix) {
 function notify(env, ctx, message) {
   if (!env.SCRIPT_URL || !ctx) return;
   ctx.waitUntil(fetch(env.SCRIPT_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify({ action: 'feedback', owner: 'serveur', who: 'Randodo', version: 'serveur', screen: 'avis', message, device: '' }) }).catch(() => {}));
+    body: JSON.stringify({ action: 'feedback', owner: 'serveur', who: 'Randodo', version: 'serveur', screen: 'avis', message, device: '', key: env.NOTIFY_KEY || '' }) }).catch(() => {}));
 }
 async function postMessage(req, env, ctx) {
   await limitIp(req, env, 'msg');
@@ -607,10 +640,21 @@ async function adminReports(env) {
   }
   return { reports: list, reasons: REASONS };
 }
+// Exposé des motifs montré à l'auteur (art. 17 du règlement européen sur les services numériques) : la décision,
+// son motif, son fondement et la façon de la contester.
+function statement(reason, action) {
+  const what = action === 'exclure' ? 'Profil exclu de la communauté' : 'Contenu retiré';
+  return `${what} après examen par l'éditeur. Motif : ${reason}. Fondement : conditions d'utilisation de Randodo. Pour contester, écris depuis Réglages, « Un souci, une idée ? », ou à d@dlichtenauer.fr.`.slice(0, 600);
+}
+// Suivi de ses propres signalements (art. 16 DSA : la personne qui signale est informée de la décision).
+async function myReports(env, mid) {
+  const rs = (await env.DB.prepare('SELECT kind, reason, created, status, decided FROM reports WHERE reporter = ? ORDER BY created DESC LIMIT 20').bind(mid).all()).results;
+  return rs.map((r) => ({ kind: r.kind, reason: REASONS[r.reason] || r.reason, created: String(r.created).slice(0, 10), status: r.status, decided: r.decided ? String(r.decided).slice(0, 10) : null }));
+}
 async function decide(req, env, admin) {
   const d = await readJson(req);
   const kind = d.kind, target = String(d.target || ''), action = d.action;
-  const reason = text(d.reason, 200) || 'Contraire aux conditions d\'utilisation';
+  const reason = statement(text(d.reason, 200) || 'Contraire aux conditions d\'utilisation', action);
   const close = (status) => env.DB.prepare('UPDATE reports SET status = ?, decided = ? WHERE kind = ? AND target = ? AND status = \'ouvert\'').bind(status, now(), kind, target).run();
   if (action === 'retirer') {
     if (kind === 'sortie') await env.DB.prepare('UPDATE sorties SET hidden = ? WHERE id = ?').bind(reason, target).run();
@@ -654,6 +698,7 @@ export async function purge(env) {
     env.DB.prepare('DELETE FROM photos WHERE sortie NOT IN (SELECT id FROM sorties)'),
     env.DB.prepare('DELETE FROM messages WHERE created < ?').bind(new Date(Date.now() - 365 * 864e5).toISOString()),
     env.DB.prepare('DELETE FROM pings WHERE seen < ?').bind(new Date(Date.now() - 395 * 864e5).toISOString().slice(0, 10)),
+    env.DB.prepare('DELETE FROM idlog WHERE at < ?').bind(new Date(Date.now() - 365 * 864e5).toISOString()),
   ]);
 }
 
@@ -674,7 +719,7 @@ async function route(req, env, ctx, url, p) {
   if (a === 'me' && !b) {
     if (M === 'GET') return getMe(env, await auth(req, env, false));
     if (M === 'POST') return postMe(req, env, await auth(req, env, false));
-    if (M === 'DELETE') { const m = await auth(req, env); await deleteMember(env, m.id); return { ok: true }; }
+    if (M === 'DELETE') { const m = await auth(req, env); await idlog(env, req, m, 'suppression', 'profil', m.id); await deleteMember(env, m.id); return { ok: true }; }
   }
   const m = await auth(req, env);
   if (a === 'me' && b === 'export' && M === 'GET') return exportMe(env, m);
@@ -690,10 +735,10 @@ async function route(req, env, ctx, url, p) {
   }
   if (a === 'sorties') {
     if (!b && M === 'PUT') return putSortie(req, env, m);
-    if (b && !c && M === 'DELETE') return deleteSortie(env, m, b);
+    if (b && !c && M === 'DELETE') return deleteSortie(req, env, m, b);
     if (b && c === 'photos' && M === 'POST') return addPhoto(req, env, m, b);
   }
-  if (a === 'photos' && b && M === 'DELETE') return deletePhoto(env, m, b);
+  if (a === 'photos' && b && M === 'DELETE') return deletePhoto(req, env, m, b);
   if (a === 'bravo' && M === 'POST') return bravo(req, env, m);
   if (a === 'report' && M === 'POST') return report(req, env, ctx, m);
   if (a === 'admin') {
@@ -713,7 +758,8 @@ export async function api(req, env, ctx, url, headers) {
   const J = (d, s = 200) => new Response(JSON.stringify(d), { status: s, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...headers } });
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers });
   try {
-    const p = url.pathname.replace(/\/+$/, '').split('/').slice(2).map(decodeURIComponent);
+    let p;
+    try { p = url.pathname.replace(/\/+$/, '').split('/').slice(2).map(decodeURIComponent); } catch { return J({ error: 'Adresse illisible', code: null }, 400); }
     const r = await route(req, env, ctx, url, p);
     if (r instanceof Response) { for (const [k, v] of Object.entries(headers)) r.headers.set(k, v); return r; }
     return J(r);

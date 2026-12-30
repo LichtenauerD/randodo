@@ -1,0 +1,69 @@
+{
+  "packageId": "fr.dlichtenauer.randodo",
+  "host": "randodo.dlichtenauer.fr",
+  "name": "Randodo",
+  "launcherName": "Randodo",
+  "display": "standalone",
+  "orientation": "portrait",
+  "themeColor": "#173B2F",
+  "themeColorDark": "#173B2F",
+  "navigationColor": "#173B2F",
+  "navigationColorDark": "#173B2F",
+  "navigationDividerColor": "#173B2F",
+  "navigationDividerColorDark": "#173B2F",
+  "backgroundColor": "#8F8960",
+  "enableNotifications": false,
+  "startUrl": "/app/",
+  "iconUrl": "https://randodo.dlichtenauer.fr/app/icons/icon-512.png",
+  "maskableIconUrl": "https://randodo.dlichtenauer.fr/app/icons/icon-maskable-512.png",
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": {
+    "path": "../randodo-upload.jks",
+    "alias": "randodo"
+  },
+  "appVersionName": "3.0.1",
+  "appVersionCode": 1,
+  "shortcuts": [
+    {
+      "name": "Carte",
+      "shortName": "Carte",
+      "url": "/app/?tab=carte",
+      "chosenIconUrl": "https://randodo.dlichtenauer.fr/app/icons/sc-carte.png"
+    },
+    {
+      "name": "Mes randos hors ligne",
+      "shortName": "Hors ligne",
+      "url": "/app/?tab=traces",
+      "chosenIconUrl": "https://randodo.dlichtenauer.fr/app/icons/sc-hors-ligne.png"
+    },
+    {
+      "name": "Conquête",
+      "shortName": "Conquête",
+      "url": "/app/?tab=objectifs",
+      "chosenIconUrl": "https://randodo.dlichtenauer.fr/app/icons/sc-conquete.png"
+    }
+  ],
+  "generatorApp": "bubblewrap-cli",
+  "webManifestUrl": "https://randodo.dlichtenauer.fr/app/manifest.webmanifest",
+  "fallbackType": "customtabs",
+  "features": {
+    "locationDelegation": {
+      "enabled": true
+    }
+  },
+  "alphaDependencies": {
+    "enabled": false
+  },
+  "enableSiteSettingsShortcut": true,
+  "isChromeOSOnly": false,
+  "isMetaQuest": false,
+  "fullScopeUrl": "https://randodo.dlichtenauer.fr/app/",
+  "minSdkVersion": 24,
+  "fingerprints": [],
+  "additionalTrustedOrigins": [],
+  "retainedBundles": [],
+  "protocolHandlers": [],
+  "fileHandlers": [],
+  "launchHandlerClientMode": "",
+  "displayOverride": []
+}

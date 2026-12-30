@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "fr.dlichtenauer.randodo",
+      "sha256_cert_fingerprints": [
+        "DA:BA:48:65:36:BA:F5:B1:B5:0A:23:06:3D:BE:4D:70:21:A5:A2:74:27:1C:57:AC:B5:C6:9A:CA:62:09:8C:C5"
+      ]
+    }
+  }
+]

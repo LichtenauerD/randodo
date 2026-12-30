@@ -169,14 +169,16 @@ export async function remoteCredit(u) {
   if (creditMem.has(u)) return creditMem.get(u);
   const saved = await kv.get('cr:' + u);
   if (saved) { creditMem.set(u, saved); return saved; }
-  let file = null, api = 'https://commons.wikimedia.org/w/api.php', m;
-  if ((m = /Special:FilePath\/([^?#]+)/.exec(u))) file = decodeURIComponent(m[1]).replace(/_/g, ' ');
-  else if ((m = /upload\.wikimedia\.org\/wikipedia\/([a-z-]+)\/(?:thumb\/)?[0-9a-f]\/[0-9a-f]{2}\/([^/?#]+)/.exec(u))) {
+  let file = null, api = CONFIG.wikiApi('commons'), m;
+  if ((m = /(?:Special:FilePath|\/api\/wm\/file)\/([^?#]+)/.exec(u))) { file = decodeURIComponent(m[1]).replace(/_/g, ' '); m = null; }
+  else if ((m = /(?:upload\.wikimedia\.org|\/api\/wm\/up)\/wikipedia\/([a-z-]+)\/(?:thumb\/)?[0-9a-f]\/[0-9a-f]{2}\/([^/?#]+)/.exec(u))) {
     file = decodeURIComponent(m[2]).replace(/_/g, ' ');
-    if (m[1] !== 'commons') api = `https://${m[1]}.wikipedia.org/w/api.php`;
+    if (m[1] !== 'commons') { if (!['fr', 'de', 'en'].includes(m[1])) return null; api = CONFIG.wikiApi(m[1]); }
   }
   if (!file) return null;
-  const page = api.replace('/w/api.php', '/wiki/File:') + encodeURIComponent(file.replace(/ /g, '_'));
+  // Le lien vers la page de la photo n'est ouvert que si on le touche ; les données passent par le relais.
+  const host = m && m[1] && m[1] !== 'commons' ? `https://${m[1]}.wikipedia.org` : 'https://commons.wikimedia.org';
+  const page = host + '/wiki/File:' + encodeURIComponent(file.replace(/ /g, '_'));
   try {
     const j = await fetchJson(`${api}?action=query&titles=${encodeURIComponent('File:' + file)}&prop=imageinfo&iiprop=extmetadata&iiextmetadatafilter=Artist%7CLicenseShortName&format=json&origin=*`, {}, 10000);
     const pg = Object.values((j.query && j.query.pages) || {})[0] || {};
@@ -207,8 +209,8 @@ export function thumbOf(p) {
 }
 export function imageOf(p) {
   if (p.local) return p.local.file;
-  if (p.img) return p.img;
-  if (images.has(p.id)) return images.get(p.id) || null;
+  if (p.img) return CONFIG.wmImage(p.img);
+  if (images.has(p.id)) return CONFIG.wmImage(images.get(p.id)) || null;
   if (p.file) { const u = fileUrl(p.file); images.set(p.id, u); return u; }
   return undefined; // inconnu : à chercher
 }
@@ -267,7 +269,7 @@ export async function fetchImages(list, done) {
 
 async function wikiNear(p) {
   const words = norm(p.name).split(' ').filter((w) => w.length > 3);
-  for (const base of [CONFIG.wikipedia, CONFIG.wikipedia.replace('//fr.', '//de.')]) {
+  for (const base of [CONFIG.wikipedia, CONFIG.wikipediaDe]) {
     const url = `${base}?action=query&generator=geosearch&ggscoord=${p.lat}%7C${p.lon}&ggsradius=1800&ggslimit=10&prop=pageimages%7Ccoordinates&piprop=thumbnail&pithumbsize=640&pilimit=10&colimit=10&format=json&origin=*`;
     const json = await fetchJson(url, {}, 12000);
     const pages = Object.values((json.query && json.query.pages) || {});
@@ -286,7 +288,7 @@ async function wikiNear(p) {
       if (best.c && best.match > 0 && best.d < 1800) { r.lat = best.c.lat; r.lon = best.c.lon; }
       return r;
     }
-    if (base === CONFIG.wikipedia.replace('//fr.', '//de.')) break;
+    if (base === CONFIG.wikipediaDe) break;
   }
   return { u: '' };
 }

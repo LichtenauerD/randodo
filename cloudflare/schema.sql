@@ -121,3 +121,17 @@ CREATE TABLE IF NOT EXISTS pings (
   seen TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS ping_seen ON pings(seen);
+
+-- Journal d'identification des contributions (art. 6 LCEN, décret n° 2021-1362) : 1 an, lu seulement sur réquisition judiciaire.
+CREATE TABLE IF NOT EXISTS idlog (
+  at TEXT NOT NULL,
+  op TEXT NOT NULL,      -- creation, modification, suppression
+  kind TEXT NOT NULL,    -- profil, cordee, sortie, photo
+  target TEXT NOT NULL,
+  member TEXT NOT NULL,
+  who TEXT NOT NULL DEFAULT '',
+  ip TEXT NOT NULL DEFAULT '',
+  proto TEXT NOT NULL DEFAULT ''
+);
+CREATE INDEX IF NOT EXISTS idlog_member ON idlog(member);
+CREATE INDEX IF NOT EXISTS idlog_at ON idlog(at);

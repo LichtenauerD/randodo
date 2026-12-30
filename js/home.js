@@ -480,8 +480,10 @@ async function driveMap(o) {
     for (let i = 0; i < list.length; i += 90) {
       if (i) await new Promise((r) => setTimeout(r, 1100)); // serveur public : une requête par seconde au plus
       const part = list.slice(i, i + 90);
-      // Le point de départ part arrondi à une centaine de mètres : assez pour un temps de route, sans livrer ta position exacte.
-      const coords = [o.lon.toFixed(3) + ',' + o.lat.toFixed(3), ...part.map((p) => p.lon.toFixed(5) + ',' + p.lat.toFixed(5))].join(';');
+      // Le point de départ part arrondi sur une grille de 0,02° (environ 2,2 × 1,5 km, plus de 3 km²) : une position
+      // « approximative » au sens de Google Play, assez pour un temps de route, sans livrer où tu es.
+      const g2 = (v) => (Math.round(v / 0.02) * 0.02).toFixed(2);
+      const coords = [g2(o.lon) + ',' + g2(o.lat), ...part.map((p) => p.lon.toFixed(5) + ',' + p.lat.toFixed(5))].join(';');
       const j = await fetchJson(CONFIG.osrm + coords + '?sources=0&annotations=duration', {}, 15000);
       if (!j || j.code !== 'Ok' || !j.durations || !j.durations[0]) throw new Error('réponse inattendue');
       part.forEach((p, k) => { const v = j.durations[0][k + 1]; if (v != null) min[slugOf(p.name)] = v / 60; });

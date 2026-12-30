@@ -4,7 +4,7 @@ const params = new URLSearchParams(location.search);
 // Mode test : ?mock=http://localhost:8765 remplace tous les services par un serveur local.
 const MOCK = params.get('mock') || '';
 
-export const VERSION = '3.0.0';
+export const VERSION = '3.0.1';
 
 export const CONFIG = {
   mock: MOCK,
@@ -32,9 +32,14 @@ export const CONFIG = {
   elevation: MOCK ? MOCK + '/elevation' : 'https://api.open-meteo.com/v1/elevation',
   forecast: MOCK ? MOCK + '/forecast' : 'https://api.open-meteo.com/v1/forecast',
   photon: MOCK ? MOCK + '/photon' : 'https://photon.komoot.io/api/',
-  wikipedia: MOCK ? MOCK + '/wikipedia' : 'https://fr.wikipedia.org/w/api.php',
-  wikidataSparql: MOCK ? MOCK + '/sparql' : 'https://query.wikidata.org/sparql',
-  commonsFile: MOCK ? MOCK + '/photo/' : 'https://commons.wikimedia.org/wiki/Special:FilePath/',
+  // Wikimedia (États-Unis) : relayé par le serveur de Randodo, le téléphone ne contacte jamais ses serveurs.
+  wikipedia: MOCK ? MOCK + '/wikipedia' : 'https://randodo.dlichtenauer.fr/api/wm/fr',
+  wikipediaDe: MOCK ? MOCK + '/wikipedia' : 'https://randodo.dlichtenauer.fr/api/wm/de',
+  wikiApi: (lang) => (MOCK ? MOCK + '/wikipedia' : 'https://randodo.dlichtenauer.fr/api/wm/' + lang),
+  wikidataSparql: MOCK ? MOCK + '/sparql' : 'https://randodo.dlichtenauer.fr/api/wm/wd',
+  commonsFile: MOCK ? MOCK + '/photo/' : 'https://randodo.dlichtenauer.fr/api/wm/file/',
+  // Adresse relayée d'une image de upload.wikimedia.org (anciennes réponses gardées sur le téléphone comprises).
+  wmImage: (u) => (MOCK || !/^https:\/\/upload\.wikimedia\.org\/wikipedia\//.test(String(u || '')) ? u : 'https://randodo.dlichtenauer.fr/api/wm/up/' + String(u).slice('https://upload.wikimedia.org/'.length)),
 
   // Fonds de carte. Les tuiles ne sont jamais téléchargées d'avance : seules celles déjà vues restent en cache.
   // « probe » : tuile d'essai utilisée par le diagnostic (zoom, colonne, ligne).

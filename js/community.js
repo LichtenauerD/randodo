@@ -39,7 +39,7 @@ export async function myId(key = deviceKey()) {
 
 // Version des conditions d'utilisation (la même côté serveur). Si elles changent sur un point important,
 // on change la version : la question revient avant le prochain partage.
-export const TERMS_V = '2026-12-25.2';
+export const TERMS_V = '2026-12-30.1';
 export const TAGS = { bon: 'Sentier en bon état', boue: 'Boue', neige: 'Neige ou glace', arbres: 'Arbres tombés', balisage: 'Balisage effacé', ferme: 'Fermé ou dévié', monde: 'Beaucoup de monde', parking: 'Parking plein' };
 const TAG_TONE = { bon: 'ok', ferme: 'bad' };
 const REASONS = {
@@ -86,6 +86,8 @@ async function write(method, path, body) {
 
 // ---------- Profil ----------
 let ME = null;
+// L'espace public (avis et photos visibles de tous) peut être fermé par l'éditeur : l'appli ne le propose plus.
+export function publicOpen() { return !ME || ME.espacePublic !== false; }
 export async function cachedMe() {
   if (!ME) { const c = await kv.get('cmMe'); if (c && c.key === (await myId())) ME = c; }
   return ME;
@@ -113,7 +115,7 @@ export function ensureTerms(force) {
       <p>Avec tes <b>cordées</b>, tes sorties, ton pseudo et tes lieux cochés ne sont vus que par leurs membres. Ce que tu <b>publies pour tout le monde</b> (avis, état du sentier, photos) est visible par tous, sous ton pseudo.</p>
       <p class="note">Pas d'insulte, rien d'illégal, seulement tes propres photos, et personne de reconnaissable sans son accord. Un contenu signalé peut être retiré.</p>
       <label class="terms-ok"><input type="checkbox" id="tm-ok"> <span>J'ai lu et j'accepte les <a href="${LEGAL.terms}" target="_blank" rel="noopener">conditions d'utilisation</a>.</span></label>
-      <label class="terms-ok"><input type="checkbox" id="tm-age"> <span>J'ai 15 ans ou plus, ou l'accord d'un parent.</span></label>
+      <label class="terms-ok"><input type="checkbox" id="tm-age"> <span>J'ai 15 ans ou plus.</span></label>
       <button type="button" class="btn main" id="tm-yes" style="width:100%;margin-top:14px" disabled>Continuer</button>
       <button type="button" class="btn" id="tm-no" style="width:100%;margin-top:8px">Annuler</button></div>`, { close: false });
     document.getElementById('modal').onclick = null;
@@ -249,7 +251,10 @@ export function flushSync() {
     await flushDeletes();
     for (const e of store.log) {
       if (shareOf(e) === 'prive' || (e.sent && !(e.photosDel || []).length && !(await kv.get('ph:' + e.id)))) continue;
-      try { await syncSortie(e); } catch (err) { if (isCancel(err) || err.status === 428) break; }
+      try { await syncSortie(e); } catch (err) {
+        if (err.code === 'ferme' && e.share === 'public') { e.share = 'cordees'; e.sent = false; await saveLog(); try { await syncSortie(e); } catch { /* plus tard */ } continue; }
+        if (isCancel(err) || err.status === 428) break;
+      }
     }
   })().finally(() => { flushing = null; });
   return flushing;
@@ -263,6 +268,7 @@ export async function shareNow(e) {
     toast(shareOf(e) === 'public' ? 'Avis publié pour tout le monde.' : 'Partagée avec tes cordées.');
   } catch (err) {
     if (isCancel(err)) { e.share = 'prive'; e.shared = false; await saveLog(); toast('Sortie gardée pour toi.'); return; }
+    if (err.code === 'ferme') { e.share = 'cordees'; e.sent = false; await saveLog(); toast(err.message, 5000); try { await syncSortie(e); } catch { /* plus tard */ } return; }
     e.sent = false; await saveLog();
     toast('Partage en attente (' + err.message + ') : il repartira tout seul avec du réseau.', 5000);
   }
@@ -455,6 +461,11 @@ export async function renderPublic(body, more) {
   try {
     const j = await call('GET', '/public' + (more && pubNext ? '?avant=' + encodeURIComponent(pubNext) : ''), undefined, { auth: hasProfile() });
     if (n !== pubSeq || !body.isConnected) return;
+    if (j.closed) {
+      await kv.set('cmPublic', null); pubItems = null; pubNext = null;
+      body.innerHTML = `<div class="empty">${emptyArt()}<b>Espace public fermé pour l'instant</b>Les avis publics et leurs photos sont en pause. Tes cordées marchent comme d'habitude.</div>`;
+      return;
+    }
     pubItems = more ? [...(pubItems || []), ...j.items] : j.items; pubNext = j.next;
     if (!more) await kv.set('cmPublic', { items: j.items, next: j.next, t: Date.now() });
     paint(pubItems, '');
@@ -741,12 +752,21 @@ export async function fillAvis(place, box, onGive) {
 }
 
 // ---------- Réglages : carte Communauté ----------
+// Suivi de ses signalements (règlement européen sur les services numériques, art. 16) : où en est chacun.
+const REPORT_STATUS = { ouvert: 'en attente d\'examen', 'retiré': 'contenu retiré', 'rejeté': 'laissé en ligne après examen', 'classé': 'classé sans suite', exclu: 'auteur exclu' };
+function myReportsHtml(on) {
+  const reps = on && ME && Array.isArray(ME.signalements) ? ME.signalements : [];
+  if (!reps.length) return '';
+  const d = (x) => String(x || '').split('-').reverse().join('/');
+  return `<details class="my-reports"><summary>Mes signalements (${reps.length})</summary><ul>${reps.map((r) => `<li>${esc(d(r.created))}, ${esc(r.reason)} : <b>${esc(REPORT_STATUS[r.status] || r.status)}</b>${r.decided ? ` (décidé le ${esc(d(r.decided))})` : ''}</li>`).join('')}</ul></details>`;
+}
 export function communityCardHtml() {
   const on = hasProfile();
   return `<div class="card" id="cm-card"><h3>Communauté</h3><p class="meta">${on
-    ? 'Tu as un profil communauté : tes cordées voient les sorties que tu partages avec elles, et tes avis publics sont visibles par tous. Si tu quittes la communauté, tout ce que tu as partagé est effacé du serveur, mais rien n\'est effacé sur ton téléphone.'
+    ? 'Tu as un profil communauté : tes cordées voient les sorties que tu partages avec elles, et tes avis publics sont visibles par tous. Si tu quittes la communauté, tout ce que tu as partagé est effacé du serveur (seul reste un an le journal d\'identification imposé par la loi), mais rien n\'est effacé sur ton téléphone.'
     : 'Tu randonnes en solo : ni ton prénom ni tes sorties ne quittent ton téléphone. Avec un profil, tu peux former des cordées avec tes amis et publier des avis.'}</p>
     ${on ? `<label class="switch"><span>Partager d'office mes nouvelles sorties avec mes cordées</span><input type="checkbox" id="cm-default"${shareDefault() === true ? ' checked' : ''}><i class="sw" aria-hidden="true"></i></label>` : ''}
+    ${myReportsHtml(on)}
     <div class="row">${on ? '<button type="button" class="btn small" id="cm-export">Télécharger mes données en ligne</button><button type="button" class="btn small warnfill" id="cm-leave">Quitter la communauté</button>' : '<button type="button" class="btn small main" id="cm-join">Créer mon profil communauté</button>'}</div></div>`;
 }
 export function bindCommunityCard(p, rerender) {

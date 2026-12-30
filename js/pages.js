@@ -17,7 +17,7 @@ import { kv, settings, esc, fmtKm, fmtDur, toast, uid, fetchJson, slugOf, modalC
 import { holdToConfirm, barButton, slideSeg } from './motion.js';
 import { NEW_HOME, isOldHome, createTransferCode, useTransferCode } from './move.js';
 import { SITES } from './places.js';
-import { apiBase, hasProfile, communityChoice, deviceKey, nameTaken, joinCommunity, soloCommunity, startCommunity, dropProfileOf, shareOf, shareNow, unshare,
+import { apiBase, hasProfile, publicOpen, communityChoice, deviceKey, nameTaken, joinCommunity, soloCommunity, startCommunity, dropProfileOf, shareOf, shareNow, unshare,
   TAGS, photoPicker, applyPhotos, shareDefault, renderCordees, renderPublic, communityCardHtml, bindCommunityCard, renderModeration, renderInbox, cachedMe, renameOnServer, call, pushProgress } from './community.js';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -227,7 +227,7 @@ export function openLogForm({ place, hike, walked, walkedMinutes, trace, onSaved
     <label class="field"><span>Commentaire</span><textarea id="l-note" placeholder="Ce qu'il faut retenir pour la prochaine fois">${esc(e.note || '')}</textarea></label>
     ${prof ? `<div class="share-box">
       <label class="switch"><span>Partager avec mes cordées<small>Visible seulement par les membres de tes cordées</small></span><input type="checkbox" id="l-share"${share0 !== 'prive' ? ' checked' : ''}><i class="sw" aria-hidden="true"></i></label>
-      <label class="switch"><span>Publier pour tout le monde<small>Avis visible par tous sur la fiche du lieu, sous ton pseudo</small></span><input type="checkbox" id="l-pub"${share0 === 'public' ? ' checked' : ''}><i class="sw" aria-hidden="true"></i></label>
+      ${publicOpen() ? '' : '<p class="note">Espace public fermé pour l\'instant : tes sorties se partagent avec tes cordées.</p>'}<label class="switch"${publicOpen() ? '' : ' hidden'}><span>Publier pour tout le monde<small>Avis visible par tous sur la fiche du lieu, sous ton pseudo</small></span><input type="checkbox" id="l-pub"${share0 === 'public' && publicOpen() ? ' checked' : ''}><i class="sw" aria-hidden="true"></i></label>
       <div id="l-photos" class="l-photos"${share0 === 'public' ? '' : ' hidden'}></div></div>`
     : apiBase() ? '<p class="note share-hint">Pour partager tes sorties avec tes amis ou publier un avis, crée ton profil communauté dans Historique, Cordées.</p>' : ''}
     <div class="foot"><button type="button" class="btn" id="l-cancel">Annuler</button><button type="button" class="btn main" id="l-ok">Enregistrer</button></div>`);
@@ -423,7 +423,7 @@ export function askCommunity(after) {
   const box = openModal(`<div class="welcome">${dodoSvg(3, 84)}<h2>Créer ton profil communauté ?</h2>
     <p>Forme des cordées avec tes amis pour voir vos sorties et vos progrès, et publie des avis sur les lieux, avec l'état du sentier et des photos.</p>
     <p class="note">Rien n'est partagé sans que tu le choisisses, sortie par sortie. Ou alors, tu randonnes en solo : ni ton prénom ni tes sorties ne quittent ton téléphone. Tu pourras changer d'avis dans Réglages.</p>
-    <p class="legal-line">Ouvert dès 15 ans, ou avant avec l'accord d'un parent. Détails : <a href="${LEGAL.privacy}#communaute" target="_blank" rel="noopener">confidentialité</a>.</p>
+    <p class="legal-line">Réservé aux 15 ans et plus. Détails : <a href="${LEGAL.privacy}#communaute" target="_blank" rel="noopener">confidentialité</a>.</p>
     <div class="cd-actions" style="margin-top:14px"><button type="button" class="btn" id="cm-yes">Créer mon profil</button><button type="button" class="btn" id="cm-no">Je reste en solo</button></div></div>`, { close: false });
   document.getElementById('modal').onclick = null;
   $('#cm-yes', box).onclick = async () => { closeModal(); await joinCommunity(); if (after) after(); };
@@ -600,7 +600,7 @@ function renderSettings() {
     <div class="card"><h3>Sauvegarde</h3><p class="meta">Historique, envies et traces dans un seul fichier, pour changer de téléphone ou garder une copie.${hasProfile() ? ' Le fichier contient aussi la clé de ton profil communauté : garde-le pour toi, comme un mot de passe.' : ''}</p>
       <div class="row"><button type="button" class="btn small" id="s-export">Exporter</button><button type="button" class="btn small" id="s-import">Importer</button></div><input type="file" id="s-file" accept=".json,application/json" hidden>
       <div class="row">${isOldHome() ? '<button type="button" class="btn small main" id="s-move">Déménager vers la nouvelle adresse</button>' : '<button type="button" class="btn small" id="s-receive">Récupérer avec un code</button>'}</div></div>
-    <div class="card"><h3>Un souci, une idée ?</h3><p class="meta">Un bug, un lieu à ajouter, une remarque : ton message arrive directement à Dorian, avec ton prénom, la version de l'appli et le modèle de ton téléphone. N'y mets pas d'informations sensibles.</p>
+    <div class="card"><h3>Un souci, une idée ?</h3><p class="meta">Un bug, un lieu à ajouter, une remarque : ton message arrive directement à Dorian, avec la version de l'appli et le type de téléphone (système et navigateur), sans ton prénom. N'y mets pas d'informations sensibles.</p>
       <label class="field"><textarea id="s-fb" rows="3" maxlength="2000" placeholder="Ce qui ne marche pas, ou ce qui manque"></textarea></label>
       <div class="row"><button type="button" class="btn small main" id="s-fb-send">Envoyer</button></div></div>
     <div class="card"><h3>Faire découvrir Randodo</h3><p class="meta">Envoie le lien de l'appli à tes amis.</p>
@@ -632,7 +632,7 @@ function renderSettings() {
   $('#s-fb-send', p).onclick = async () => {
     const t = $('#s-fb', p).value.trim();
     if (t.length < 3) { toast('Écris quelques mots d\'abord.'); return; }
-    const info = { message: t, who: settings.get('pseudo', ''), version: VERSION, screen: 'réglages', device: deviceLabel() };
+    const info = { message: t, version: VERSION, screen: 'réglages', device: deviceLabel() };
     if (!apiBase()) { location.href = 'mailto:d@dlichtenauer.fr?subject=' + encodeURIComponent('Randodo ' + VERSION) + '&body=' + encodeURIComponent(t); return; }
     try {
       await barButton($('#s-fb-send', p), () => call('POST', '/messages', info, { auth: false }), { done: 'Envoyé', fail: 'Pas envoyé' });

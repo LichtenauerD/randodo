@@ -3,7 +3,7 @@ import { CONFIG } from './config.js';
 import { holdToConfirm, swapContent } from './motion.js';
 import { map, showTrace, clearTrace, showMe, hideMe, setMarkersVisible, wakeTiles } from './map.js';
 import { closeSheet } from './sheet.js';
-import { openLogForm, openModal } from './pages.js';
+import { openLogForm, openModal, closeModal } from './pages.js';
 import { upAfter } from './elev.js';
 import { cumulative, dist, projector, fmtKm, fmtM, fmtDur, esc, toast, settings } from './util.js';
 import { slopeRuns, slopeProfileSvg, upcoming, SLOPE } from './slope.js';
@@ -286,7 +286,26 @@ function glance() {
 }
 function onVisible() { if (g && document.visibilityState === 'visible') { tickClock(); wake(); glance(); } }
 
+// Avant le premier guidage (et à chaque nouvelle version du texte) : ce que le guidage est, et ce qu'il n'est pas.
+// Une information claire plutôt qu'une clause : Randodo ne remplace ni le balisage, ni la météo, ni les secours.
+const NOTICE_V = '2026-12-30';
+function guideNotice(go) {
+  const box = openModal(`<h2>Avant de partir</h2>
+    <ul class="notice-list">
+      <li><b>Le tracé est indicatif.</b> Il vient de données ouvertes (OpenStreetMap) et d'un calcul automatique : sur place, suis le balisage et les panneaux, et respecte les sentiers fermés et les propriétés privées.</li>
+      <li><b>L'état du sentier peut avoir changé</b> : travaux, chutes d'arbres, neige, crues. Les avis des randonneurs datent de leur passage.</li>
+      <li><b>La météo de l'appli est une prévision.</b> Regarde le ciel, emporte de l'eau, de quoi te couvrir et une lampe, et fais demi-tour si besoin.</li>
+      <li><b>Le GPS et la batterie peuvent lâcher.</b> Garde une batterie chargée et, si possible, une carte papier.</li>
+      <li><b>En cas d'urgence : 112</b> (Suisse : Rega 1414). Le bouton SOS du guidage affiche ta position pour la donner aux secours. Prévenir un proche de ton itinéraire reste la meilleure précaution.</li>
+    </ul>
+    <p class="note">Tu restes seul juge de ce que tu peux faire selon ton niveau, ton matériel et les conditions du jour.</p>
+    <div class="foot"><button type="button" class="btn" id="gn-no">Plus tard</button><button type="button" class="btn main" id="gn-ok">J'ai compris, on y va</button></div>`);
+  box.querySelector('#gn-no').onclick = () => { closeModal(); };
+  box.querySelector('#gn-ok').onclick = () => { settings.set('guideNotice', NOTICE_V); closeModal(); go(); };
+}
+
 export function startGuide(h, opts = {}) {
+  if (!opts.sim && !opts.resume && settings.get('guideNotice', '') !== NOTICE_V) { guideNotice(() => startGuide(h, opts)); return; }
   wakeTiles();
   if (g) stopGuide(false);
   closeSheet();

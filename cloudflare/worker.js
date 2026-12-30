@@ -70,6 +70,11 @@ async function transfer(req, env, url) {
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(req) });
   const code = (url.pathname.split('/')[3] || '').toUpperCase();
   if (req.method === 'POST' && !code) {
+    // Création limitée par adresse : protège le quota d'écritures de l'espace KV.
+    if (env.RL_REG) {
+      const { success } = await env.RL_REG.limit({ key: 'trp:' + (req.headers.get('CF-Connecting-IP') || 'local') });
+      if (!success) return json(req, { error: 'Trop de tentatives, réessaie dans une minute.' }, 429);
+    }
     const len = Number(req.headers.get('Content-Length') || 0);
     if (len > MAX_BYTES) return json(req, { error: 'Données trop volumineuses' }, 413);
     const body = await req.text();
@@ -165,6 +170,49 @@ async function preview(env, html, search) {
     .replace('</head>', tags + '\n</head>');
 }
 
+// Relais Wikimedia (photos et descriptions des lieux OpenStreetMap hors catalogue). Le téléphone ne contacte plus
+// les serveurs américains de la Wikimedia Foundation : le serveur fait la demande à sa place, sans transmettre
+// l'adresse IP, les cookies ni l'en-tête Referer du visiteur. Seules ces adresses Wikimedia sont relayées.
+const WM_API = { fr: 'https://fr.wikipedia.org/w/api.php', de: 'https://de.wikipedia.org/w/api.php', en: 'https://en.wikipedia.org/w/api.php', commons: 'https://commons.wikimedia.org/w/api.php', wd: 'https://query.wikidata.org/sparql' };
+const WM_UA = 'Randodo/3 (https://randodo.dlichtenauer.fr; d@dlichtenauer.fr) Cloudflare-Worker';
+async function wikimedia(req, env, ctx, url) {
+  if (req.method !== 'GET') return new Response('Méthode non permise', { status: 405 });
+  const rest = url.pathname.slice('/api/wm/'.length);
+  let target, image = false;
+  if (WM_API[rest]) {
+    const q = url.searchParams;
+    if (rest === 'wd') { if (!/^SELECT /i.test(q.get('query') || '') || (q.get('query') || '').length > 4000) return new Response('Requête refusée', { status: 400 }); }
+    else if (q.get('action') !== 'query') return new Response('Requête refusée', { status: 400 });
+    target = WM_API[rest] + url.search;
+  } else if (/^file\/[^/]{1,240}$/.test(rest)) {
+    const w = Math.min(1280, Math.max(60, parseInt(url.searchParams.get('width') || '360', 10) || 360));
+    target = 'https://commons.wikimedia.org/wiki/Special:FilePath/' + rest.slice(5) + '?width=' + w; image = true;
+  } else if (/^up\/wikipedia\/[a-z-]+\/[a-zA-Z0-9%_.,()'~!/+-]{3,400}$/.test(rest)) {
+    target = 'https://upload.wikimedia.org/' + rest.slice(3); image = true;
+  } else return new Response('Adresse inconnue', { status: 404 });
+  const cache = caches.default, key = new Request(url.toString());
+  const hit = await cache.match(key);
+  if (hit) return hit;
+  // Limite large par adresse (300 par minute) : le relais ne doit pas servir à épuiser le quota du serveur.
+  if (env.RL_WM) {
+    const { success } = await env.RL_WM.limit({ key: 'wm:' + (req.headers.get('CF-Connecting-IP') || 'local') });
+    if (!success) return new Response('Trop de demandes, réessaie dans une minute.', { status: 429 });
+  }
+  let r;
+  try { r = await fetch(target, { headers: { 'User-Agent': WM_UA, Accept: image ? 'image/*' : 'application/json, application/sparql-results+json' }, redirect: 'follow', cf: { cacheEverything: true, cacheTtl: 86400 } }); }
+  catch { return new Response('Wikimedia injoignable', { status: 502 }); }
+  const final = new URL(r.url || target);
+  const okHost = /^(upload|commons)\.wikimedia\.org$|^(fr|de|en)\.wikipedia\.org$|^query\.wikidata\.org$/.test(final.hostname);
+  const type = r.headers.get('Content-Type') || '';
+  if (!r.ok || !okHost || (image ? !/^image\/(jpeg|png|webp|gif)/.test(type) : !/json/.test(type))) return new Response('Introuvable', { status: r.ok ? 502 : r.status, headers: { 'Cache-Control': 'no-store' } });
+  const len = Number(r.headers.get('Content-Length') || 0);
+  if (len > 5e6) return new Response('Trop lourd', { status: 413 });
+  const h = new Headers({ 'Content-Type': type, 'Cache-Control': 'public, max-age=86400', 'X-Content-Type-Options': 'nosniff', 'Cross-Origin-Resource-Policy': 'same-origin', ...cors(req, env) });
+  const res = new Response(r.body, { status: 200, headers: h });
+  ctx.waitUntil(cache.put(key, res.clone()));
+  return res;
+}
+
 // PAGES_ORIGIN : seulement pour les essais en local (sinon GitHub Pages).
 async function relay(req, env, path, search) {
   const fresh = /\.(html|webmanifest)$|\/sw\.js$/.test(path);
@@ -188,12 +236,15 @@ export default {
     const url = new URL(req.url);
     const path = url.pathname;
     if (path.startsWith('/api/transfert')) return transfer(req, env, url);
+    if (path.startsWith('/api/wm/')) return wikimedia(req, env, ctx, url);
     if (path.startsWith('/api/')) return api(req, env, ctx, url, cors(req, env));
     if (req.method !== 'GET' && req.method !== 'HEAD') return new Response('Méthode non permise', { status: 405 });
     const ph = /^\/photo\/([a-z0-9]{16})(\.t)?\.jpg$/.exec(path);
     if (ph) return servePhoto(req, env, ctx, ph[1], !!ph[2]);
     // Liens partagés avant le déménagement de l'appli sous /app/ (?lieu=…, ?tab=…), et invitations de cordée (?cordee=…).
     if (path === '/' && /(^|[?&])(lieu|rando|tab|cordee)=/.test(url.search)) return redirect(HOST + '/app/' + url.search);
+    // Lien entre l'appli Android et le site (Digital Asset Links), lu par Android et Google Play.
+    if (path === '/.well-known/assetlinks.json') return relay(req, env, '/site/assetlinks.json', '');
     if (SITE[path]) return relay(req, env, SITE[path], '');
     if (/^\/(mentions-legales|confidentialite|conditions|suppression-des-donnees)\/$/.test(path)) return redirect(HOST + path.slice(0, -1), 301);
     if (path === '/app') return redirect(HOST + '/app/' + url.search, 301);
