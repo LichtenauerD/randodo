@@ -60,7 +60,7 @@ MENTIONS = '''
 <li>Occupation du sol (carte Conquête) : © ESA WorldCover project 2021, contient des données Copernicus Sentinel modifiées (2021) traitées par le consortium ESA WorldCover, licence CC BY 4.0.</li>
 <li>Météo et altitude d'un point : données <a href="https://open-meteo.com/" rel="noopener">Open-Meteo.com</a>, licence CC BY 4.0.</li>
 <li>Fonds de carte : OpenTopoMap (© contributeurs OpenStreetMap, SRTM, style © OpenTopoMap, CC BY-SA), OpenStreetMap, Plan IGN (© IGN, Licence Ouverte Etalab 2.0), carte nationale suisse (© swisstopo). Le fond IGN 1:25 000 n'apparaît qu'avec une clé d'accès personnelle saisie par l'utilisateur, sous la licence attachée à cette clé.</li>
-<li>Photos : Wikimedia Commons et Wikipédia. L'auteur et la licence sont indiqués sous chaque photo, avec un lien vers sa page d'origine. Les photos ont été redimensionnées.</li>
+<li>Photos : Wikimedia Commons et Wikipédia. L'auteur et la licence sont indiqués sous chaque photo, avec un lien vers sa page d'origine. Les photos ont été redimensionnées.@@CAPTURES@@</li>
 </ul>
 <p>Les noms Komoot, AllTrails, Waymarked Trails, Organic Maps et les autres services cités appartiennent à leurs propriétaires. Randodo n'est affilié à aucun d'eux.</p>
 
@@ -226,6 +226,12 @@ TERMS = '''
 <h2>10. Droit applicable et litiges</h2>
 <p>Ces conditions sont soumises au droit français. En cas de désaccord, écris d'abord à <a href="mailto:d@dlichtenauer.fr">d@dlichtenauer.fr</a> pour chercher une solution amiable. À défaut, le litige sera porté devant les tribunaux compétents selon les règles de droit commun.</p>
 '''
+
+import html as _html, json as _json
+_CAP = _json.loads((pathlib.Path(__file__).resolve().parent.parent / 'docs' / 'play' / 'credits-captures.json').read_text(encoding='utf-8'))
+_CAPHTML = (' Photos visibles en vignette sur les captures d\'écran de la fiche Google Play : '
+            + ' ; '.join(f'{_html.escape(c["lieu"])}, <a href="{_html.escape(c["url"])}" rel="noopener">{_html.escape(c["credit"])}</a>' for c in _CAP) + '.')
+MENTIONS = MENTIONS.replace('@@CAPTURES@@', _CAPHTML)
 
 DELETION = '''
 <p>Randodo n'a pas de compte à mot de passe : il n'y a ni mot de passe ni adresse e-mail à supprimer. Selon ce que tu as utilisé, voici comment tout effacer.</p>

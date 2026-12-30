@@ -51,7 +51,7 @@ export const CONFIG = {
     { id: 'osm', label: 'Plan', note: 'Tuiles de test', url: MOCK + '/tiles/{z}/{x}/{y}.png?plan', maxZoom: 19, attribution: 'Tuiles de test', probe: [10, 516, 377] },
   ] : [
     { id: 'rando', label: 'Rando', note: 'Relief, courbes de niveau et sentiers, tous pays', url: 'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', maxZoom: 17,
-      attribution: '© contributeurs OpenStreetMap, SRTM | style © OpenTopoMap (CC-BY-SA)', probe: [10, 532, 355] },
+      attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">contributeurs OpenStreetMap</a>, SRTM | style © <a href="https://opentopomap.org" target="_blank" rel="noopener">OpenTopoMap</a> (CC-BY-SA)', probe: [10, 532, 355] },
     { id: 'ign', label: 'IGN', note: 'Plan IGN, France seulement', maxZoom: 18, attribution: '© IGN', probe: [10, 532, 355],
       url: 'https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2&STYLE=normal&FORMAT=image/png&TILEMATRIXSET=PM&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}' },
     { id: 'ign25', label: 'IGN 1:25 000', note: 'Carte de randonnée, France seulement', needsKey: true, maxZoom: 16, attribution: '© IGN', probe: [12, 2128, 1422],
@@ -59,7 +59,7 @@ export const CONFIG = {
     { id: 'swiss', label: 'Swisstopo', note: 'Carte nationale, Suisse seulement', maxZoom: 18, attribution: '© swisstopo', probe: [10, 533, 360],
       url: 'https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.pixelkarte-farbe/default/current/3857/{z}/{x}/{y}.jpeg' },
     { id: 'osm', label: 'Plan', note: 'Carte générale OpenStreetMap', url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', maxZoom: 19,
-      attribution: '© contributeurs OpenStreetMap', probe: [10, 532, 355] },
+      attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">contributeurs OpenStreetMap</a>', probe: [10, 532, 355] },
   ],
   // Surcouche des itinéraires balisés : désactivée. Depuis octobre 2026, les tuiles de Waymarked Trails
   // sont réservées aux applications non commerciales dont le code est ouvert, ce qui n'est pas le cas de Randodo.

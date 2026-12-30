@@ -159,7 +159,7 @@ async function drawMap(root) {
   }
   gmap = L.map(el, { zoomControl: false, attributionControl: true, zoomSnap: 0.25, preferCanvas: false });
   gmap.attributionControl.setPrefix(false);
-  gmap.attributionControl.addAttribution('© contributeurs OpenStreetMap, ESA WorldCover, Copernicus');
+  gmap.attributionControl.addAttribution('© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">contributeurs OpenStreetMap</a>, ESA WorldCover, Copernicus');
   const svg = L.svg({ padding: 0.3 }).addTo(gmap);
   const b = data ? data.bbox : null;
   const bounds = b ? L.latLngBounds([b[1], b[0]], [b[3], b[2]]) : L.latLngBounds(places.map((p) => [p.lat, p.lon]));
